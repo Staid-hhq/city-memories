@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, RouterProvider } from 'react-router'
 import { App } from './app/App'
 import './styles/global.css'
+import './styles/auth-page.css'
 
 const rootElement = document.getElementById('root')
 

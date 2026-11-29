@@ -184,35 +184,26 @@ function AuthPage({ register, onLogin }: { register: boolean; onLogin: (user: Us
 
   return (
     <main className="auth-page">
-      <section className="journal-intro" aria-labelledby="brand-title">
-        <p className="eyebrow">CIJIANJI · 私人旅行手帐</p>
-        <h1 id="brand-title">此间集</h1>
-        <p className="brand-line">走过一座城，<br />留下一本故事。</p>
-        <p className="intro-copy">把旅行里的光影收好。<br />下一次想起，就从那座城市翻开。</p>
-        <div className="paper-stack" aria-hidden="true">
-          <div className="paper-back" />
-          <div className="paper-front"><span className="paper-sun" /><span className="paper-hill" />
-            <span className="paper-caption">收藏沿途的每一刻</span>
-          </div>
-          <span className="travel-stamp">一路<br />珍藏</span>
+      <section className="auth-story" aria-labelledby="brand-title">
+        <img className="auth-story-photo" src="/home/lake-cover.webp" width={1000} height={667} alt="" decoding="async" />
+        <div className="auth-story-caption">
+          <h1 id="brand-title">此间集</h1>
+          <p>按城市收藏旅行照片。</p>
         </div>
-        <p className="private-note">每个人的影集，只属于自己。</p>
       </section>
       <section className="auth-card" aria-labelledby="auth-title">
         <nav className="auth-tabs" aria-label="账号入口">
           <Link to="/login" aria-current={!register ? 'page' : undefined}>登录</Link>
           <Link to="/register" aria-current={register ? 'page' : undefined}>注册</Link>
         </nav>
-        <p className="eyebrow">{register ? '一段新的旅程' : '好久不见，旅人'}</p>
         <h2 id="auth-title">{register ? '创建你的手帐' : '翻开你的手帐'}</h2>
-        <p className="auth-description">{register ? '给自己的旅行回忆，留一个专属的位置。' : '用你的账号登录，回到自己的旅行记忆。'}</p>
         <form onSubmit={submit} aria-busy={busy} noValidate>
           <label htmlFor="username">用户名</label>
           <input id="username" name="username" autoComplete="username" required maxLength={32}
             ref={node => { fieldInputs.current.username = node }}
             value={username} onChange={(event) => updateField('username', event.target.value)}
             aria-invalid={fieldErrors.username ? true : undefined}
-            aria-describedby={fieldErrors.username ? 'username-help username-error' : 'username-help'} disabled={busy} placeholder="例如 slow_traveler" />
+            aria-describedby={fieldErrors.username ? 'username-help username-error' : 'username-help'} disabled={busy} placeholder="输入用户名" />
           <p id="username-help" className="field-help">3–32 位英文字母、数字或下划线，不区分大小写。</p>
           {fieldErrors.username && <p id="username-error" className="auth-field-error">{fieldErrors.username}</p>}
           <label htmlFor="password">密码</label>
@@ -253,12 +244,12 @@ function AuthPage({ register, onLogin }: { register: boolean; onLogin: (user: Us
               <button className="quiet-button" type="button" disabled={busy} onClick={() => { setRecovery(null); setError('请核对账号和密码后再明确提交登录。') }}>重新填写并登录</button>
             </> : <Link className="quiet-button" to="/login" state={{ recoveryUsername: recovery.username }}>前往登录</Link>}
           </div>}
-          {notice && <p role="status">{notice}</p>}
+          {notice && <p className="auth-notice" role="status">{notice}</p>}
           <button className="primary-button" type="submit" disabled={busy || recovery !== null}>
             {busy ? '请稍候…' : register ? '创建账号' : '登录我的手帐'}<span aria-hidden="true">→</span>
           </button>
           <p className="form-footnote">{register ? '注册完成后，请使用新账号登录。' : '还没有账号？'}
-            {!register && <Link to="/register"> 从第一本开始</Link>}
+            {!register && <Link to="/register">创建账号</Link>}
           </p>
         </form>
       </section>
