@@ -192,6 +192,7 @@ function AuthPage({ register, onLogin }: { register: boolean; onLogin: (user: Us
         <img className="auth-story-art" src="/auth/street-illustration.webp" width={1200} height={800} alt="" decoding="async" />
       </section>
       <section className="auth-card" aria-labelledby="auth-title">
+        <img className="auth-travelers" src="/auth/travelers.webp" width={900} height={329} alt="" decoding="async" />
         <nav className="auth-tabs" aria-label="账号入口">
           <Link to="/login" aria-current={!register ? 'page' : undefined}>登录</Link>
           <Link to="/register" aria-current={register ? 'page' : undefined}>注册</Link>

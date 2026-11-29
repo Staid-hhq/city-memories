@@ -50,6 +50,7 @@
 | [public/home/footprint-cover.webp](../frontend/public/home/footprint-cover.webp) | 首页地图入口的轻量全国轮廓图，沿用公共地图数据快照 |
 | [public/home/lake-cover.webp](../frontend/public/home/lake-cover.webp) | 首页相册入口的合成湖景 |
 | [public/auth/street-illustration.webp](../frontend/public/auth/street-illustration.webp) | 登录和注册共用的合成骑楼街景插画 |
+| [public/auth/travelers.webp](../frontend/public/auth/travelers.webp) | 登录和注册卡片上沿的三位原创旅行者 |
 | [public/map-data/NOTICE.md](../frontend/public/map-data/NOTICE.md) | 地图来源、固定版本、处理方式与复现入口 |
 | [public/map-data/LICENSES.txt](../frontend/public/map-data/LICENSES.txt) | 随公共地图分发的 GeoCode-Release 与 taiwan-atlas MIT 许可文本 |
 

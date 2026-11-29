@@ -39,3 +39,5 @@ T01 的实施记录见[开发计划](../planning/development-plan.md#t01-工程�
 2026-11-29 统一登录、注册与首页的视觉风格。[登录界面记录](maintenance/maintenance-log.md#2026-11-29-登录与注册界面)
 
 2026-11-29 更新登录和注册的品牌插画。[品牌区改版记录](maintenance/maintenance-log.md#2026-11-29-登录品牌区插画)
+
+2026-11-29 在登录和注册卡片上沿加入旅行人物，并调整双栏与窄屏间距。[登录旅行人物记录](maintenance/maintenance-log.md#2026-11-29-登录与注册旅行人物)
