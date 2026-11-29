@@ -48,7 +48,8 @@
 | --- | --- |
 | [public/map-data/china-cities.v1.json](../frontend/public/map-data/china-cities.v1.json) | 391 个已审核入口的公共市界、独立省界、背景与源国界/海岸/南海线，无私人统计 |
 | [public/home/footprint-cover.webp](../frontend/public/home/footprint-cover.webp) | 首页地图入口的轻量全国轮廓图，沿用公共地图数据快照 |
-| [public/home/lake-cover.webp](../frontend/public/home/lake-cover.webp) | 首页相册入口及登录、注册页共用的合成湖景 |
+| [public/home/lake-cover.webp](../frontend/public/home/lake-cover.webp) | 首页相册入口的合成湖景 |
+| [public/auth/street-illustration.webp](../frontend/public/auth/street-illustration.webp) | 登录和注册共用的合成骑楼街景插画 |
 | [public/map-data/NOTICE.md](../frontend/public/map-data/NOTICE.md) | 地图来源、固定版本、处理方式与复现入口 |
 | [public/map-data/LICENSES.txt](../frontend/public/map-data/LICENSES.txt) | 随公共地图分发的 GeoCode-Release 与 taiwan-atlas MIT 许可文本 |
 
@@ -65,7 +66,7 @@
 | [src/shared/passwords.ts](../frontend/src/shared/passwords.ts) | 新注册密码与确认密码的长度、可见 ASCII 和有限常见弱密码校验，与登录兼容规则分离 |
 | [src/shared/OperationFeedback.tsx](../frontend/src/shared/OperationFeedback.tsx) | 页面内持续的操作进度、成功、警示及失败反馈，含无障碍状态和就近操作 |
 | [src/styles/global.css](../frontend/src/styles/global.css) | 公共样式、独立地图和相册的白底配色、手机控件及查看原图层 |
-| [src/styles/auth-page.css](../frontend/src/styles/auth-page.css) | 登录与注册的湖景、磨砂层、表单和窄屏布局 |
+| [src/styles/auth-page.css](../frontend/src/styles/auth-page.css) | 登录与注册的品牌区、磨砂表单和窄屏布局 |
 | [src/styles/home-landing.css](../frontend/src/styles/home-landing.css) | 首页玻璃材质、三入口排版和窄屏样式 |
 | [src/features/albums/Journal.tsx](../frontend/src/features/albums/Journal.tsx) | 登录后的首页、独立地图与选城路由，城市和年份的逐级返回及导入入口 |
 | [src/features/albums/HomeLanding.tsx](../frontend/src/features/albums/HomeLanding.tsx) | 城市地图、我的相册与添加照片的首页入口 |

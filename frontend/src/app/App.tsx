@@ -185,11 +185,11 @@ function AuthPage({ register, onLogin }: { register: boolean; onLogin: (user: Us
   return (
     <main className="auth-page">
       <section className="auth-story" aria-labelledby="brand-title">
-        <img className="auth-story-photo" src="/home/lake-cover.webp" width={1000} height={667} alt="" decoding="async" />
-        <div className="auth-story-caption">
+        <div className="auth-story-copy">
           <h1 id="brand-title">此间集</h1>
           <p>按城市收藏旅行照片。</p>
         </div>
+        <img className="auth-story-art" src="/auth/street-illustration.webp" width={1200} height={800} alt="" decoding="async" />
       </section>
       <section className="auth-card" aria-labelledby="auth-title">
         <nav className="auth-tabs" aria-label="账号入口">
