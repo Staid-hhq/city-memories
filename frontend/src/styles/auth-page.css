@@ -8,17 +8,17 @@
   --font-body: system-ui, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
   --font-heading: var(--font-body);
   display: grid;
-  grid-template-columns: minmax(0, 594px) minmax(320px, 448px);
+  grid-template-columns: minmax(0, 640px) minmax(320px, 456px);
   justify-content: center;
   align-content: center;
   align-items: stretch;
-  gap: clamp(22px, 4.4vw, 64px);
+  gap: clamp(20px, 3vw, 44px);
   min-height: 100vh;
   min-height: 100svh;
   padding: clamp(24px, 5vw, 72px);
   color: var(--ink);
   font-family: var(--font-body);
-  background: radial-gradient(ellipse at 73% 58%, #eaf3fc, transparent 58%), #f9fcff;
+  background: radial-gradient(ellipse at 74% 66%, #e7f1fc, transparent 59%), #f8fbfe;
 }
 
 .auth-story {
@@ -33,7 +33,7 @@
   display: block;
   width: 100%;
   height: auto;
-  max-height: 396px;
+  max-height: 430px;
   object-fit: contain;
   object-position: left center;
 }
@@ -59,31 +59,14 @@
 }
 
 .auth-page .auth-card {
-  --traveler-height: clamp(76px, 7vw, 94px);
-  position: relative;
   display: grid;
   align-content: center;
   min-width: 0;
-  margin-block-start: calc(var(--traveler-height) - 6px);
-  padding: clamp(26px, 2.8vw, 38px);
+  padding: clamp(26px, 3.2vw, 44px);
   border: 1px solid #d5e1ed;
   border-radius: 26px;
   background: #fff;
   box-shadow: inset 0 1px 0 #fff, 0 14px 34px #25426014;
-}
-
-.auth-travelers {
-  position: absolute;
-  z-index: 1;
-  inset-block-end: calc(100% - 7px);
-  inset-inline: 0;
-  display: block;
-  width: min(83%, 330px);
-  height: var(--traveler-height);
-  margin-inline: auto;
-  object-fit: contain;
-  object-position: center bottom;
-  pointer-events: none;
 }
 
 .auth-tabs {
@@ -91,7 +74,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 4px;
   padding: 4px;
-  margin-bottom: 22px;
+  margin-bottom: 26px;
   border: 1px solid #dce6ef;
   border-radius: 12px;
   background: #edf4fb;
@@ -185,8 +168,8 @@
   .auth-page {
     grid-template-columns: minmax(0, 456px);
     align-content: start;
-    gap: 10px;
-    padding: 18px max(16px, env(safe-area-inset-right)) 28px max(16px, env(safe-area-inset-left));
+    gap: 14px;
+    padding: 20px max(16px, env(safe-area-inset-right)) 32px max(16px, env(safe-area-inset-left));
   }
 
   .auth-story {
@@ -197,22 +180,12 @@
     min-height: 96px;
   }
 
-  .auth-story-art { max-height: 100px; object-position: right center; }
+  .auth-story-art { max-height: 116px; object-position: right center; }
   .auth-story-copy { padding-inline-start: 8px; }
   .auth-story h1 { font-size: 32px; }
   .auth-story p { margin-top: 6px; font-size: 13px; }
-  .auth-page .auth-card { --traveler-height: 60px; padding: 20px; border-radius: 18px; }
-  .auth-travelers { width: min(82%, 230px); }
-  .auth-tabs { margin-bottom: 16px; }
-  .auth-page form label { margin: 15px 0 7px; }
-  .auth-page .primary-button { margin-top: 20px; }
-}
-
-@media (max-width: 360px) {
-  .auth-page { gap: 8px; padding-top: 16px; }
-  .auth-story { min-height: 80px; }
-  .auth-story-art { max-height: 80px; }
-  .auth-page .auth-card { --traveler-height: 56px; }
+  .auth-page .auth-card { padding: 22px; border-radius: 18px; }
+  .auth-tabs { margin-bottom: 18px; }
 }
 
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
