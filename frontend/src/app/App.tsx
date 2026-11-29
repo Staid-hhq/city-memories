@@ -187,7 +187,7 @@ function AuthPage({ register, onLogin }: { register: boolean; onLogin: (user: Us
       <section className="auth-story" aria-labelledby="brand-title">
         <div className="auth-story-copy">
           <h1 id="brand-title">此间集</h1>
-          <p>按城市收藏旅行照片。</p>
+          <p>从一座城，翻开那一年</p>
         </div>
         <img className="auth-story-art" src="/auth/street-illustration.webp" width={1200} height={800} alt="" decoding="async" />
       </section>

@@ -1,3 +1,10 @@
+@font-face {
+  font-family: "Cijianji Brand";
+  src: url("/auth/cijianji-brand.woff2") format("woff2");
+  font-weight: 400 600;
+  font-display: swap;
+}
+
 .auth-page {
   --surface: #fff;
   --surface-soft: #f0f6fc;
@@ -41,20 +48,23 @@
 .auth-story-copy {
   min-width: 0;
   padding-inline-start: clamp(8px, 2vw, 28px);
+  font-family: "Cijianji Brand", "Noto Sans SC", var(--font-body);
 }
 
 .auth-story h1 {
   margin: 0;
-  font-size: clamp(38px, 4vw, 56px);
-  font-weight: 650;
-  letter-spacing: -.035em;
+  font-family: inherit;
+  font-size: 48px;
+  font-weight: 600;
+  letter-spacing: .035em;
   line-height: 1.12;
 }
 
 .auth-story p {
-  margin: 10px 0 0;
+  margin: 8px 0 0;
   color: var(--muted);
   font-size: 16px;
+  font-weight: 400;
   line-height: 1.5;
 }
 
@@ -183,7 +193,7 @@
   .auth-story-art { max-height: 116px; object-position: right center; }
   .auth-story-copy { padding-inline-start: 8px; }
   .auth-story h1 { font-size: 32px; }
-  .auth-story p { margin-top: 6px; font-size: 13px; }
+  .auth-story p { font-size: 13px; }
   .auth-page .auth-card { padding: 22px; border-radius: 18px; }
   .auth-tabs { margin-bottom: 18px; }
 }

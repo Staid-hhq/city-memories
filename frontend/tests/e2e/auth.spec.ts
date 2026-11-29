@@ -234,7 +234,7 @@ test('实际 Edge 注册、错误密码、网络失败、重名、重载和退�
   await expect(page.getByRole('heading', { name: '翻开你的手帐' })).toBeVisible()
   await expect(page).toHaveTitle('此间集')
   await expect(page.getByRole('heading', { name: '此间集', exact: true })).toBeVisible()
-  await expect(page.getByText('按城市收藏旅行照片。', { exact: true })).toBeVisible()
+  await expect(page.getByText('从一座城，翻开那一年', { exact: true })).toBeVisible()
   await page.screenshot({ path: testInfo.outputPath('login.png'), fullPage: true })
   await register(page, 'Ui_One')
   await page.getByLabel('密码', { exact: true }).fill('Deliberately wrong password')
