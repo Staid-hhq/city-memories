@@ -10,6 +10,8 @@ async function login(page: Page, name: string) {
   await page.getByLabel('密码', { exact: true }).fill('E2E_T03_2026!')
   await page.getByRole('button', { name: '登录我的手帐' }).click()
   await expect(page.getByRole('heading', { name: `你好，${name}` })).toBeVisible()
+  await page.getByRole('main').getByRole('link', { name: '城市地图', exact: true }).click()
+  await expect(page).toHaveURL(/\/map$/)
 }
 
 // Real bundled public geometry, isolated synthetic accounts. No online map key.
@@ -27,10 +29,7 @@ test('正式静态市界覆盖全部入口，实际页面无在线地图请求�
   await context.route('https://**/*', route => { externalCalls++; return route.abort('failed') })
   page.on('pageerror', () => pageErrors++)
   page.on('request', request => { if (new URL(request.url()).pathname === '/api/v1/map/config') configCalls++ })
-  await page.goto('/login')
-  await page.getByLabel('用户名', { exact: true }).fill('Map_Return')
-  await page.getByLabel('密码', { exact: true }).fill('E2E_T03_2026!')
-  await page.getByRole('button', { name: '登录我的手帐' }).click()
+  await login(page, 'Map_Return')
   await expect(page.locator('[data-city-region]')).toHaveCount(391)
   await expect(page.locator('[data-city-region][data-lit="true"]')).toHaveCount(1)
   await expect(page.locator('.tile-layer, .map-marker')).toHaveCount(0)
@@ -165,7 +164,7 @@ test('香港澳门珠海可通过文字放大并打开相册，通用城市定�
     await open.click()
     await expect(page).toHaveURL(new RegExp(`/cities/${target.id}$`))
     await expect(page.getByRole('heading', { name, exact: true })).toBeVisible()
-    await page.getByRole('link', { name: '← 返回城市入口', exact: true }).click()
+    await page.getByRole('link', { name: '← 返回城市地图', exact: true }).click()
     await expect(stage).toHaveAttribute('data-center', center)
     await expect(stage).toHaveAttribute('data-zoom', savedZoom)
   }
@@ -230,7 +229,7 @@ test('360px触屏可轻点澳门文字入口与相册，定位卡不遮挡城市
     expect((await open.boundingBox())!.height).toBeGreaterThanOrEqual(44)
     await open.tap()
     await expect(page.getByRole('heading', { name: '澳门特别行政区', exact: true })).toBeVisible()
-    await page.getByRole('link', { name: '← 返回城市入口', exact: true }).tap()
+    await page.getByRole('link', { name: '← 返回城市地图', exact: true }).tap()
     await expect(stage).toHaveAttribute('data-center', center)
     await expect(stage).toHaveAttribute('data-zoom', zoom)
   } finally { await context.close() }

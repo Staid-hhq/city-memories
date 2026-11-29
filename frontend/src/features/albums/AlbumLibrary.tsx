@@ -94,9 +94,9 @@ export function AlbumLibrary({ memory }: { memory: AlbumLibraryMemory }) {
   if (filters.year && filters.year !== 'unmarked' && !availableYears.includes(Number(filters.year))) availableYears.push(Number(filters.year))
   const changed = !sameFilters(filters, defaultFilters) || !!input
   return <main className="journal-main album-library">
-    <div className="page-heading"><div><p className="eyebrow">A COLLECTION OF MOMENTS</p><h1>我的相册</h1>
-      <p className="muted">一座城市，一本相册；每一年的回忆，都收在里面。</p></div>
-      <Link className="quiet-button" to="/#choose-city-title">选择城市，创建影集</Link>
+    <div className="page-heading"><div><h1>我的相册</h1>
+      <p className="muted">按城市和年份翻看照片。</p></div>
+      <Link className="quiet-button" to="/cities#choose-city-title">选择城市，创建影集</Link>
     </div>
     <form className="album-filters" aria-label="查找相册" onSubmit={search}>
       <div className="album-filter-search"><label htmlFor="album-city-search">搜索相册城市</label><div>
@@ -205,9 +205,8 @@ function AlbumResults({ filters, memory, onReset }: { filters: AlbumFilters; mem
     {!data && loading && <p role="status">正在翻开你的相册…</p>}
     {data && !data.items.length && (filters.q || filters.year ? <div className="album-empty"><h2>没有找到符合条件的相册</h2><p>试试其他城市或年份，也可以清除筛选查看全部相册。</p>
       <button className="quiet-button" onClick={onReset}>查看全部相册</button></div> : <div className="album-empty"><h2>第一本相册，从一座城市开始。</h2><p>选好城市，创建年份影集，再把喜欢的照片放进去。</p>
-      <Link className="quiet-button" to="/#choose-city-title">选择一座城市</Link></div>)}
+      <Link className="quiet-button" to="/cities#choose-city-title">选择一座城市</Link></div>)}
     {data && <div className="album-grid library-grid">{data.items.map(collection => <CityAlbumCard key={collection.city.id} collection={collection} onOpen={() => memory.write({ ...memory.read(), scrollY: window.scrollY })} />)}</div>}
     {data?.next_cursor && <button className="quiet-button more-button" disabled={loading} onClick={() => void more()}>{loading ? '正在读取…' : '加载更多相册'}</button>}
-    {data && !data.next_cursor && data.items.length > 0 && <p className="gallery-end">每一段回忆，都有自己的位置。</p>}
   </>
 }

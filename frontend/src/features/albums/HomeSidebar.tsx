@@ -27,11 +27,11 @@ export function HomeSidebar({ atlas, loading, retryAtlas, recent }: {
       {recent.loading ? <p className="sidebar-status" role="status">正在翻开最近的相册…</p>
         : !recent.data ? <div className="sidebar-status" role="alert"><p>{errorMessage(recent.error)}</p>
           <button className="quiet-button" onClick={recent.retry}>重试最近相册</button></div>
-          : recent.data.items.length ? <div className="recent-album-list">{recent.data.items.map((album, index) => <Link key={album.id} className={`recent-album${index === 0 ? ' recent-album-featured' : ''}`} to={`/albums/${album.id}`} state={{ albumOrigin: '/' }}>
+          : recent.data.items.length ? <div className="recent-album-list">{recent.data.items.map((album, index) => <Link key={album.id} className={`recent-album${index === 0 ? ' recent-album-featured' : ''}`} to={`/albums/${album.id}`} state={{ albumOrigin: '/map' }}>
             <div className="home-recent-cover" aria-hidden="true">{album.cover_photo_id ? <OriginalImage photoId={album.cover_photo_id} alt="" /> : <span>{album.city.name[0]}</span>}</div>
             <div className="home-recent-caption"><strong>{album.city.name}</strong><span>{album.year === null ? '未标年份' : `${album.year} 年`}</span><small>{album.photo_count} 张照片</small></div><span className="recent-album-arrow" aria-hidden="true">↗</span>
-          </Link>)}</div> : <div className="sidebar-empty"><p>还没有年份影集，先选一座城市开始。</p><p>点击下方“选择城市”，留下第一段回忆。</p></div>}
+          </Link>)}</div> : <div className="sidebar-empty"><p>还没有年份影集。选一座城市就可以创建。</p></div>}
     </section>
-    <Link className="home-start-entry" to="/#choose-city-title" aria-label="选择城市"><span><strong>选择城市</strong></span><span aria-hidden="true">＋</span></Link>
+    <Link className="home-start-entry" to="/cities"><strong>选择城市</strong><span aria-hidden="true">→</span></Link>
   </aside>
 }

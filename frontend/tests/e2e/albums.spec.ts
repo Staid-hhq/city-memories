@@ -28,6 +28,8 @@ test('省级入口完整按城市拼音排列，搜索仍可找到其他城市�
   const defaultRoute = '**/api/v1/cities?view=province-centers&limit=100'
   await page.route(defaultRoute, route => route.abort('failed'))
   await login(page, 'Map_Empty')
+  await page.goto('/#choose-city-title')
+  await expect(page).toHaveURL(/\/cities#choose-city-title$/)
   const section = page.getByRole('region', { name: '选择一座城市', exact: true })
   const cards = section.locator('.city-card')
   await expect(section.getByRole('alert')).toContainText('暂时连接不上服务')
@@ -92,6 +94,7 @@ test('城市搜索、空年份、重复进入、未标年份唯一和重载保�
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
   await login(page)
+  await page.goto('/cities')
   await expect(page.getByText('你的第一本手帐，还在等一个目的地。')).toBeVisible()
   await expect(page.getByText('城市搜索独立于地图服务', { exact: false })).toBeVisible()
   await page.getByLabel('搜索城市', { exact: true }).fill('不存在')

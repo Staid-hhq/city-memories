@@ -7,7 +7,7 @@ React + TypeScript + Vite 工程，依赖版本以 [package.json](package.json) 
 | 位置 | 职责 |
 | --- | --- |
 | [src/main.tsx](src/main.tsx)、[src/app/App.tsx](src/app/App.tsx) | 挂载页面、登录/注册、会话与连接状态、账号切换清理 |
-| `src/features/albums/` | 首页、城市相册库、城市内年份影集、本人足迹和最近整理 |
+| `src/features/albums/` | 三入口首页、城市选择、城市相册库、年份影集和地图页的本人足迹与最近整理 |
 | `src/features/imports/` | 统一添加照片、批次队列与重试；保留旧单张任务恢复 |
 | `src/features/account/` | 登录后的修改密码表单、错误反馈及未知结果转登录核对 |
 | `src/features/map/` | 公共中国地图、城市定位、交互与资料加载 |
@@ -22,7 +22,7 @@ React + TypeScript + Vite 工程，依赖版本以 [package.json](package.json) 
 
 主要浏览层级是 `/albums` 城市卡 → `/cities/:cityId` 年份影集 → `/albums/:albumId` 照片。城市入口默认请求 34 个省级默认城市，有搜索词时查询全国已审核目录。
 
-页面经 `shared/api.ts` 访问同源 `/api/v1`，本机 Vite 代理到后端。城市相册由后端聚合，首页最近整理仍读取年份影集；城市卡的年份筛选只决定是否入选，不把统计和封面缩成单一年份。
+页面经 `shared/api.ts` 访问同源 `/api/v1`，本机 Vite 代理到后端。首页的静态缩略图用于辨认入口，全国市界数据在打开 `/map` 后加载。地图页的「最近整理」读取年份影集。城市相册由后端聚合，城市筛选包含所选年份的城市，每张卡展示整座城市的统计与封面。
 
 地图读取随应用提供的公共矢量及已审核城市目录，点亮与计数来自当前账号的足迹接口；无需在线地图 Key。加载失败提供重试，不把未知统计当成零。
 

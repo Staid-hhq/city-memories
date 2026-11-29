@@ -13,6 +13,7 @@ export type MapMemory = { read: () => View | undefined; write: (view: View) => v
 type Size = { width: number; height: number }
 const initialSize: Size = { width: 900, height: 640 }
 const sourceUrl = '/map-data/NOTICE.md'
+const albumOrigin = { cityAlbumOrigin: '/map' }
 const isProvinceCity = (city: LocatedCity) => city.unit_kind === 'municipality' || city.unit_kind === 'special-region'
 const cityShortcuts = [
   { code: '156810000', label: '香港' },
@@ -139,13 +140,14 @@ function MapCanvas({ data, atlas, memory }: { data: ChinaMapData; atlas?: Atlas;
     return current
   }
   function cancel(event: ReactPointerEvent) { clearPointer(event.timeStamp, event.pointerId) }
+  function openCity(cityId: string) { navigate(`/cities/${cityId}`, { state: albumOrigin }) }
   function finish(event: ReactPointerEvent) {
     const current = clearPointer(event.timeStamp, event.pointerId)
     if (!current) return
     if (Math.hypot(...current.delta) > 4) {
       const center = project(view.center, view.zoom)
       change({ ...view, center: unproject([center[0] - current.delta[0], center[1] - current.delta[1]], view.zoom) })
-    } else if (current.cityId) navigate(`/cities/${current.cityId}`)
+    } else if (current.cityId) openCity(current.cityId)
   }
   function locate(city: LocatedCity) {
     change(cityView(data.regions[city.id], size, overview.zoom, city.center))
@@ -178,7 +180,7 @@ function MapCanvas({ data, atlas, memory }: { data: ChinaMapData; atlas?: Atlas;
           <div className="map-search-heading"><span>{query.trim() ? '搜索结果' : '小区域快捷放大'}</span>
             <button type="button" aria-label="收起城市查找" onClick={() => { citySearch.current?.focus(); setSearchOpen(false) }}>×</button></div>
           {query.trim() ? <div className="china-map-results" aria-label="地图城市搜索结果">{matches.length ? <ul>{matches.map(city => <li key={city.id}><div><strong>{city.name}</strong><small>{city.parent_name ?? '中国'}</small></div>
-            <button type="button" className="quiet-button" onClick={() => locate(city)}>定位{city.name}</button><Link to={`/cities/${city.id}`}>打开相册 →</Link></li>)}</ul> : <p role="status">没有找到这座城市，可换一个名称搜索。</p>}</div>
+            <button type="button" className="quiet-button" onClick={() => locate(city)}>定位{city.name}</button><Link to={`/cities/${city.id}`} state={albumOrigin}>打开相册 →</Link></li>)}</ul> : <p role="status">没有找到这座城市，可换一个名称搜索。</p>}</div>
             : <><div className="map-city-shortcuts" role="group" aria-label="小区域快捷放大">
               {shortcuts.map(({ city, label }) => <button key={city.id} type="button" className="quiet-button" aria-label={`放大查看${label}`} onClick={() => locate(city)}>{label}<span aria-hidden="true"> ↗</span></button>)}
             </div><p className="map-search-help">输入城市名称，可放大定位或打开相册。</p></>}
@@ -218,7 +220,7 @@ function MapCanvas({ data, atlas, memory }: { data: ChinaMapData; atlas?: Atlas;
       onPointerLeave={() => { if (!pointer.current) setHovered(null) }}>
       {selectedCity && <div className="china-map-selection" role="region" aria-label="当前定位城市" data-map-control>
         <div className="map-selection-heading"><strong title={cityLabel(selectedCity)}>{selectedCity.name}</strong><button type="button" aria-label="关闭城市定位" onClick={closeSelection}>×</button></div>
-        <div className="map-selection-actions"><span>{photoLabel(selectedCity)}</span><Link to={`/cities/${selectedCity.id}`} aria-label={`打开${selectedCity.name}相册`}>打开相册 <span aria-hidden="true">→</span></Link></div>
+        <div className="map-selection-actions"><span>{photoLabel(selectedCity)}</span><Link to={`/cities/${selectedCity.id}`} state={albumOrigin} aria-label={`打开${selectedCity.name}相册`}>打开相册 <span aria-hidden="true">→</span></Link></div>
       </div>}
       <svg className="china-map-svg" width={size.width} height={size.height} viewBox={`0 0 ${size.width} ${size.height}`} data-map-layer="main" data-ready="true" aria-label="按城市划分的中国足迹地图">
         <g transform={worldTransform(view, size, drag)}>
@@ -228,8 +230,8 @@ function MapCanvas({ data, atlas, memory }: { data: ChinaMapData; atlas?: Atlas;
             aria-label={`${cityLabel(city)}，${photoLabel(city)}，打开相册`}
             onPointerEnter={event => { if (!pointer.current && event.pointerType !== 'touch') setHovered(city) }} onPointerLeave={() => { if (!pointer.current) setHovered(null) }}
             onFocus={event => setFocused(event.currentTarget.matches(':focus-visible') ? city : null)} onBlur={() => setFocused(null)}
-            onClick={event => { if (event.timeStamp >= ignoreClickUntil.current) navigate(`/cities/${city.id}`) }}
-            onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); event.stopPropagation(); navigate(`/cities/${city.id}`) } }}><title>{cityLabel(city)} · {photoLabel(city)}</title></path>)}
+            onClick={event => { if (event.timeStamp >= ignoreClickUntil.current) openCity(city.id) }}
+            onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); event.stopPropagation(); openCity(city.id) } }}><title>{cityLabel(city)} · {photoLabel(city)}</title></path>)}
           {visibleBoundaries.map(({ city, path }) => <path key={city.id} className={`china-city-boundary${lit.has(city.id) ? ' is-lit' : ''}${activeCity?.id === city.id ? ' is-hovered' : ''}`}
             data-city-boundary={city.id} d={path} aria-hidden="true" />)}
           <path className="china-province-borders" d={paths.provinceBorders} aria-hidden="true" />
@@ -266,12 +268,13 @@ function MapSession({ service, memory, atlas, retry }: { service: MapService; me
       setData(result)
       setMessage(result.missing || result.missingRegions ? `部分城市资料仍待核对：${result.missing} 个城市位置、${result.missingRegions} 个市界暂不可用，仍可使用城市搜索。` : '')
     }).catch(error => {
-      if (!controller.signal.aborted && !isAbort(error)) { setFailed(true); setMessage(error instanceof MapFailure ? error.message : '地图暂时未能展开，可以重新核对，或使用下方城市搜索。') }
+      if (!controller.signal.aborted && !isAbort(error)) { setFailed(true); setMessage(error instanceof MapFailure ? error.message : '地图暂时无法显示。') }
     })
     return () => { controller.abort(); service.cancel() }
   }, [service])
   return <>{message && <div className="map-session-feedback"><p className="map-session-note" role={failed ? 'alert' : 'status'}>{message}</p>
-    {(failed || data) && <button type="button" className="quiet-button" onClick={retry}>重新核对地图</button>}</div>}{data && <MapCanvas {...{ data, memory, atlas }} />}</>
+    {(failed || data) && <button type="button" className="quiet-button" onClick={retry}>重新核对地图</button>}
+    {failed && <Link className="quiet-button" to="/cities">使用城市搜索</Link>}</div>}{data && <MapCanvas {...{ data, memory, atlas }} />}</>
 }
 
 export function CityMap(props: { service: MapService; memory: MapMemory; atlas?: Atlas }) {
@@ -285,7 +288,7 @@ export function CityMap(props: { service: MapService; memory: MapMemory; atlas?:
     return () => document.removeEventListener('pointerdown', dismiss)
   }, [])
   function retry() { props.service.cancel(); props.service.resetConfiguration(); setAttempt(value => value + 1) }
-  return <section className="city-map china-city-map" aria-labelledby="city-map-title"><div className="section-heading"><h2 id="city-map-title">走过的城市，留下的光影</h2>
+  return <section className="city-map china-city-map" aria-labelledby="city-map-title"><div className="section-heading"><h2 id="city-map-title">中国足迹</h2>
     <details ref={options} className="map-options" onBlur={event => {
       if (!event.currentTarget.contains(event.relatedTarget as Node | null)) event.currentTarget.open = false
     }} onKeyDown={event => {

@@ -41,6 +41,8 @@ async function login(page: Page, name: string) {
   await page.getByLabel('密码', { exact: true }).fill('E2E_T03_2026!')
   await page.getByRole('button', { name: '登录我的手帐' }).click()
   await expect(page.getByRole('heading', { name: `你好，${name}` })).toBeVisible()
+  await page.getByRole('main').getByRole('link', { name: '城市地图', exact: true }).click()
+  await expect(page).toHaveURL(/\/map$/)
 }
 async function read(page: Page, path: string) { return (await (await page.request.get(`/api/v1${path}`)).json()).data }
 async function write(page: Page, path: string, data: unknown) {
@@ -120,7 +122,7 @@ test('完整城市入口灰底且没有世界瓦片，空影集不点亮，跨�
   await other.getByLabel('影集年份', { exact: true }).fill('2040')
   await other.getByRole('button', { name: '创建或进入影集' }).click()
   await expect(other).toHaveURL(/\/albums\//)
-  await expect(page.locator('.saved-city')).toContainText('暂无照片 · 尚未点亮')
+  await expect(page.locator(`[data-city-region="${sz}"]`)).toHaveAccessibleName(/深圳市.*0 张照片/)
   await expect(litRegions(page)).toHaveCount(0)
   const png = Buffer.from(await other.evaluate(() => {
     const canvas = document.createElement('canvas'); canvas.width = 16; canvas.height = 16
@@ -266,7 +268,7 @@ test('市界仅在有照片或临时查看时显示，鼠标移开和失焦复�
   await page.mouse.down()
   await page.mouse.move(start.x + 48, start.y + 24, { steps: 4 })
   await page.mouse.up()
-  await expect(page).toHaveURL(/\/$/)
+  await expect(page).toHaveURL(/\/map$/)
   // The city can remain under the pointer after a drag; leave its real hover
   // before checking that the earlier keyboard highlight has been cleared.
   await page.mouse.move(8, 80)
@@ -302,11 +304,11 @@ test('小城定位、区域点击、拖动缩放和返回视角，窄屏没有�
   await expect(page.locator(`[data-city-region="${sz}"]`)).toHaveAccessibleName('广东省 · 深圳市，1 张照片，打开相册')
   await page.mouse.down(); await page.mouse.move(x + 60, y + 40, { steps: 5 }); await page.mouse.up()
   await expect(stage).not.toHaveAttribute('data-center', before!)
-  await expect(page).toHaveURL(/\/$/)
+  await expect(page).toHaveURL(/\/map$/)
   const center = await stage.getAttribute('data-center'), zoom = await stage.getAttribute('data-zoom')
   await page.locator(`[data-city-region="${sz}"]`).focus(); await page.keyboard.press('Enter')
   await expect(page).toHaveURL(new RegExp(`/cities/${sz}$`))
-  await page.getByRole('link', { name: '返回城市入口' }).click()
+  await page.getByRole('link', { name: '← 返回城市地图', exact: true }).click()
   await expect(stage).toHaveAttribute('data-center', center!)
   await expect(stage).toHaveAttribute('data-zoom', zoom!)
   for (const width of [1024, 360, 320]) {
@@ -419,7 +421,7 @@ test('触屏默认滑动页面，移动模式可二维拖图，取消后仍可�
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(scroll + 60)
     await expect(stage).toHaveAttribute('data-center', center!)
     await expect(stage).toHaveAttribute('data-zoom', zoom!)
-    await expect(page).toHaveURL(/\/$/)
+    await expect(page).toHaveURL(/\/map$/)
 
     await toggle.tap()
     const done = page.getByRole('button', { name: '完成移动', exact: true })
@@ -437,7 +439,7 @@ test('触屏默认滑动页面，移动模式可二维拖图，取消后仍可�
     expect(moved[1]).not.toBeCloseTo(original[1], 6)
     expect(await page.evaluate(() => window.scrollY)).toBe(scroll)
     await expect(stage).toHaveAttribute('data-zoom', zoom!)
-    await expect(page).toHaveURL(/\/$/)
+    await expect(page).toHaveURL(/\/map$/)
 
     await done.tap()
     await expect(page.getByRole('button', { name: '移动地图', exact: true })).toHaveAttribute('aria-pressed', 'false')
@@ -457,7 +459,7 @@ test('触屏默认滑动页面，移动模式可二维拖图，取消后仍可�
     expect(await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.closest('[data-city-region]')?.getAttribute('data-city-region'), { x, y })).toBe(sz)
     await page.touchscreen.tap(x, y)
     await expect(page).toHaveURL(new RegExp(`/cities/${sz}$`))
-    await page.getByRole('link', { name: '返回城市入口' }).tap()
+    await page.getByRole('link', { name: '← 返回城市地图', exact: true }).tap()
     await expect(stage).toHaveAttribute('data-center', locatedCenter)
     await expect(stage).toHaveAttribute('data-zoom', locatedZoom)
   } finally {
@@ -471,9 +473,12 @@ test('数据失败和缺失明确降级重试，统计失败不假报零照片',
   await login(page, 'Map_Failure')
   await expect(page.locator('[data-city-region]')).toHaveCount(0)
   await expect(page.locator('.map-session-note')).toContainText(/暂不可用|失败|未能|连接/)
+  await page.getByRole('complementary', { name: '我的旅行概览' }).getByRole('link', { name: '选择城市', exact: true }).click()
   await page.getByLabel('搜索城市', { exact: true }).fill('深圳')
   await page.getByRole('button', { name: '搜索', exact: true }).click()
   await expect(page.locator('.city-card')).toHaveCount(1)
+  await page.goBack()
+  await expect(page).toHaveURL(/\/map$/)
   state.fail = false
   state.payload.regions = state.payload.regions.filter(region => region.provider_code !== cities.find(city => city.id === gz)!.provider_code)
   await page.getByRole('button', { name: '重新核对地图', exact: true }).click()
@@ -489,7 +494,7 @@ test('数据失败和缺失明确降级重试，统计失败不假报零照片',
   await expect(page.locator('.map-progress')).not.toContainText('0 座城市')
   await expect(litRegions(page)).toHaveCount(0)
   await page.unroute('**/api/v1/me/atlas')
-  await page.getByRole('button', { name: '重新加载', exact: true }).click()
+  await page.getByRole('button', { name: '重读足迹统计', exact: true }).click()
   await expect(page.locator(`[data-city-region="${sz}"]`)).toHaveAttribute('data-lit', 'true')
 })
 

@@ -37,7 +37,7 @@ test('城市相册与年份影集分别分页、失败重试及两级返回已�
     expect((await page.request.post(`/api/v1/cities/${shenzhen}/albums`, { headers, data: { year } })).status()).toBe(201)
   }
   expect((await page.request.post(`/api/v1/cities/${shenzhen}/albums`, { headers, data: { year: null } })).status()).toBe(201)
-  await page.getByRole('navigation', { name: '主导航' }).getByRole('link', { name: '我的相册', exact: true }).click()
+  await page.getByRole('main').getByRole('link', { name: '我的相册', exact: true }).click()
   await expect(page.getByRole('heading', { name: '我的相册', exact: true })).toBeVisible()
   await expect(page.locator('.album-card')).toHaveCount(24)
   await expect(page.locator('.city-map')).toHaveCount(0)

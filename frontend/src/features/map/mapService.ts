@@ -130,7 +130,7 @@ export class MapService {
     const combined = AbortSignal.any([signal, controller.signal, AbortSignal.timeout(25_000)])
     try {
       const response = await fetch('/map-data/china-cities.v1.json', { signal: combined, credentials: 'omit' })
-      if (!response.ok) throw new MapFailure('市界数据暂时无法读取，仍可使用下方城市搜索。')
+      if (!response.ok) throw new MapFailure('市界数据暂时无法读取。')
       const reader = response.body?.getReader()
       if (!reader) throw new MapFailure('市界数据为空，请重新加载地图。')
       const chunks: Uint8Array[] = []; let size = 0
@@ -153,7 +153,7 @@ export class MapService {
     } catch (error) {
       if (signal.aborted || controller.signal.aborted) throw aborted()
       if (error instanceof MapFailure) throw error
-      throw new MapFailure('市界数据加载失败，仍可使用下方城市搜索。')
+      throw new MapFailure('市界数据加载失败。')
     } finally { if (this.chinaRequest === controller) this.chinaRequest = null }
   }
 

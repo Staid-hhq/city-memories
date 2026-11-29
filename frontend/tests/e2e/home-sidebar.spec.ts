@@ -14,6 +14,11 @@ async function login(page: Page, username: string) {
   await expect(page.getByRole('heading', { name: `你好，${username}` })).toBeVisible()
 }
 
+async function openMap(page: Page) {
+  await page.getByRole('main').getByRole('link', { name: '城市地图', exact: true }).click()
+  await expect(page).toHaveURL(/\/map$/)
+}
+
 async function read<T>(page: Page, path: string): Promise<T> {
   const response = await page.request.get(`/api/v1${path}`)
   expect(response.ok()).toBeTruthy()
@@ -60,8 +65,101 @@ async function assertRecent(page: Page) {
   return albums
 }
 
-test('首页地图与旅行侧栏左右排列，最近整理按真实更新时间展示并返回首页，手机无横向溢出', async ({ page }, info) => {
+test('首页三个入口都在首屏，翻相册和进入添加照片不依赖地图', async ({ page }, info) => {
+  const main = page.getByRole('main')
+  const requestPaths: string[] = []
+  const isMapRequest = (path: string) => path === '/map-data/china-cities.v1.json' || path.startsWith('/api/v1/map/')
+  page.on('request', request => requestPaths.push(new URL(request.url()).pathname))
+  await login(page, 'Map_Empty')
+
+  for (const [width, height] of [[1280, 800], [375, 812], [320, 700]]) {
+    await page.setViewportSize({ width, height })
+    for (const name of ['城市地图', '我的相册', '添加照片']) {
+      await expect(main.getByRole('link', { name, exact: true })).toBeInViewport({ ratio: 1 })
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+    if (width !== 320) await page.screenshot({ path: info.outputPath(`home-${width}.png`) })
+  }
+  const albums = main.getByRole('link', { name: '我的相册', exact: true })
+  await albums.focus()
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL(/\/albums$/)
+  await expect(page.getByRole('heading', { name: '我的相册', exact: true })).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('heading', { name: '我的相册', exact: true })).toBeVisible()
+  await page.goto('/')
+  await main.getByRole('link', { name: '添加照片', exact: true }).click()
+  await expect(page).toHaveURL(/\/add$/)
+  await page.getByLabel('搜索城市', { exact: true }).fill('广州')
+  await page.getByRole('button', { name: '搜索', exact: true }).click()
+  await main.getByRole('link', { name: /广州市/ }).click()
+  await expect(page).toHaveURL(new RegExp(`/cities/${guangzhou}/import$`))
+  await expect(page.getByLabel('选择照片', { exact: true })).toBeVisible()
+  expect(requestPaths.filter(isMapRequest)).toEqual([])
+
+  let releaseMap!: () => void
+  const held = new Promise<void>(resolve => { releaseMap = resolve })
+  let requested = false
+  await page.route('**/map-data/china-cities.v1.json', async route => {
+    requested = true
+    await held
+    await route.continue().catch(() => {})
+  })
+  try {
+    await page.goto('/')
+    await openMap(page)
+    await expect.poll(() => requested).toBeTruthy()
+    await expect(page.locator('[data-city-region]')).toHaveCount(0)
+    await page.getByRole('navigation', { name: '主导航' }).getByRole('link', { name: '我的相册', exact: true }).click()
+    await expect(page.getByRole('heading', { name: '我的相册', exact: true })).toBeVisible()
+  } finally {
+    releaseMap()
+  }
+})
+
+test('首页添加首张原图，只有确认保存后才点亮对应城市', async ({ page }) => {
+  const name = 'Landing_FirstPhoto'
+  const password = 'E2E_T03_2026!'
+  await page.goto('/register')
+  await page.getByLabel('用户名', { exact: true }).fill(name)
+  await page.getByLabel('密码', { exact: true }).fill(password)
+  await page.getByLabel('确认密码', { exact: true }).fill(password)
+  await page.getByRole('button', { name: '创建账号', exact: true }).click()
+  await expect(page).toHaveURL(/\/login$/)
+  await login(page, name)
+  await page.getByRole('main').getByRole('link', { name: '添加照片', exact: true }).click()
+  await page.getByLabel('搜索城市', { exact: true }).fill('广州')
+  await page.getByRole('button', { name: '搜索', exact: true }).click()
+  await page.getByRole('main').getByRole('link', { name: /广州市/ }).click()
+  const buffer = Buffer.from(await page.evaluate(() => {
+    const canvas = document.createElement('canvas')
+    canvas.width = canvas.height = 16
+    canvas.getContext('2d')!.fillRect(0, 0, 16, 16)
+    return canvas.toDataURL('image/png').split(',')[1]
+  }), 'base64')
+  await page.getByLabel('选择照片', { exact: true }).setInputFiles({ name: '广州首张原图.png', mimeType: 'image/png', buffer })
+  await page.getByLabel('第 1 项年份', { exact: true }).fill('2026')
+  await page.getByLabel('我已核对全部文件的城市、年份和顺序').check()
+  await page.getByRole('button', { name: '确认队列', exact: true }).click()
+  await page.getByRole('button', { name: '上传队列 / 重试未完成项', exact: true }).click()
+  const save = page.getByRole('button', { name: '保存本批全部照片', exact: true })
+  await expect(save).toBeEnabled()
+  expect((await read<Atlas>(page, '/me/atlas')).photo_count).toBe(0)
+  await save.click()
+  await expect(page.getByText('已加入影集 1 项。', { exact: true })).toBeVisible()
+  await page.goto('/')
+  await openMap(page)
+  await expect(page.locator(`[data-city-region="${guangzhou}"]`)).toHaveAttribute('data-lit', 'true')
+  await expect(page.locator(`[data-city-region="${shenzhen}"]`)).toHaveAttribute('data-lit', 'false')
+  await page.locator(`[data-city-region="${guangzhou}"]`).press('Enter')
+  await expect(page.getByRole('heading', { name: '广州市', exact: true })).toBeVisible()
+  await page.getByRole('link', { name: /2026 年/ }).click()
+  await expect(page.getByRole('button', { name: '查看原图：广州首张原图.png', exact: true })).toBeVisible()
+})
+
+test('独立地图与旅行侧栏左右排列，最近整理按真实更新时间展示并返回地图，手机无横向溢出', async ({ page }, info) => {
   await login(page, 'Map_Return')
+  await openMap(page)
   for (const year of [2088, 2091, 2089, 2087]) await createAlbum(page, year % 2 ? shenzhen : guangzhou, year)
   // A real cover edit must bring the existing photographed album back to the top.
   const photographed = (await read<{ items: Album[] }>(page, '/me/albums')).items.find(album => album.cover_photo_id)!
@@ -112,52 +210,18 @@ test('首页地图与旅行侧栏左右排列，最近整理按真实更新时�
   await page.screenshot({ path: info.outputPath('home-sidebar-desktop.png'), fullPage: true })
   await panel.locator('.recent-album').first().click()
   await expect(page).toHaveURL(new RegExp(`/albums/${recent[0].id}$`))
-  await page.getByRole('link', { name: '← 返回首页', exact: true }).click()
-  await expect(page).toHaveURL(/\/$/)
+  await page.getByRole('link', { name: '← 返回城市地图', exact: true }).click()
+  await expect(page).toHaveURL(/\/map$/)
   await expect(panel).toBeVisible()
   await panel.getByRole('link', { name: '我的相册', exact: true }).click()
   await expect(page.getByRole('heading', { name: '我的相册', exact: true })).toBeVisible()
-  let releaseOverview!: () => void, releaseCities!: () => void
-  const overviewHeld = new Promise<void>(resolve => { releaseOverview = resolve })
-  const citiesHeld = new Promise<void>(resolve => { releaseCities = resolve })
-  let mapCaptured = false, atlasCaptured = false, citiesCaptured = false
-  await page.route('**/map-data/china-cities.v1.json', async route => {
-    const response = await route.fetch(); mapCaptured = true
-    await overviewHeld; await route.fulfill({ response }).catch(() => {})
-  })
-  await page.route('**/api/v1/me/atlas', async route => {
-    const response = await route.fetch(); atlasCaptured = true
-    await overviewHeld; await route.fulfill({ response }).catch(() => {})
-  })
-  await page.route('**/api/v1/cities?view=province-centers&limit=100', async route => {
-    const response = await route.fetch(); citiesCaptured = true
-    await citiesHeld; await route.fulfill({ response }).catch(() => {})
-  })
-  try {
-    await page.goto('/')
-    await expect.poll(() => mapCaptured && atlasCaptured && citiesCaptured).toBeTruthy()
-    await panel.getByRole('link', { name: '选择城市', exact: true }).click()
-    const chooseCity = page.getByRole('heading', { name: '选择一座城市', exact: true })
-    await expect(page).toHaveURL(/\/#choose-city-title$/)
-    await expect(chooseCity).toBeInViewport()
-    releaseOverview()
-    await expect(page.locator('[data-city-region]')).toHaveCount(391)
-    await assertStats(panel, await read<Atlas>(page, '/me/atlas'))
-    await expect(chooseCity).toBeInViewport()
-    // Deliberate browsing must stop anchor alignment before later content arrives.
-    await page.mouse.move(8, 120)
-    await page.mouse.wheel(0, -600)
-    await expect(chooseCity).not.toBeInViewport()
-    releaseCities()
-    await expect(page.locator('.city-card').first()).toBeAttached()
-    await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))))
-    await expect(chooseCity).not.toBeInViewport()
-  } finally {
-    releaseOverview(); releaseCities()
-    await page.unroute('**/map-data/china-cities.v1.json')
-    await page.unroute('**/api/v1/me/atlas')
-    await page.unroute('**/api/v1/cities?view=province-centers&limit=100')
-  }
+  await page.goto('/map')
+  await panel.getByRole('link', { name: '选择城市', exact: true }).click()
+  await expect(page.getByRole('heading', { name: '选择一座城市', exact: true })).toBeInViewport()
+  await expect(page.locator('.city-card').first()).toBeAttached()
+  await page.goBack()
+  await expect(page).toHaveURL(/\/map$/)
+  await expect(page.locator('[data-city-region]')).toHaveCount(391)
   for (const width of [1000, 360, 320]) {
     await page.setViewportSize({ width, height: 850 })
     await page.evaluate(() => window.scrollTo(0, 0))
@@ -181,6 +245,7 @@ test('首页地图与旅行侧栏左右排列，最近整理按真实更新时�
 
 test('旅行侧栏空态、加载和请求失败可手动重试，退出后迟到相册不串号', async ({ page }) => {
   await login(page, 'Map_Empty')
+  await openMap(page)
   const panel = sidebar(page)
   await assertStats(panel, await read<Atlas>(page, '/me/atlas'))
   await expect(panel.locator('.recent-album')).toHaveCount(0)
@@ -212,7 +277,7 @@ test('旅行侧栏空态、加载和请求失败可手动重试，退出后迟�
     await route.fulfill({ response }).catch(() => {})
   })
   try {
-    await page.reload()
+    await openMap(page)
     await expect.poll(() => captured).toBeTruthy()
     await expect(panel.getByRole('status').filter({ hasText: /读取|整理|相册|加载/ })).toBeVisible()
     await expect(panel.locator('.recent-album')).toHaveCount(0)
@@ -220,6 +285,7 @@ test('旅行侧栏空态、加载和请求失败可手动重试，退出后迟�
     await expect(page).toHaveURL(/\/login$/)
     await page.unroute(recentRoute)
     await login(page, 'Map_Two')
+    await openMap(page)
   } finally { release() }
   await assertStats(panel, await read<Atlas>(page, '/me/atlas'))
   await expect(panel.locator('.recent-album')).toHaveCount(0)
@@ -228,6 +294,7 @@ test('旅行侧栏空态、加载和请求失败可手动重试，退出后迟�
 
 test('本人统计与最近整理在同页写入、跨窗口和回到页面时刷新', async ({ page, context }) => {
   await login(page, 'Map_Failure')
+  await openMap(page)
   const panel = sidebar(page)
   await assertRecent(page)
   let recentReads = 0
@@ -237,7 +304,7 @@ test('本人统计与最近整理在同页写入、跨窗口和回到页面时�
   await assertStats(panel, await read<Atlas>(page, '/me/atlas'))
   await assertRecent(page)
   const other = await context.newPage()
-  await other.goto('/')
+  await other.goto('/map')
   await expect(sidebar(other)).toBeVisible()
   let before = recentReads
   await createAlbum(other, shenzhen, 2082, true)
