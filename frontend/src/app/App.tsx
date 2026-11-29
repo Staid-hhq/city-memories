@@ -203,8 +203,9 @@ function AuthPage({ register, onLogin }: { register: boolean; onLogin: (user: Us
             ref={node => { fieldInputs.current.username = node }}
             value={username} onChange={(event) => updateField('username', event.target.value)}
             aria-invalid={fieldErrors.username ? true : undefined}
-            aria-describedby={fieldErrors.username ? 'username-help username-error' : 'username-help'} disabled={busy} placeholder="输入用户名" />
-          <p id="username-help" className="field-help">3–32 位英文字母、数字或下划线，不区分大小写。</p>
+            aria-describedby={[register && 'username-help', fieldErrors.username && 'username-error'].filter(Boolean).join(' ') || undefined}
+            disabled={busy} placeholder="输入用户名" />
+          {register && <p id="username-help" className="field-help">3–32 位英文字母、数字或下划线，不区分大小写。</p>}
           {fieldErrors.username && <p id="username-error" className="auth-field-error">{fieldErrors.username}</p>}
           <label htmlFor="password">密码</label>
           <div className="password-field">
@@ -212,12 +213,12 @@ function AuthPage({ register, onLogin }: { register: boolean; onLogin: (user: Us
               ref={node => { fieldInputs.current.password = node }}
               autoComplete={register ? 'new-password' : 'current-password'} autoCapitalize="none" spellCheck={false} value={password}
               onChange={(event) => updateField('password', event.target.value)} aria-invalid={fieldErrors.password ? true : undefined}
-              aria-describedby={fieldErrors.password ? 'password-help password-error' : 'password-help'} />
+              aria-describedby={[register && 'password-help', fieldErrors.password && 'password-error'].filter(Boolean).join(' ') || undefined} />
             <button className="quiet-button password-toggle" type="button" disabled={busy}
               aria-label={showPassword ? '隐藏密码' : '显示密码'} aria-pressed={showPassword} aria-controls="password"
               onClick={() => setShowPassword(value => !value)}>{showPassword ? '隐藏' : '显示'}</button>
           </div>
-          <p id="password-help" className="field-help">{register ? '密码为 8–16 位，支持英文字母、数字和英文符号，不支持中文或空格。' : '请输入密码'}</p>
+          {register && <p id="password-help" className="field-help">8–16 位，可用英文字母、数字和英文符号。<br />不支持中文或空格。</p>}
           {fieldErrors.password && <p id="password-error" className="auth-field-error">{fieldErrors.password}</p>}
           {register && <>
             <label htmlFor="password-confirm">确认密码</label>
@@ -246,11 +247,8 @@ function AuthPage({ register, onLogin }: { register: boolean; onLogin: (user: Us
           </div>}
           {notice && <p className="auth-notice" role="status">{notice}</p>}
           <button className="primary-button" type="submit" disabled={busy || recovery !== null}>
-            {busy ? '请稍候…' : register ? '创建账号' : '登录我的手帐'}<span aria-hidden="true">→</span>
+            {busy ? '请稍候…' : register ? '创建账号' : '登录'}
           </button>
-          <p className="form-footnote">{register ? '注册完成后，请使用新账号登录。' : '还没有账号？'}
-            {!register && <Link to="/register">创建账号</Link>}
-          </p>
         </form>
       </section>
     </main>

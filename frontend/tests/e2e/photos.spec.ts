@@ -6,7 +6,7 @@ async function login(page: Page, username = 'Photos_One') {
   await page.goto('/login')
   await page.getByLabel('用户名', { exact: true }).fill(username)
   await page.getByLabel('密码', { exact: true }).fill('E2E_T03_2026!')
-  await page.getByRole('button', { name: '登录我的手帐' }).click()
+  await page.getByRole('button', { name: '登录', exact: true }).click()
   await expect(page.getByRole('heading', { name: `你好，${username}` })).toBeVisible()
 }
 
@@ -222,7 +222,7 @@ test('原图加载中退出和切换账号会撤销图片地址并拒绝旧资�
   await another.getByRole('button', { name: '退出登录' }).click()
   await expect(page).toHaveURL(/\/login$/)
   await expect(page.getByRole('dialog')).toHaveCount(0)
-  await expect(page.locator('img')).toHaveCount(0)
+  await expect(page.locator('img:not(.auth-story-art)')).toHaveCount(0)
   release()
   await page.unroute('**/api/v1/photos/*/original')
   expect(await page.evaluate(async (url) => { try { await fetch(url!); return true } catch { return false } }, objectUrl)).toBe(false)
@@ -259,6 +259,6 @@ test('原图最多同时传输两张，会话过期响应清理私人页面', as
   // Scrolling triggers the 401 and intentionally unmounts this very element.
   await page.getByRole('button', { name: '查看原图：journey-24.png', exact: true }).evaluate((element) => element.scrollIntoView({ block: 'center' }))
   await expect(page).toHaveURL(/\/login$/)
-  await expect(page.locator('.photo-card, img')).toHaveCount(0)
+  await expect(page.locator('.photo-card, img:not(.auth-story-art)')).toHaveCount(0)
   await expect(page.getByText('登录已过期，请重新登录。', { exact: true })).toBeVisible()
 })

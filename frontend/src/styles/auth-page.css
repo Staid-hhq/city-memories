@@ -70,7 +70,7 @@
 
 .auth-page .auth-card {
   display: grid;
-  align-content: center;
+  align-self: center;
   min-width: 0;
   padding: clamp(26px, 3.2vw, 44px);
   border: 1px solid #d5e1ed;
@@ -133,31 +133,13 @@
 .auth-page .password-toggle:hover:not(:disabled) { background: var(--surface-soft); }
 
 .auth-page .primary-button {
-  justify-content: space-between;
-  gap: 12px;
+  justify-content: center;
   min-height: 48px;
   margin-top: 24px;
   border-radius: 10px;
 }
 
 .auth-page .primary-button:hover:not(:disabled) { background: #084d88; }
-
-.form-footnote {
-  margin: 14px 0 0;
-  color: var(--muted);
-  text-align: center;
-  font-size: 13px;
-  line-height: 1.6;
-}
-
-.form-footnote a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  margin-inline-start: 4px;
-  padding-inline: 4px;
-  font-weight: 600;
-}
 
 .auth-notice {
   margin: 16px 0 0;

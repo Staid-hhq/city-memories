@@ -17,7 +17,7 @@ function credentialPosts(page: Page) {
 async function fillLogin(page: Page, username = 'Albums_One', loginPassword = password) {
   await page.getByLabel('用户名', { exact: true }).fill(username)
   await page.getByLabel('密码', { exact: true }).fill(loginPassword)
-  await page.getByRole('button', { name: '登录我的手帐', exact: true }).click()
+  await page.getByRole('button', { name: '登录', exact: true }).click()
 }
 
 async function signIn(page: Page, username = 'Albums_One') {
@@ -123,7 +123,7 @@ test('登录 CSRF 准备及 POST 等待均有期限，核对失败可重试且�
       await page.clock.fastForward(15_001)
       await expect(page.getByText('登录结果尚未确认', { exact: true })).toBeVisible()
       await expect(page.getByRole('alert')).toHaveText(timeoutMessage)
-      await expect(page.getByRole('button', { name: '登录我的手帐', exact: true })).toBeDisabled()
+      await expect(page.getByRole('button', { name: '登录', exact: true })).toBeDisabled()
       await assertPrivatePageHidden(page)
       if (stage === 'login') {
         await page.getByLabel('密码', { exact: true }).fill('')
@@ -137,7 +137,7 @@ test('登录 CSRF 准备及 POST 等待均有期限，核对失败可重试且�
       await page.unroute('**/api/v1/auth/me')
       await page.getByRole('button', { name: '核对登录状态', exact: true }).click()
       await expect(page.getByRole('alert')).toHaveText('当前未登录，可重新登录；这不代表之前的请求未被处理。')
-      await expect(page.getByRole('button', { name: '登录我的手帐', exact: true })).toBeEnabled()
+      await expect(page.getByRole('button', { name: '登录', exact: true })).toBeEnabled()
       held.release()
       await expect.poll(() => held.state.finished).toBe(1)
       await assertPrivatePageHidden(page)

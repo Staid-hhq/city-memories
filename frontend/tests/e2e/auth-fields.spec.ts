@@ -23,18 +23,20 @@ function credentialRequests(page: Page) {
   return requests
 }
 
-async function expectFieldError(page: Page, field: Field, message: string) {
+async function expectFieldError(page: Page, field: Field, message: string, includeHelp = true) {
   await expect(fieldInput(page, field)).toHaveAttribute('aria-invalid', 'true')
-  await expect(fieldInput(page, field)).toHaveAttribute('aria-describedby', `${helpId(field)} ${fieldIds[field]}-error`)
+  const errorId = `${fieldIds[field]}-error`
+  await expect(fieldInput(page, field)).toHaveAttribute('aria-describedby', includeHelp ? `${helpId(field)} ${errorId}` : errorId)
   await expect(fieldError(page, field)).toHaveText(message)
   await expect(fieldError(page, field)).toHaveClass(/\bauth-field-error\b/)
   await expect(fieldError(page, field)).not.toHaveAttribute('role', 'alert')
 }
 
-async function expectFieldClear(page: Page, field: Field) {
+async function expectFieldClear(page: Page, field: Field, includeHelp = true) {
   await expect(fieldError(page, field)).toHaveCount(0)
   await expect(fieldInput(page, field)).not.toHaveAttribute('aria-invalid', /.*/)
-  await expect(fieldInput(page, field)).toHaveAttribute('aria-describedby', helpId(field))
+  if (includeHelp) await expect(fieldInput(page, field)).toHaveAttribute('aria-describedby', helpId(field))
+  else await expect(fieldInput(page, field)).not.toHaveAttribute('aria-describedby', /.*/)
 }
 
 async function fillValidRegistration(page: Page) {
@@ -245,11 +247,11 @@ test('未知代码、错误状态和登录认证失败保持表单级，503仍�
     await fieldInput(page, 'username').fill('Fields_Traveler')
     await fieldInput(page, 'password').fill(password)
     if (item.path === 'register') { await fieldInput(page, 'confirmation').fill(password); await register(page) }
-    else await page.getByRole('button', { name: '登录我的手帐', exact: true }).click()
+    else await page.getByRole('button', { name: '登录', exact: true }).click()
     await expectVisibleFormError(page, item.message)
     await expect(fieldInput(page, 'username')).toHaveValue('Fields_Traveler')
     await expect(fieldInput(page, 'password')).toHaveValue(password)
-    for (const field of item.path === 'register' ? fields : fields.slice(0, 2)) await expectFieldClear(page, field)
+    for (const field of item.path === 'register' ? fields : fields.slice(0, 2)) await expectFieldClear(page, field, item.path === 'register')
     if (item.status === 503) {
       await expect(page.locator('.auth-recovery')).toBeFocused()
       for (const field of item.path === 'register' ? fields : fields.slice(0, 2)) await expect(fieldInput(page, field)).not.toBeFocused()
@@ -261,10 +263,10 @@ test('未知代码、错误状态和登录认证失败保持表单级，503仍�
         await expect(page.getByText('注册结果尚未确认，请尝试登录。', { exact: true })).toBeVisible()
       } else {
         await expect(page.getByText('登录结果尚未确认', { exact: true })).toBeVisible()
-        await expect(page.getByRole('button', { name: '登录我的手帐', exact: true })).toBeDisabled()
+        await expect(page.getByRole('button', { name: '登录', exact: true })).toBeDisabled()
         await page.getByRole('button', { name: '核对登录状态', exact: true }).click()
         await expectVisibleFormError(page, '当前未登录，可重新登录；这不代表之前的请求未被处理。')
-        await expect(page.getByRole('button', { name: '登录我的手帐', exact: true })).toBeEnabled()
+        await expect(page.getByRole('button', { name: '登录', exact: true })).toBeEnabled()
       }
     }
     expect(submissions).toBe(index + 1)
@@ -280,21 +282,26 @@ test('登录字段只限制长度并原样提交旧 Unicode 空格密码，注�
     return route.fulfill({ status: 401, contentType: 'application/json', body: JSON.stringify({ error: { code: 'INVALID_CREDENTIALS', message: '账号或密码不正确' } }) })
   })
   await page.goto('/login')
-  await fieldInput(page, 'username').fill('Legacy_Traveler')
+  await expectFieldClear(page, 'username', false)
+  await expectFieldClear(page, 'password', false)
+  await fieldInput(page, 'username').fill(' bad name ')
   await fieldInput(page, 'password').fill('1234567')
-  await page.getByRole('button', { name: '登录我的手帐', exact: true }).click()
-  await expectFieldError(page, 'password', '密码长度须为 8–128 个字符。')
+  await page.getByRole('button', { name: '登录', exact: true }).click()
+  await expectFieldError(page, 'username', usernameMessage, false)
+  await expectFieldError(page, 'password', '密码长度须为 8–128 个字符。', false)
   expect(requests).toEqual([])
+  await fieldInput(page, 'username').fill('Legacy_Traveler')
+  await expectFieldClear(page, 'username', false)
   await fieldInput(page, 'password').fill(legacyPassword)
-  await expectFieldClear(page, 'password')
-  await page.getByRole('button', { name: '登录我的手帐', exact: true }).click()
+  await expectFieldClear(page, 'password', false)
+  await page.getByRole('button', { name: '登录', exact: true }).click()
   await expectVisibleFormError(page, '账号或密码不正确')
   expect(submitted).toBe(legacyPassword)
   await expect(fieldInput(page, 'password')).toHaveValue(legacyPassword)
   await page.unroute('**/api/v1/auth/login')
   await fieldInput(page, 'username').fill('Albums_One')
   await fieldInput(page, 'password').fill('E2E_T03_2026!')
-  await page.getByRole('button', { name: '登录我的手帐', exact: true }).click()
+  await page.getByRole('button', { name: '登录', exact: true }).click()
   await expect(page.getByRole('heading', { name: '你好，Albums_One', exact: true })).toBeVisible()
   await page.getByRole('button', { name: '退出登录', exact: true }).click()
   await expect(page).toHaveURL(/\/login$/)

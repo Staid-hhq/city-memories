@@ -6,7 +6,7 @@ async function enterAlbum(page: Page, year: string, username = 'Albums_One') {
   await page.goto('/login')
   await page.getByLabel('用户名', { exact: true }).fill(username)
   await page.getByLabel('密码', { exact: true }).fill('E2E_T03_2026!')
-  await page.getByRole('button', { name: '登录我的手帐' }).click()
+  await page.getByRole('button', { name: '登录', exact: true }).click()
   await expect(page.getByRole('heading', { name: `你好，${username}` })).toBeVisible()
   await page.goto('/cities/a03b8f10-06dd-4b56-aef1-33cfc3696301')
   await page.getByLabel('影集年份', { exact: true }).fill(year)

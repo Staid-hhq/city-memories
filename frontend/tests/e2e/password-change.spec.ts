@@ -38,7 +38,7 @@ function passwordWrites(page: Page) {
 async function login(page: Page, username: string, password: string) {
   await page.getByLabel('用户名', { exact: true }).fill(username)
   await page.getByLabel('密码', { exact: true }).fill(password)
-  await page.getByRole('button', { name: '登录我的手帐', exact: true }).click()
+  await page.getByRole('button', { name: '登录', exact: true }).click()
 }
 
 async function signIn(page: Page, username = 'Albums_One', password = seedPassword) {

@@ -45,3 +45,5 @@ T01 的实施记录见[开发计划](../planning/development-plan.md#t01-工程�
 2026-11-29 恢复骑楼插画版的登录与注册布局。[恢复记录](maintenance/maintenance-log.md#2026-11-29-恢复骑楼插画版登录页)
 
 2026-11-29 更新登录与注册的品牌副标题和字形。[品牌文案与排版记录](maintenance/maintenance-log.md#2026-11-29-登录品牌文案与排版)
+
+2026-11-29 精简登录表单说明，分行显示注册密码规则。[登录与注册表单记录](maintenance/maintenance-log.md#2026-11-29-登录与注册表单精简)

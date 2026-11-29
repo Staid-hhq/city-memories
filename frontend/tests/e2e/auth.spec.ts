@@ -16,7 +16,7 @@ async function register(page: Page, username: string, registrationPassword = pas
 async function login(page: Page, username: string, loginPassword = password) {
   await page.getByLabel('用户名', { exact: true }).fill(username)
   await page.getByLabel('密码', { exact: true }).fill(loginPassword)
-  await page.getByRole('button', { name: '登录我的手帐' }).click()
+  await page.getByRole('button', { name: '登录', exact: true }).click()
   await expect(page.getByRole('heading', { name: `你好，${username}` })).toBeVisible()
 }
 
@@ -38,7 +38,11 @@ test('注册密码长度和字符在提交前分类校验，不截断、不修�
   await page.getByLabel('用户名', { exact: true }).fill('Ui_Validation')
   const input = page.getByLabel('密码', { exact: true })
   const confirmation = page.getByLabel('确认密码', { exact: true })
-  await expect(page.getByText('密码为 8–16 位，支持英文字母、数字和英文符号，不支持中文或空格。', { exact: true })).toBeVisible()
+  await expect(page.locator('#username-help')).toHaveText('3–32 位英文字母、数字或下划线，不区分大小写。')
+  const passwordHelp = page.locator('#password-help')
+  await expect(passwordHelp).toBeVisible()
+  await expect(passwordHelp).toHaveText('8–16 位，可用英文字母、数字和英文符号。 不支持中文或空格。', { useInnerText: true })
+  await expect(page.getByText('注册完成后，请使用新账号登录。', { exact: true })).toHaveCount(0)
   for (const field of [input, confirmation]) {
     expect(await field.getAttribute('maxlength')).toBeNull()
     expect(await field.getAttribute('minlength')).toBeNull()
@@ -147,7 +151,9 @@ test('密码与确认密码独立显隐，键盘可用且切换账号入口清�
   await expect(input).toHaveValue('')
   await expect(input).toHaveAttribute('type', 'password')
   await expect(input).toHaveAttribute('autocomplete', 'current-password')
-  await expect(page.getByText('请输入密码', { exact: true })).toBeVisible()
+  await expect(page.locator('#username-help, #password-help')).toHaveCount(0)
+  await expect(page.getByRole('link', { name: '创建账号', exact: true })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: '注册', exact: true })).toBeVisible()
   await expect(confirmation).toHaveCount(0)
   await input.fill('  旧密码专用短句 2026  ')
   await page.getByRole('button', { name: '显示密码', exact: true }).click()
@@ -172,14 +178,14 @@ test('登录只限制 8–128 个字符，保留 Unicode、空格及原始大小
   const input = page.getByLabel('密码', { exact: true })
   for (const value of ['', '1234567', 'x'.repeat(129)]) {
     await input.fill(value)
-    await page.getByRole('button', { name: '登录我的手帐', exact: true }).click()
+    await page.getByRole('button', { name: '登录', exact: true }).click()
     await expect(page.getByRole('alert')).toHaveText('密码长度须为 8–128 个字符。')
     await expect(input).toHaveValue(value)
   }
   expect(requests).toEqual([])
   for (const value of [' 旧密码短句 A ', '🙂'.repeat(128), 'PaSsWoRd']) {
     await input.fill(value)
-    await page.getByRole('button', { name: '登录我的手帐', exact: true }).click()
+    await page.getByRole('button', { name: '登录', exact: true }).click()
     await expect(page.getByRole('alert')).toHaveText('合成测试已收到登录请求')
     await expect.poll(() => submitted.at(-1)).toBe(value)
     await expect(input).toHaveValue(value)
@@ -238,11 +244,11 @@ test('实际 Edge 注册、错误密码、网络失败、重名、重载和退�
   await page.screenshot({ path: testInfo.outputPath('login.png'), fullPage: true })
   await register(page, 'Ui_One')
   await page.getByLabel('密码', { exact: true }).fill('Deliberately wrong password')
-  await page.getByRole('button', { name: '登录我的手帐' }).click()
+  await page.getByRole('button', { name: '登录', exact: true }).click()
   await expect(page.getByRole('alert')).toHaveText('账号或密码不正确')
   await page.route('**/api/v1/auth/login', (route) => route.abort('failed'))
   await page.getByLabel('密码', { exact: true }).fill(password)
-  await page.getByRole('button', { name: '登录我的手帐' }).click()
+  await page.getByRole('button', { name: '登录', exact: true }).click()
   await expect(page.getByRole('alert')).toContainText('暂时连接不上服务')
   await page.unroute('**/api/v1/auth/login')
   await page.getByRole('button', { name: '核对登录状态', exact: true }).click()
@@ -250,7 +256,7 @@ test('实际 Edge 注册、错误密码、网络失败、重名、重载和退�
   await page.route('**/api/v1/auth/login', route => route.fulfill({
     status: 200, contentType: 'application/json', body: JSON.stringify({ data: {} }),
   }))
-  await page.getByRole('button', { name: '登录我的手帐' }).click()
+  await page.getByRole('button', { name: '登录', exact: true }).click()
   await expect(page.getByRole('alert')).toHaveText('登录响应无法识别，请重新核对登录结果后再试。')
   await expect(page.getByRole('button', { name: '退出登录', exact: true })).toHaveCount(0)
   await page.unroute('**/api/v1/auth/login')

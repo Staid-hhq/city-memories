@@ -12,7 +12,7 @@ async function login(page: Page, name = 'Batch_One') {
   await page.goto('/login')
   await page.getByLabel('用户名', { exact: true }).fill(name)
   await page.getByLabel('密码', { exact: true }).fill('E2E_T03_2026!')
-  await page.getByRole('button', { name: '登录我的手帐' }).click()
+  await page.getByRole('button', { name: '登录', exact: true }).click()
   await expect(page.getByRole('heading', { name: `你好，${name}` })).toBeVisible()
 }
 async function album(page: Page, year: number) {
