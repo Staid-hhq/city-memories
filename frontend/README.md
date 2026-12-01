@@ -20,7 +20,9 @@ React + TypeScript + Vite 工程，依赖版本以 [package.json](package.json) 
 
 ## 当前页面与数据流
 
-主要浏览层级是 `/albums` 城市卡 → `/cities/:cityId` 年份影集 → `/albums/:albumId` 照片。城市入口默认请求 34 个省级默认城市，有搜索词时查询全国已审核目录。
+主要浏览层级是 `/albums` 城市卡 → `/cities/:cityId` 年份影集 → `/albums/:albumId` 照片。`Journal.tsx` 注册登录后的路由并处理旧选城书签。`/cities` 和 `/add` 共用选城组件，默认显示 34 个省级入口，有搜索词时查询全国已审核目录。文字选城页展示本人已有城市相册，添加照片页提供可导入的城市。[Journal.tsx](src/features/albums/Journal.tsx) · [CityChooser.tsx](src/features/albums/CityChooser.tsx)
+
+选城与年份列表共用游标分页和加载失败反馈。返回年份列表时可恢复已加载页数和滚动位置。页面请求取消与重试、资料变化刷新和入口标题聚焦由相册模块的 hooks 提供。[PageResults.tsx](src/features/albums/PageResults.tsx) · [pageHooks.ts](src/features/albums/pageHooks.ts)
 
 页面经 `shared/api.ts` 访问同源 `/api/v1`，本机 Vite 代理到后端。首页的静态缩略图用于辨认入口，全国市界数据在打开 `/map` 后加载。地图页的「最近整理」读取年份影集。城市相册由后端聚合，城市筛选包含所选年份的城市，每张卡展示整座城市的统计与封面。
 

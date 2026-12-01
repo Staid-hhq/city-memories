@@ -95,6 +95,9 @@ test('首页三个入口都在首屏，翻相册和进入添加照片不依赖�
   await main.getByRole('link', { name: /广州市/ }).click()
   await expect(page).toHaveURL(new RegExp(`/cities/${guangzhou}/import$`))
   await expect(page.getByLabel('选择照片', { exact: true })).toBeVisible()
+  await main.getByRole('link', { name: '重新选择城市' }).click()
+  await expect(page).toHaveURL(/\/add$/)
+  await expect(page.getByRole('heading', { name: '选择一座城市', exact: true })).toBeFocused()
   expect(requestPaths.filter(isMapRequest)).toEqual([])
 
   let releaseMap!: () => void
