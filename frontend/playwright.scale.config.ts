@@ -1,5 +1,7 @@
 import { defineConfig } from '@playwright/test'
 
+const backendPort = '8000'
+
 // Explicit opt-in command; never runs against .local-data or an existing server.
 export default defineConfig({
   testDir: './tests/scale',
@@ -16,8 +18,9 @@ export default defineConfig({
   webServer: [
     { command: '..\\backend\\.venv\\Scripts\\python.exe ..\\validation\\scale\\serve.py' +
         (process.env.CITY_MEMORIES_SCALE_RESUME === '1' ? ' --resume' : ''),
-      url: 'http://127.0.0.1:8000/api/v1/health', reuseExistingServer: false, timeout: 30_000 },
+      url: `http://127.0.0.1:${backendPort}/api/v1/health`, reuseExistingServer: false, timeout: 30_000 },
     { command: 'npm run dev -- --strictPort', url: 'http://127.0.0.1:5173',
+      env: { CITY_MEMORIES_E2E_BACKEND_PORT: backendPort },
       reuseExistingServer: false, timeout: 30_000 },
   ],
 })

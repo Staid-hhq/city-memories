@@ -20,36 +20,6 @@ T01 的实施记录见[开发计划](../planning/development-plan.md#t01-工程�
 
 ## 项目维护
 
-文件整理、产品更名和文档更新集中记录在[维护日志](maintenance/maintenance-log.md)。
+最近一次整理归档了早期工具，更新了双 IDE 启动与代码导航。[2026-12-01 仓库结构整理](maintenance/maintenance-log.md#2026-12-01-仓库结构整理)
 
-2026-11-24 确定了首页三个入口的名称、产品需求和验收场景。[本次维护记录](maintenance/maintenance-log.md#2026-11-24-前端重构的产品需求)
-
-2026-11-24 将现行资料和本轮重构文档分目录管理。[目录调整记录](maintenance/maintenance-log.md#2026-11-24-按版本整理文档)
-
-2026-11-24 补充了新账号首次添加照片和首页入口耗时的验收方法。[需求更新记录](maintenance/maintenance-log.md#2026-11-24-补充首次添加与首页耗时验收)
-
-2026-11-24 完成用户流程与离线页面原型评审稿。[原型交付记录](maintenance/maintenance-log.md#2026-11-24-用户流程与页面原型)
-
-2026-11-27 更新相册摄影排版、空封面和单张查看体验。[摄影版原型记录](maintenance/maintenance-log.md#2026-11-27-城市摄影原型)
-
-2026-11-27 将地图设为首页首要入口，新增按城市点亮和直接翻相册的独立地图页。[城市地图原型记录](maintenance/maintenance-log.md#2026-11-27-城市地图入口与按市点亮)
-
-2026-11-29 将三入口、首页玻璃材质和独立地图接入正式前端。[前端改版记录](maintenance/maintenance-log.md#2026-11-29-玻璃材质首页接入正式前端)
-
-2026-11-29 统一登录、注册与首页的视觉风格。[登录界面记录](maintenance/maintenance-log.md#2026-11-29-登录与注册界面)
-
-2026-11-29 更新登录和注册的品牌插画。[品牌区改版记录](maintenance/maintenance-log.md#2026-11-29-登录品牌区插画)
-
-2026-11-29 在登录和注册卡片上沿加入旅行人物，并调整双栏与窄屏间距。[登录旅行人物记录](maintenance/maintenance-log.md#2026-11-29-登录与注册旅行人物)
-
-2026-11-29 恢复骑楼插画版的登录与注册布局。[恢复记录](maintenance/maintenance-log.md#2026-11-29-恢复骑楼插画版登录页)
-
-2026-11-29 更新登录与注册的品牌副标题和字形。[品牌文案与排版记录](maintenance/maintenance-log.md#2026-11-29-登录品牌文案与排版)
-
-2026-11-29 精简登录表单说明，分行显示注册密码规则。[登录与注册表单记录](maintenance/maintenance-log.md#2026-11-29-登录与注册表单精简)
-
-2026-12-01 整理 PyCharm 后端与 VS Code 前端的启动入口及连接失败提示。[双 IDE 开发入口记录](maintenance/maintenance-log.md#2026-12-01-双-ide-开发入口)
-
-2026-12-01 将文字选城和添加照片的城市选择提取为独立组件。[选城组件提取记录](maintenance/maintenance-log.md#2026-12-01-选城组件提取)
-
-2026-12-01 提取后端共用的 API 响应模型、分页参数和游标处理。[后端 API 契约提取记录](maintenance/maintenance-log.md#2026-12-01-后端-api-契约提取)
+按日期查阅此前的改名、原型迭代、页面和接口调整，请看[完整维护日志](maintenance/maintenance-log.md)。

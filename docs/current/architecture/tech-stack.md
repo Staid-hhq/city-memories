@@ -1,6 +1,6 @@
 # 此间集技术架构与地图
 
-更新：2026-11-06。本文描述当前实现；字段和失败协议见[数据与接口契约](data-api-design.md)，安装与命令见[本地手册](../guides/local-first-release.md)。第一版在线地图选型与实测留在 [T12](https://github.com/Staid-hhq/city-memories/blob/0d4ab111c64f83a087f2fc1695b7e4fc4d892029/docs/reports/v1/t12-map-data-loading.md)、[T13](https://github.com/Staid-hhq/city-memories/blob/0d4ab111c64f83a087f2fc1695b7e4fc4d892029/docs/reports/v1/t13-map-verification.md)，不作为第二版运行方式。
+更新于 2026-12-01。当前实现的字段和错误处理见[数据与接口契约](data-api-design.md)，安装命令见[本地手册](../guides/local-first-release.md)。第一版在线地图的选型与实测见 [T12](https://github.com/Staid-hhq/city-memories/blob/0d4ab111c64f83a087f2fc1695b7e4fc4d892029/docs/reports/v1/t12-map-data-loading.md)、[T13](https://github.com/Staid-hhq/city-memories/blob/0d4ab111c64f83a087f2fc1695b7e4fc4d892029/docs/reports/v1/t13-map-verification.md)。
 
 T01–T16 和第二版已交付子项可用；V2-04、第二版整体验收与 T17 部署仍待安排，以[开发计划](../planning/development-plan.md)为准。初期面向本人和朋友、10 人以内，这是产品定位，不是容量或并发保证。
 
@@ -79,11 +79,11 @@ SQLite 启用外键、WAL 与锁等待；每次请求使用独立会话，文件
 
 `CityMap.tsx` 通过同源资产加载公共几何，与需登录的 `/map/cities` 按代码、名称、上级和单位类型严格核对；本人统计单独来自 `/me/atlas`，有效照片才点亮，空影集不亮。公共几何不保存账号统计；草湖市仍待映射，不自动新增业务入口。
 
-特殊口径沿用用户确认：四个直辖市各一城、港澳各一入口、省直辖县级单位独立、台湾地区保留既有 20 个市县入口。首页默认显示 34 个省级地区对应城市，非空搜索查完整已审核目录；城市仍直接进入年份页，不要求先进入省份。
+四个直辖市各一城，港澳各一入口，省直辖县级单位独立，台湾地区保留既有 20 个市县入口。首页提供「城市地图」「我的相册」「添加照片」三个入口。文字选城页 `/cities` 和添加照片页 `/add` 默认请求 34 个省级地区对应的城市，提交搜索词后查询完整已审核目录。`/cities` 选择城市后打开展示年份影集的城市页，`/add` 只列可导入的城市，选中后进入导入页。
 
 SVG 提供拖动/缩放、全国自适应、搜索定位、选中卡、键盘与南海附图；小城可从辅助入口选中。当前未点亮且未交互城市隐藏市界，省界常显，点亮/悬停/聚焦时显示市界。视角保存在当前账号内存；统计未知不冒充零照片，几何失败仍保留文字入口及重试。
 
-当前页面不请求 `/map/config`、在线逐市边界或世界瓦片，不需要地图 Key。后端兼容配置接口和旧适配器保留供第一版复现，不能据其存在误写当前依赖。固定快照不是实时导航数据，保留许可不代表已经完成官方地图审查；对外展示仍纳入 T17 核对。
+当前地图从本机读取公共矢量数据，后端保留第一版 `/map/config` 兼容接口。第一版在线地图的适配器和 T12 核验工具可在同一归档版本复现。对外展示所需的地图审查与许可适用条件仍在 T17 核对。[历史工具与复现步骤](../../../validation/README.md#历史原型与探针)
 
 生成工具 [build-china-map-data.py](../../../scripts/build-china-map-data.py) 校验固定 URL / SHA256 后生成资产，原始公共下载留在被忽略的测试目录；日常启动不下载重建。来源、几何覆盖等独立证据见[中国地图报告](https://github.com/Staid-hhq/city-memories/blob/0d4ab111c64f83a087f2fc1695b7e4fc4d892029/docs/reports/v2/2026-10-22-china-city-map.md)和[省界报告](https://github.com/Staid-hhq/city-memories/blob/0d4ab111c64f83a087f2fc1695b7e4fc4d892029/docs/reports/v2/2026-10-23-province-borders.md)。
 

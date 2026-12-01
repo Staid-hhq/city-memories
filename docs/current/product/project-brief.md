@@ -1,6 +1,6 @@
 # 此间集 · 项目定位
 
-本页说明已交付版本的定位和范围。本轮前端重构以功能卡首页和按需打开地图为目标，见[产品需求与验收标准](../../refactor/requirements.md)。进度见[开发计划](../planning/development-plan.md)。
+当前版本从首页进入城市地图、我的相册或添加照片。打开地图页时才加载全国市界。产品验收标准和进度见[本轮需求](../../refactor/requirements.md)和[开发计划](../planning/development-plan.md)。
 
 ## 为谁解决什么问题
 

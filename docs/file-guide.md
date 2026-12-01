@@ -2,7 +2,7 @@
 
 更新于 2026-12-01。本页逐项说明 Git 管理的源码、文档、测试与配置；目录路径均相对于仓库根目录。点击文件名可打开对应文件。
 
-先记住：`frontend` 是页面、`backend` 是服务、`docs` 是说明、`validation` 是专项测试、`prototype` 是历史原型。日常启动看[使用手册](current/guides/local-first-release.md)，不用逐一打开下面所有文件。
+日常开发从 `frontend/src/` 和 `backend/src/city_memories/` 入手。启动前后端看[双 IDE 指南](current/guides/ide-startup.md)，查验收工具看[验证索引](../validation/README.md)。
 
 ## 根目录与维护工具
 
@@ -89,9 +89,9 @@
 | [src/features/photos/Duplicates.tsx](../frontend/src/features/photos/Duplicates.tsx) | 本影集同内容照片的分组分页与逐份查看，不自动删除 |
 | [src/features/photos/photos.ts](../frontend/src/features/photos/photos.ts) | 照片、文字、分页和详情的 TypeScript 数据类型 |
 | [src/features/map/CityMap.tsx](../frontend/src/features/map/CityMap.tsx) | 中国全市级 SVG、省界及状态市界、南海附图、顶部搜索/缩放与更多工具、小城快捷定位/选中卡、拖缩与返回视角；触摸滚页和移动切换 |
-| [src/features/map/mapGeometry.ts](../frontend/src/features/map/mapGeometry.ts) | 投影、WKT 边界解析、几何路径、坐标和瓦片范围计算 |
+| [src/features/map/mapGeometry.ts](../frontend/src/features/map/mapGeometry.ts) | 经纬度投影、屏幕坐标换算、WKT 边界解析和 SVG 路径生成 |
 | [src/features/map/mapCityView.ts](../frontend/src/features/map/mapCityView.ts) | 按全部真实市界适配定位视角、信息卡空间预留、最大缩放与缺失/退化回退 |
-| [src/features/map/mapService.ts](../frontend/src/features/map/mapService.ts) | 静态市界加载、严格身份关联、缓存/取消/失败处理；保留第一版行政请求兼容方法 |
+| [src/features/map/mapService.ts](../frontend/src/features/map/mapService.ts) | 加载静态市界、核对城市标识、管理请求缓存与取消，保留第一版边界查询 |
 | [src/features/trash/Trash.tsx](../frontend/src/features/trash/Trash.tsx) | 回收站列表、照片删除确认、原图查看和恢复流程 |
 
 ### 测试
@@ -199,7 +199,7 @@
 | [README.md](README.md) | 按阅读目的分类的文档与交付索引 |
 | [file-guide.md](file-guide.md) | 当前逐文件职责表及私人/生成文件边界 |
 | [current/README.md](current/README.md) | 现行版本的使用、架构、维护与历史交付入口 |
-| [refactor/README.md](refactor/README.md) | 重构各阶段的八项产出、当前文档与下一项工作 |
+| [refactor/README.md](refactor/README.md) | 本轮需求、原型、已接入的页面与待完成的产品验收 |
 | [current/guides/local-first-release.md](current/guides/local-first-release.md) | 本地启动、停止、首次安装、升级、配置和排障 |
 | [current/guides/ide-startup.md](current/guides/ide-startup.md) | PyCharm 后端与 VS Code 前端的开发启动、构建预览及排障 |
 | [current/guides/user-guide.md](current/guides/user-guide.md) | 地图、导入、浏览、文字、整理、移动、回收站的操作说明 |
@@ -227,13 +227,13 @@
 | [current/architecture/tech-stack.md](current/architecture/tech-stack.md) | 当前组件、运行/数据保存与静态地图架构；旧在线方案见历史报告 |
 | [current/architecture/data-api-design.md](current/architecture/data-api-design.md) | 数据关系、约束、接口契约和失败恢复协议 |
 | [current/planning/development-plan.md](current/planning/development-plan.md) | T01–T17 与 V2-01–V2-04 任务进度、依赖、验收条件和记录入口 |
-| [current/reference/t13-city-catalog.md](current/reference/t13-city-catalog.md) | 正式目录审核、首批三城稳定 ID/来源、特殊地区口径和待开放项 |
-| [current/reports/README.md](current/reports/README.md) | 各阶段历史交付报告的 Git 归档入口 |
+| [current/reference/t13-city-catalog.md](current/reference/t13-city-catalog.md) | T13 第一版目录审核、稳定 ID 和特殊地区口径，附现行地图来源入口 |
+| [current/reports/README.md](current/reports/README.md) | 各阶段交付报告的 Git 归档入口、最近整理和完整维护日志 |
 | [current/reports/maintenance/maintenance-log.md](current/reports/maintenance/maintenance-log.md) | 维护记录、改名兼容约定与验证摘要 |
 
 ## 独立验证工具
 
-以下路径相对于 `validation/`。是否联网、是否重量级必须先读对应 README。
+以下路径相对于 `validation/`。构建验收使用空库，规模测试需要单独准备磁盘空间。
 
 | 文件 | 用途 |
 | --- | --- |
@@ -246,52 +246,16 @@
 | [scale/harness.py](../validation/scale/harness.py) | 规模准备、正式协议导入、离线维护及完整性审计 CLI |
 | [scale/memory.py](../validation/scale/memory.py) | Windows 进程内存采样辅助 |
 | [scale/test_harness.py](../validation/scale/test_harness.py) | 工具对目录标记、数据库和审计边界的安全检查 |
-| [map-plan/README.md](../validation/map-plan/README.md) | T12 离线/在线核验方法及边界 |
-| [map-plan/.gitignore](../validation/map-plan/.gitignore) | 忽略本工具的真实响应、证据和运行产物 |
-| [map-plan/guard.js](../validation/map-plan/guard.js) | 收集脱敏后的页面脚本异常，避免证据泄露 Key 或供应商响应 |
-| [map-plan/audit-checks.mjs](../validation/map-plan/audit-checks.mjs) | 地图目录来源结构与核对规则 |
-| [map-plan/wmts-adapter.js](../validation/map-plan/wmts-adapter.js) | 官方 WMTS 方案的视图、瓦片及投影适配 |
-| [map-plan/map-plan.test.mjs](../validation/map-plan/map-plan.test.mjs) | 不读 Key、不联网的合成规则测试 |
-| [map-plan/live.mjs](../validation/map-plan/live.mjs) | 显式启动独立浏览器进行真实地图核验 |
-| [map-plan/live.html](../validation/map-plan/live.html) | 在线核验页面外壳 |
-| [map-plan/live-client.js](../validation/map-plan/live-client.js) | 在线核验页面的地图请求和呈现逻辑 |
-| [map-probe/README.md](../validation/map-probe/README.md) | 早期地图探针说明和历史结果 |
-| [map-probe/.env.example](../validation/map-probe/.env.example) | 探针配置占位示例，不含真实 Key |
-| [map-probe/.gitignore](../validation/map-probe/.gitignore) | 忽略私有配置、结果和临时浏览器数据 |
-| [map-probe/run.mjs](../validation/map-probe/run.mjs) | 地图探针服务与浏览器检查入口 |
-| [map-probe/index.html](../validation/map-probe/index.html) | 地图探针 HTML 页面 |
-| [map-probe/client.js](../validation/map-probe/client.js) | 地图探针页面和断言逻辑 |
-| [gallery-probe/README.md](../validation/gallery-probe/README.md) | 早期原图显示实验的运行说明与结论 |
-| [gallery-probe/.gitignore](../validation/gallery-probe/.gitignore) | 忽略该实验的本地产物 |
-| [gallery-probe/run.mjs](../validation/gallery-probe/run.mjs) | 读取显式指定的 JPEG 样本目录并启动原图实验；不默认运行 |
-| [gallery-probe/index.html](../validation/gallery-probe/index.html) | 原图实验页面外壳 |
-| [gallery-probe/client.js](../validation/gallery-probe/client.js) | 原图列表、查看器和浏览实验逻辑 |
 
 ## 历史原型
 
-以下路径相对于 `prototype/`。这些文件是设计参照，不是正式应用的构建输入。
-
-| 文件 | 用途 |
-| --- | --- |
-| [README.md](../prototype/README.md) | 历史原型定位与正式工程入口 |
-| [travel-journal/README.md](../prototype/travel-journal/README.md) | 可点击原型启动、行为和验证限制 |
-| [travel-journal/.gitignore](../prototype/travel-journal/.gitignore) | 忽略原型私有/生成产物 |
-| [travel-journal/server.mjs](../prototype/travel-journal/server.mjs) | 原型本地服务与演示资源入口 |
-| [travel-journal/index.html](../prototype/travel-journal/index.html) | 原型页面结构 |
-| [travel-journal/app.js](../prototype/travel-journal/app.js) | 原型页面交互及演示状态 |
-| [travel-journal/styles.css](../prototype/travel-journal/styles.css) | 原型通用样式 |
-| [travel-journal/atlas.css](../prototype/travel-journal/atlas.css) | 原型地图样式 |
-| [travel-journal/china-map.js](../prototype/travel-journal/china-map.js) | 原型地图绘制与交互 |
-| [travel-journal/china-map-data.js](../prototype/travel-journal/china-map-data.js) | 原型地图来源请求、数据适配和地区口径 |
-| [travel-journal/map-data-probe.html](../prototype/travel-journal/map-data-probe.html) | 原型地图数据诊断页面 |
-| [travel-journal/map-data-probe.js](../prototype/travel-journal/map-data-probe.js) | 原型目录/边界诊断逻辑 |
-| [travel-journal/assets/china-cities-source.md](../prototype/travel-journal/assets/china-cities-source.md) | 地图资料来源、审核和使用边界 |
+早期旅行手帐和三组验证工具已存入 [Git 归档](../validation/README.md#历史原型与探针)，该页附离线复现命令。本轮用于产品验收的[页面原型](refactor/prototype/index.html)保存在 `docs/refactor/prototype/`。
 
 ## 本机可能看到、但不提交的目录和文件
 
 | 路径/类别 | 用途与操作边界 |
 | --- | --- |
-| 根目录 `.env`、`validation/map-probe/.env.local` | 私有设置/地图 Key；不上传、不覆盖，现有引用路径保持 |
+| 根目录 `.env`、`validation/map-probe/.env.local` | 应用的本机配置与旧探针使用过的地图 Key，均只在本机保存 |
 | `.local-data/` 或自定义数据目录 | 私人账号、数据库、原图、暂存和认证密钥；不要当缓存清空 |
 | `backend/.venv/` | 项目 Python 虚拟环境，按锁文件可重建，不当源码编辑 |
 | `backend/.uv-cache/` | uv 下载/构建缓存，不是业务代码 |
@@ -302,5 +266,3 @@
 | `__pycache__/`、`.pytest_cache/`、`.ruff_cache/` | Python/测试/静态检查自动缓存 |
 | `.git/` | 版本历史和远程信息，不手动移动内部文件 |
 | IDE 配置、系统临时文件 | 不属于产品；按 `.gitignore` 排除 |
-
-2026-10-17 目录整理只调整源码和文档，没有清理上述本地数据；当时移除的仅为已有迁移脚本目录内的 `.gitkeep` 空占位文件，可从 Git 历史恢复。V2-01、中国地图和首页改善新增文件列于上表；地图公共资产可以提交，私人资料及测试结果仍留本机。

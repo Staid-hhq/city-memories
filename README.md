@@ -10,8 +10,7 @@
 
 | 想做什么 | 入口 |
 | --- | --- |
-| 用 PyCharm 和 VS Code 日常开发，或启动构建预览 | [软件启动指南](docs/current/guides/ide-startup.md) |
-| 首次安装、更新或排查启动问题 | [本地使用手册](docs/current/guides/local-first-release.md) |
+| 在本机启动项目 | [首次准备、日常开发和构建预览](#本机快速启动) |
 | 导入、浏览和整理照片 | [功能使用指南](docs/current/guides/user-guide.md) |
 | 备份与恢复 | [备份操作说明](docs/current/guides/backup-restore.md) |
 | 找代码、了解每个文件的作用 | [文件导航](docs/file-guide.md) |
@@ -22,9 +21,9 @@
 
 | 场景 | 怎么做 |
 | --- | --- |
-| 首次安装或需要迁移 | 按锁文件安装项目依赖，核对实际数据目录。在后端停止时备份已有资料，然后执行数据库迁移。[首次准备步骤](docs/current/guides/ide-startup.md#首次准备) |
-| 日常开发 | PyCharm 打开仓库根目录，运行 **「此间集－后端」**。VS Code 打开仓库中的 `frontend/`，在集成终端运行 `npm run dev -- --strictPort`，编辑前端后可在浏览器看到更新。[双 IDE 开发步骤](docs/current/guides/ide-startup.md#双-ide-日常开发) |
-| 本地构建预览 | 保持 PyCharm 后端运行。在 VS Code 的 `frontend/` 终端运行 `npm run build`，成功后运行 `npm run start:local`。两个服务都已停止时，也可在 PyCharm 先构建，再用 **「此间集－启动」** 一起启动。[构建预览步骤](docs/current/guides/ide-startup.md#本地构建预览) |
+| 首次准备 | 按[本地使用手册](docs/current/guides/local-first-release.md)安装锁定依赖、核对数据目录并完成迁移。第一次用 PyCharm 单开 `backend/` 时，按[运行按钮配置](docs/current/guides/ide-startup.md#首次配置-pycharm-后端运行按钮)选择项目解释器和 `uvicorn` 模块。 |
+| 日常开发 | PyCharm 打开 `backend/`，点 **「此间集－后端」**。VS Code 打开 `frontend/`，在终端运行 `npm run dev -- --strictPort`，保存前端代码即可看到热更新。[双 IDE 开发步骤](docs/current/guides/ide-startup.md#双-ide-日常开发) |
+| 本地构建预览 | 保持后端运行，在 VS Code 停掉开发服务器，运行 `npm run build`，成功后运行 `npm run start:local`。[构建预览步骤](docs/current/guides/ide-startup.md#本地构建预览) |
 
 前后端就绪后，在 Edge 打开 <http://127.0.0.1:5173>。开发服务器和构建预览共用 5173，切换时先停旧的前端。两种模式都连接 8000 上的同一个后端。首次使用自行注册。[停止与切换](docs/current/guides/ide-startup.md#3-停止与下次再开)
 
@@ -34,11 +33,10 @@
 | --- | --- |
 | `frontend/` | 正式页面、公共地图资产和前端测试 |
 | `backend/` | 接口、数据模型、数据库迁移和后端测试 |
-| `docs/` | [文档总索引](docs/README.md)，分为现行版本与本轮重构 |
+| `docs/` | [文档总索引](docs/README.md)，含现行版本手册、任务进度及[本轮离线原型](docs/refactor/prototype/index.html) |
 | `scripts/` | 仓库检查、公共地图数据生成 |
-| `validation/` | 交付/规模验证，以及保留原路径的历史探针 |
-| `prototype/` | 历史可点击原型，供设计和验证复现参考 |
-| `.run/` | PyCharm 共享运行配置 |
+| `validation/` | 构建版交付验收、原图规模测试及[早期工具的 Git 归档](validation/README.md#历史原型与探针) |
+| `.run/` | 在 PyCharm 打开整个仓库时可选用的共享运行配置 |
 
 日常开发主要看 `frontend/src/` 和 `backend/src/city_memories/`。完整职责与本机生成目录说明见[文件导航](docs/file-guide.md)。
 

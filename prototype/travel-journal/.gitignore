@@ -1,6 +1,0 @@
-.env
-.env.*
-!.env.example
-results/
-edge-profile/
-*.log

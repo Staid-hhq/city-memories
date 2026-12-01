@@ -1,13 +1,15 @@
 import { api } from '../../shared/api'
 import type { City } from '../albums/types'
-import { centerOf, parseBoundary } from './mapGeometry'
-import type { Geometry, Point, Tile } from './mapGeometry'
+import { parseBoundary } from './mapGeometry'
+import type { Geometry, Point } from './mapGeometry'
 
 export type MapCity = City & { provider_code: string }
 export type LocatedCity = MapCity & { center: Point }
 export type MapConfig = { enabled: boolean; key: string | null; review_number: string | null; review_date: string | null; message: string | null }
-export type Directory = { items: LocatedCity[]; missing: number }
-export type ChinaMapData = Directory & { outline: Geometry; borders: Point[][]; provinceBorders: Point[][]; regions: Record<string, Geometry>; missingRegions: number }
+export type ChinaMapData = {
+  items: LocatedCity[]; missing: number; outline: Geometry; borders: Point[][]; provinceBorders: Point[][]
+  regions: Record<string, Geometry>; missingRegions: number
+}
 
 type ChinaRegion = {
   provider_code: string; name: string; parent_name: string | null; unit_kind: string
@@ -73,46 +75,14 @@ export function joinChinaRegions(payload: unknown, cities: MapCity[]): ChinaMapD
   }
   return { items, regions, outline, borders, provinceBorders, missing: cities.length - items.length, missingRegions: items.length - Object.keys(regions).length }
 }
-type District = { gb: string; name: string; level: number; center?: unknown; children?: District[]; boundary?: unknown }
+type District = { gb: string; name: string; boundary?: unknown }
 type Payload = { status?: number; data?: { district?: District[] } }
 export class MapFailure extends Error {}
 const aborted = () => new DOMException('Map request cancelled', 'AbortError')
 
-export function joinDirectory(payload: Payload, cities: MapCity[]): Directory {
-  const countries = payload.data?.district?.filter(d => Number(d.level) === 5 && d.gb === '156000000')
-  if (countries?.length !== 1 || !Array.isArray(countries[0].children)) throw new MapFailure('城市位置目录不完整，可继续使用文字入口。')
-  const byCode = new Map<string, { node: District; parent: string | null }>()
-  const seen = new Set<string>()
-  const visit = (node: District, parent: District | null) => {
-    const code = String(node.gb)
-    if (!/^156\d{6}$/.test(code) || seen.has(code)) throw new MapFailure('地图目录编码有冲突，未显示位置。')
-    seen.add(code)
-    if (parent && Number(parent.level) === 4 && code.slice(3, 5) !== String(parent.gb).slice(3, 5)) throw new MapFailure('地图目录归属不一致，未显示位置。')
-    byCode.set(code, { node, parent: Number(node.level) === 4 ? null : parent?.name ?? null })
-    if (node.children) { if (!Array.isArray(node.children)) throw new MapFailure('地图目录格式无效。'); node.children.forEach(child => visit(child, node)) }
-  }
-  visit(countries[0], null)
-  const items: LocatedCity[] = []
-  for (const city of cities) {
-    const match = byCode.get(city.provider_code), center = centerOf(match?.node.center)
-    const expected = ['municipality', 'special-region'].includes(city.unit_kind) ? [4] : city.unit_kind === 'prefecture' ? [3] : [2, 3]
-    if (match && center && match.node.name === city.name && match.parent === city.parent_name
-      && expected.includes(Number(match.node.level))) items.push({ ...city, center })
-  }
-  return { items, missing: cities.length - items.length }
-}
-
-export function tileUrl(tile: Tile, layer: 'vec' | 'cva', key: string) {
-  const params = new URLSearchParams({ SERVICE: 'WMTS', REQUEST: 'GetTile', VERSION: '1.0.0', LAYER: layer,
-    STYLE: 'default', TILEMATRIXSET: 'w', FORMAT: 'tiles', TILEMATRIX: String(tile.zoom),
-    TILEROW: String(tile.row), TILECOL: String(tile.column), tk: key })
-  return `https://t0.tianditu.gov.cn/${layer}_w/wmts?${params}`
-}
-
 type Job = { run: (signal: AbortSignal) => Promise<Payload>; resolve: (p: Payload) => void; reject: (e: unknown) => void; signal?: AbortSignal; abort: () => void }
 export class MapService {
   private config?: Promise<MapConfig>
-  private directory?: Promise<Directory>
   private queue: Job[] = []
   private current: AbortController | null = null
   private lastStart = -Infinity
@@ -194,7 +164,7 @@ export class MapService {
       }
     } finally { this.draining = false }
   }
-  private request(keyword: string, childLevel: number, extensions: boolean, signal?: AbortSignal): Promise<Payload> {
+  private request(keyword: string, signal: AbortSignal): Promise<Payload> {
     if (signal?.aborted) return Promise.reject(aborted())
     if (this.queue.length >= 20) return Promise.reject(new MapFailure('部分区域等待加载，请缩小查看范围。'))
     return new Promise((resolve, reject) => {
@@ -206,7 +176,7 @@ export class MapService {
       }, run: async requestSignal => {
         const config = await this.configuration()
         if (!config.enabled || !config.key) throw new MapFailure('地图配置暂不可用。')
-        const params = new URLSearchParams({ keyword, childLevel: String(childLevel), extensions: String(extensions), tk: config.key })
+        const params = new URLSearchParams({ keyword, childLevel: '0', extensions: 'true', tk: config.key })
         try {
           const response = await fetch(`https://api.tianditu.gov.cn/v2/administrative?${params}`, {
             signal: AbortSignal.any([requestSignal, AbortSignal.timeout(25_000)]), credentials: 'omit', cache: 'no-store',
@@ -240,11 +210,6 @@ export class MapService {
       void this.drain()
     })
   }
-  loadDirectory(cities: MapCity[]) {
-    this.directory ??= this.request('中华人民共和国', 2, false).then(p => joinDirectory(p, cities))
-      .catch(error => { this.directory = undefined; throw error })
-    return this.directory
-  }
   boundary(city: MapCity, signal: AbortSignal): Promise<Geometry> {
     const id = JSON.stringify([city.id, city.provider_code, city.name, city.parent_name])
     const cached = this.cache.get(id)
@@ -256,7 +221,7 @@ export class MapService {
       if (!(error instanceof DOMException && error.name === 'AbortError')) throw error
       return this.boundary(city, signal)
     })
-    const promise = this.request(city.provider_code, 0, true, signal).then(payload => {
+    const promise = this.request(city.provider_code, signal).then(payload => {
       const exact = payload.data?.district?.filter(d => String(d.gb) === city.provider_code)
       const geometry = exact?.length === 1 && exact[0].name === city.name ? parseBoundary(exact[0].boundary) : null
       if (!geometry) throw new MapFailure('城市边界与已核对映射不一致或缺失，暂不着色。')

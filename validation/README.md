@@ -1,15 +1,29 @@
 # 验证工具索引
 
-这里是独立验证工具，不是正式产品代码。正式页面在 `frontend/`，接口在 `backend/`；常规自动测试在各工程的 `tests/`。
+正式页面和接口的常规测试在各自工程的 `tests/`。以下两项在独立数据库和合成样本上验证跨前后端流程，历次交付结论见[报告索引](../docs/current/reports/README.md)。
 
 | 目录 | 阶段与用途 | 运行注意 |
 | --- | --- | --- |
 | [local-delivery/](local-delivery/README.md) | T16 构建版空库验收，当前交付工具 | 通过前端 `npm run test:delivery` 使用；仅合成资料 |
 | [scale/](scale/README.md) | T15 原图规模、并发、内存与离线审计 | 重量级、显式运行，须预留至少 40 GiB，不纳入默认回归 |
-| [map-plan/](map-plan/README.md) | T12 来源、请求调度、WMTS 方案核对 | 离线规则检查不联网；在线核验另行安排 |
-| [map-probe/](map-probe/README.md) | 早期地图 API/SDK 可行性探针 | 历史工具，可能使用私有 Key 并消耗真实额度 |
-| [gallery-probe/](gallery-probe/README.md) | 早期原图加载与浏览压力探针 | 历史工具，不代替 T15 正式规模验收 |
 
-历史探针保留原路径：本机私有配置及早期证据仍可能引用它们，不能因为“旧”就删除。`map-probe/.env.local` 属于忽略的私有配置，本轮没有移动或读取它。
+## 历史原型与探针
 
-`results/`、临时浏览器配置、合成样本和运行库均不入 Git。部分规模样本占用较大；需要清理时按各工具说明核对确切测试目录，不把仓库整理等同于清空数据。各文件用途见[文件导航](../docs/file-guide.md)，结论见[报告索引](../docs/current/reports/README.md)。
+四组工具及各自的运行说明保存在同一个 Git 提交中。
+
+| 工具 | 可复现的内容 |
+| --- | --- |
+| [早期旅行手帐原型](https://github.com/Staid-hhq/city-memories/tree/c4f8f491dbad1e6966710f94f276ed9d085ff1ca/prototype/travel-journal) | 页面交互和城市映射。完整地图依赖在线服务，原始演示照片来自当时的本机样本。 |
+| [T12 地图方案](https://github.com/Staid-hhq/city-memories/tree/c4f8f491dbad1e6966710f94f276ed9d085ff1ca/validation/map-plan) | 使用旧原型的地图适配器验证 27 项合成目录与几何规则。另有使用地图 Key 的在线核验。 |
+| [地图 API 探针](https://github.com/Staid-hhq/city-memories/tree/c4f8f491dbad1e6966710f94f276ed9d085ff1ca/validation/map-probe) | 用 Edge 和地图 Key 复核当时的在线 SDK 与底图。 |
+| [原图加载探针](https://github.com/Staid-hhq/city-memories/tree/c4f8f491dbad1e6966710f94f276ed9d085ff1ca/validation/gallery-probe) | 用 Edge 和指定的本机照片样本复核早期原图分页与加载。 |
+
+本地 Git 历史包含该提交时，可在仓库根目录执行以下 PowerShell 命令。选一个尚未使用的相邻目录，检出历史文件后用 Node 运行 T12 离线用例。这组用例使用合成数据和模拟网络响应，只依赖 Node 内置模块。
+
+```powershell
+git worktree add --detach ..\city-memories-history c4f8f491dbad1e6966710f94f276ed9d085ff1ca
+if ($LASTEXITCODE -ne 0) { throw '历史工作树创建失败' }
+node --test ..\city-memories-history\validation\map-plan\map-plan.test.mjs
+```
+
+现行地图生成工具仍从 `validation/map-plan/results/map-sources/` 复用按 SHA256 校验的公共源文件。旧探针的本机配置、原图样本和运行结果均留在原位置，不随 Git 归档分发。[地图生成工具](../scripts/build-china-map-data.py)

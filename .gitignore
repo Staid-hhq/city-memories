@@ -3,9 +3,18 @@ frontend/node_modules/
 frontend/dist/
 frontend/test-results/
 frontend/playwright-report/
+# The frontend installs from npm's package-lock.json.
+/frontend/pnpm-lock.yaml
 validation/scale/results/
 validation/local-delivery/results/
-validation/map-plan/results/
+
+# Outputs from archived tools. The map generator still uses map-plan/results/map-sources.
+/validation/map-plan/**/results/
+/validation/map-probe/**/results/
+/validation/gallery-probe/**/results/
+/prototype/travel-journal/**/results/
+/prototype/travel-journal/**/edge-profile/
+/prototype/travel-journal/**/*.log
 
 # Python environments and caches
 backend/.venv/

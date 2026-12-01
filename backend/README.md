@@ -1,12 +1,14 @@
 # 此间集后端
 
-FastAPI、SQLAlchemy 与 Alembic 工程，采用 Python `src` 布局。以下命令从 `backend/` 执行，依赖由 [pyproject.toml](pyproject.toml) 和 `uv.lock` 锁定。日常启动见[本地手册](../docs/current/guides/local-first-release.md)，接口字段与错误码统一维护在[数据与接口设计](../docs/current/architecture/data-api-design.md)。
+FastAPI、SQLAlchemy 与 Alembic 工程，采用 Python `src` 布局。以下命令从 `backend/` 执行，依赖声明见 [pyproject.toml](pyproject.toml)，版本由 `uv.lock` 锁定。接口字段与错误码统一维护在[数据与接口设计](../docs/current/architecture/data-api-design.md)。
 
 ## 环境与启动
 
 首次准备或依赖变化，按[安装与更新步骤](../docs/current/guides/local-first-release.md#3-新机器首次准备或更新后)同步环境。已有环境时使用项目 Python；本机裸 `python` 可能指向 MSYS2。
 
-确认依赖、实际数据目录和迁移就绪后，使用与 PyCharm 共享配置一致的命令：
+在 PyCharm 中单独打开 `backend/` 时，可配置个人后端运行按钮。[PyCharm 后端运行配置](../docs/current/guides/ide-startup.md#首次配置-pycharm-后端运行按钮)
+
+确认依赖、实际数据目录和迁移就绪后，也可从 PowerShell 启动后端。
 
 ```powershell
 & .\.venv\Scripts\python.exe -m uvicorn city_memories.main:app --host 127.0.0.1 --port 8000 --no-proxy-headers --no-access-log

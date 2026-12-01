@@ -29,35 +29,10 @@
 .map-toolbar > div { display: flex; gap: 8px; flex-wrap: wrap; }
 .map-toolbar > span { font-size: 11px; color: #8a7765; }
 .china-city-map .map-toolbar button:disabled { cursor: default; }
-.map-composition { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 16px; }
 .map-stage { height: 610px; position: relative; overflow: hidden; border: 1px solid #c5c8b8; cursor: grab; touch-action: none; background: #e8eee8; }
 .map-stage:active { cursor: grabbing; }
-.map-viewport { position: relative; overflow: hidden; background: #e8eee8; }
-.map-moving, .tile-layer, .city-markers { position: absolute; inset: 0; }
-.tile-layer { pointer-events: none; }
-.tile-layer img { position: absolute; width: 256px; height: 256px; max-width: none; user-select: none; }
-.tile-layer.vec { z-index: 0; }
-.tile-layer.cva { z-index: 2; }
-.city-regions { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
-.city-regions path { fill: #bc763d; fill-opacity: .25; stroke: #926039; stroke-opacity: .6; stroke-width: 1; vector-effect: non-scaling-stroke; pointer-events: visiblePainted; cursor: pointer; }
-.city-regions path:hover, .city-regions path:focus { fill-opacity: .38; }
-.city-markers { z-index: 3; pointer-events: none; }
-.map-marker { position: absolute; transform: translate(-50%, -50%); min-width: 22px; max-width: 90px; padding: 3px 5px; border: 1px solid #8e9f8c; border-radius: 6px; color: #405443; background: #fffdf0eb; font-size: 10px; cursor: pointer; pointer-events: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.map-marker.lit { color: #fffaf0; background: #a5643de8; border-color: #784926; }
-.map-load-note { position: absolute; left: 8px; bottom: 8px; z-index: 4; max-width: calc(100% - 16px); padding: 7px; background: #fffdf4ed; color: #6e5947; font-size: 11px; }
-.map-load-note button { display: block; margin-top: 5px; padding: 4px 7px; font-size: 11px; }
-.south-map { min-width: 0; border-top: 2px solid #a58d71; }
-.south-map h3 { margin: 12px 0; font-size: 14px; font-weight: 600; color: #75634d; }
-.south-map > p, .map-legend { font-size: 11px; color: #8c7b67; line-height: 1.9; }
-.map-legend { margin-top: 12px; line-height: 2.5; }
-.lit-dot, .empty-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #a5643d; margin-right: 8px; }
-.empty-dot { background: #fffdf0; border: 1px solid #8e9f8c; }
 .map-attribution { font-size: 10px; color: #7d7469; line-height: 1.7; margin: 10px 0 6px; }
 .map-progress button { margin-left: 12px; padding: 4px 8px; font-size: 11px; }
-.map-city-choice { padding: 16px; margin-top: 16px; border: 1px solid #ddc5a4; border-radius: 8px; }
-.map-city-choice h3 { margin: 0 20px 10px 0; display: inline-block; font-size: 16px; }
-.map-city-choice ul { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 25px; }
-.map-city-choice li { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; }
 * { box-sizing: border-box; }
 /* At a 1024px desktop viewport, a Windows scrollbar reduces the layout width. */
 body { margin: 0; min-height: 100vh; }
@@ -490,7 +465,6 @@ form input, .note-editor textarea, .move-picker select { background: #fff; color
   .album-library .library-grid, .saved-cities, .city-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .album-grid { gap: 25px 18px; }
   .album-city-name { font-size: 13px; }
-  .map-composition { grid-template-columns: minmax(0, 1fr); }
   .map-toolbar, .gallery-tools { flex-wrap: wrap; }
   .photo-viewer { padding: 20px; }
 }

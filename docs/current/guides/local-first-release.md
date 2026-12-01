@@ -14,9 +14,11 @@
 
 ## 2. 这台电脑日常怎么启动
 
-首次准备或更新版本先看第 3 节。日常开发时，PyCharm 打开仓库根目录，运行 **「此间集－后端」**。VS Code 打开 `frontend/`，在集成终端运行 `npm run dev -- --strictPort`。在 Edge 打开 <http://127.0.0.1:5173>。具体的运行按钮、就绪提示和停止方式见[双 IDE 启动指南](ide-startup.md)。
+首次准备或更新版本先看第 3 节。日常开发、配置运行按钮及切换构建预览见[双 IDE 启动指南](ide-startup.md)。
 
-需要从 PowerShell 启动后端时，以下命令与「此间集－后端」等效。已有后端时直接使用该实例。
+### 备用 PowerShell 启动
+
+在第一个 PowerShell 窗口运行后端。已有后端时直接使用该实例。
 
 ```powershell
 Set-Location 'D:\Workspace\city-memories\backend'
@@ -25,7 +27,7 @@ Set-Location 'D:\Workspace\city-memories\backend'
 
 等待出现 `Application startup complete` 和 `Uvicorn running on http://127.0.0.1:8000`。不要加 `--workers`，日常使用无需 `--reload`。
 
-要预览构建版，先在 VS Code 终端按 `Ctrl+C` 停止开发服务器，再在同一终端构建并启动预览。两种前端共用 5173 和同一个后端。
+在另一个 PowerShell 窗口运行前端预览。确认 5173 已空闲，且构建成功后再启动预览。
 
 ```powershell
 Set-Location 'D:\Workspace\city-memories\frontend'
@@ -34,11 +36,11 @@ if ($LASTEXITCODE -ne 0) { throw '前端构建失败' }
 npm run start:local
 ```
 
-在 Edge 打开同一网页地址。后端监听 `127.0.0.1:8000`。前后端在使用期间都需保持运行；不同主机名的 Cookie 不共享，请统一使用 `127.0.0.1`。
+已有最新的 `dist/` 时可跳过构建，直接运行 `npm run start:local`。终端里临时开发时可在 `frontend/` 运行 `npm run dev -- --strictPort`，两种模式共用 5173。
+
+在 Edge 打开 <http://127.0.0.1:5173>。前后端在使用期间都需保持运行。不同主机名的 Cookie 各自独立，请统一使用 `127.0.0.1`。
 
 `start:local` 读取已经生成的 `dist`，沿用同源 `/api` 代理到 8000，固定监听 `127.0.0.1:5173`；端口被占用即退出，不悄悄换端口。它使用 Vite 的**本地构建预览**，不是互联网生产服务器，不要绑定 `0.0.0.0`、开放路由器端口或用隧道发布。正式部署另按 T17 完成 HTTPS、域名、访问和维护配置。[Vite 官方说明](https://vite.dev/guide/static-deploy.html)
-
-已有最新的 `dist/` 时可直接运行预览。要回到热更新开发，在预览终端按 `Ctrl+C`，再运行 `npm run dev -- --strictPort`。
 
 ## 3. 新机器/首次准备或更新后
 
@@ -120,7 +122,7 @@ if ($LASTEXITCODE -ne 0) { throw '前端依赖未就绪' }
 
 ## 6. 正常停止与常见问题
 
-先确认上传已提交、文字已保存，再在 VS Code 前端终端按 `Ctrl+C`。在 PyCharm 停止「此间集－后端」，等待正常退出。若后端由 PowerShell 启动，在对应终端按 `Ctrl+C`。
+先确认上传已提交、文字已保存。在 PowerShell 中启动的服务可在对应窗口按 `Ctrl+C` 并等待退出。IDE 中启动的服务见[停止与切换](ide-startup.md#3-停止与下次再开)。
 
 | 现象 | 处理 |
 | --- | --- |
