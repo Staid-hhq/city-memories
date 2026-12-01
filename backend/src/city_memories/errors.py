@@ -12,6 +12,14 @@ class ApiError(Exception):
         self.headers = headers or {}
 
 
+def not_found() -> ApiError:
+    return ApiError(404, "NOT_FOUND", "请求的内容不存在")
+
+
+def invalid_cursor() -> ApiError:
+    return ApiError(422, "INVALID_CURSOR", "列表位置已失效，请重新加载")
+
+
 def error_response(request: Request, error: ApiError) -> JSONResponse:
     return JSONResponse(
         status_code=error.status,

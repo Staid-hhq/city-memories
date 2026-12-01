@@ -4,9 +4,9 @@ from fastapi import APIRouter, Request
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import bindparam, select, update
 
-from city_memories.albums import Envelope, not_found
+from city_memories.api_contracts import Envelope
 from city_memories.auth import CurrentUser
-from city_memories.errors import ApiError
+from city_memories.errors import ApiError, not_found
 from city_memories.models import Album, Photo
 from city_memories.photos import changed
 

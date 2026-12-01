@@ -51,3 +51,5 @@ T01 的实施记录见[开发计划](../planning/development-plan.md#t01-工程�
 2026-12-01 整理 PyCharm 后端与 VS Code 前端的启动入口及连接失败提示。[双 IDE 开发入口记录](maintenance/maintenance-log.md#2026-12-01-双-ide-开发入口)
 
 2026-12-01 将文字选城和添加照片的城市选择提取为独立组件。[选城组件提取记录](maintenance/maintenance-log.md#2026-12-01-选城组件提取)
+
+2026-12-01 提取后端共用的 API 响应模型、分页参数和游标处理。[后端 API 契约提取记录](maintenance/maintenance-log.md#2026-12-01-后端-api-契约提取)

@@ -13,7 +13,7 @@ from starlette.requests import Request
 from test_auth import csrf, login, register
 from test_auth import environment as environment
 
-from city_memories.albums import encode_cursor
+from city_memories.api_contracts import encode_cursor
 from city_memories.auth import COOKIE_NAME
 from city_memories.config import get_settings
 from city_memories.main import create_app

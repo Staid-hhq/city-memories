@@ -3,7 +3,7 @@ from starlette.requests import Request
 from test_albums import GUANGZHOU, SHENZHEN, create, signed_in
 from test_auth import environment as environment
 
-from city_memories.albums import encode_cursor
+from city_memories.api_contracts import encode_cursor
 from city_memories.models import City
 
 PATH = "/api/v1/cities"

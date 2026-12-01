@@ -12,7 +12,7 @@ from test_albums import GUANGZHOU, SHENZHEN, create, set_cover, signed_in
 from test_auth import csrf
 from test_auth import environment as environment
 
-from city_memories.albums import encode_cursor
+from city_memories.api_contracts import encode_cursor
 from city_memories.models import Album, City
 
 PATH = "/api/v1/me/city-albums"

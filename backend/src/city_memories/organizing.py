@@ -4,9 +4,16 @@ from fastapi import APIRouter, Request
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import and_, func, or_, select, update
 
-from city_memories.albums import Cursor, Envelope, Limit, decode_cursor, encode_cursor, not_found
+from city_memories.api_contracts import (
+    Cursor,
+    Envelope,
+    Limit,
+    PageData,
+    decode_cursor,
+    encode_cursor,
+)
 from city_memories.auth import CurrentUser
-from city_memories.errors import ApiError
+from city_memories.errors import ApiError, invalid_cursor, not_found
 from city_memories.models import Album, Photo
 from city_memories.photos import PhotoView, changed, photo_view
 
@@ -91,9 +98,7 @@ class DuplicateGroup(BaseModel):
     photos: list[PhotoView]
 
 
-class DuplicatePage(BaseModel):
-    items: list[DuplicateGroup]
-    next_cursor: str | None
+class DuplicatePage(PageData[DuplicateGroup]):
     album_revision: int
     group_count: int
     photo_count: int
@@ -123,7 +128,7 @@ def duplicates(
             if (type(revision) is not int or revision < 1 or not isinstance(last, list)
                     or len(last) != 3 or not isinstance(last[0], str)
                     or type(last[1]) is not int or last[1] < 0 or not isinstance(last[2], str)):
-                raise ApiError(422, "INVALID_CURSOR", "列表位置已失效，请重新加载")
+                raise invalid_cursor()
             if revision != album.revision:
                 raise changed()
             query = query.where(or_(

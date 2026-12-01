@@ -21,7 +21,9 @@ FastAPI、SQLAlchemy 与 Alembic 工程，采用 Python `src` 布局。以下命
 | 模块 | 职责 |
 | --- | --- |
 | [main.py](src/city_memories/main.py)、[config.py](src/city_memories/config.py) | 应用工厂、生命周期与配置 |
-| [auth.py](src/city_memories/auth.py)、[boundary.py](src/city_memories/boundary.py)、[errors.py](src/city_memories/errors.py) | 会话、CSRF、来源/频率限制及统一错误边界 |
+| [auth.py](src/city_memories/auth.py)、[boundary.py](src/city_memories/boundary.py) | 会话、CSRF、来源/频率限制及请求边界 |
+| [errors.py](src/city_memories/errors.py) | API 错误响应及 `not_found`、`invalid_cursor` 通用错误 |
+| [api_contracts.py](src/city_memories/api_contracts.py) | `Envelope`、`PageData`、`Cursor`、`Limit`，以及签名游标的编码与校验 |
 | [passwords.py](src/city_memories/passwords.py) | 新注册/改密的新密码规则、固定错误和有限常见弱密码表；不限制旧密码登录字符 |
 | [models.py](src/city_memories/models.py)、[database.py](src/city_memories/database.py)、`migrations/` | 数据模型、连接及迁移链 |
 | [albums.py](src/city_memories/albums.py)、[province_centers.py](src/city_memories/province_centers.py) | 城市/年份影集、城市聚合、封面和省会视图 |
@@ -51,6 +53,7 @@ if ($LASTEXITCODE -ne 0) { throw '迁移未完成，不要启动服务' }
 
 所有业务路径位于 `/api/v1`，OpenAPI 由运行服务的 `/docs` 提供。除健康、注册/登录等必要入口外，私人资源必须检查当前账号归属；修改请求沿用 Cookie、可信 Origin/Referer 和 `X-CSRF-Token`。
 
+- 分页接口共用响应模型、查询参数约束、`encode_cursor` 和 `decode_cursor`。各业务模块负责查询、游标作用域、排序和排序键。[共享 API 契约](src/city_memories/api_contracts.py)
 - `/me/city-albums` 读取本人按城市聚合的相册；`/cities/{id}/albums` 读取年份影集；`/me/albums` 仍服务最近整理等年份列表。城市聚合不新增表或改变既有照片归属。
 - 搜索、年份、排序及游标绑定账号和条件；年份筛选选出城市后，城市卡统计和封面仍覆盖该城市所有年份。
 - 导入分为登记、传输/校验与明确提交，重试保持原批次和幂等参数；只有提交成功才进入影集。文件就绪与数据库关系提交须保持一致，原字节不重编码。

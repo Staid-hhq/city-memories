@@ -32,6 +32,7 @@ from sqlalchemy.dialects.sqlite import insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, sessionmaker
 
+from city_memories.api_contracts import Envelope
 from city_memories.config import Settings
 from city_memories.errors import ApiError
 from city_memories.models import AuthRateLimit, LoginSession, User
@@ -116,24 +117,24 @@ class UserView(BaseModel):
     created_at: datetime
 
 
-class UserResponse(BaseModel):
-    data: UserView
+class UserResponse(Envelope[UserView]):
+    pass
 
 
 class CsrfData(BaseModel):
     csrf_token: str
 
 
-class CsrfResponse(BaseModel):
-    data: CsrfData
+class CsrfResponse(Envelope[CsrfData]):
+    pass
 
 
 class LoginData(CsrfData):
     user: UserView
 
 
-class LoginResponse(BaseModel):
-    data: LoginData
+class LoginResponse(Envelope[LoginData]):
+    pass
 
 
 @dataclass(frozen=True)

@@ -20,9 +20,9 @@ from starlette.formparsers import MultiPartException, MultiPartParser
 from starlette.requests import ClientDisconnect
 from starlette.responses import FileResponse
 
-from city_memories.albums import Envelope, not_found
+from city_memories.api_contracts import Envelope
 from city_memories.auth import AuthService, CurrentUser
-from city_memories.errors import ApiError
+from city_memories.errors import ApiError, not_found
 from city_memories.models import Album, ImportBatch, Photo, UploadItem
 from city_memories.storage import (
     MAX_FILE_BYTES,

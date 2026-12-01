@@ -138,11 +138,12 @@
 | [src/city_memories/config.py](../backend/src/city_memories/config.py) | 配置读取、默认数据位置和安全校验 |
 | [src/city_memories/database.py](../backend/src/city_memories/database.py) | SQLite/SQLAlchemy 连接、事务和外键/WAL 设置 |
 | [src/city_memories/models.py](../backend/src/city_memories/models.py) | 数据表 ORM 模型、字段、索引与约束 |
-| [src/city_memories/errors.py](../backend/src/city_memories/errors.py) | 统一业务错误及 API 响应格式 |
+| [src/city_memories/errors.py](../backend/src/city_memories/errors.py) | 统一业务错误及 API 响应格式，提供 `not_found` 和 `invalid_cursor` |
+| [src/city_memories/api_contracts.py](../backend/src/city_memories/api_contracts.py) | 成功响应和分页模型、游标和页大小的参数约束、签名游标的编码与校验 |
 | [src/city_memories/boundary.py](../backend/src/city_memories/boundary.py) | 请求边界：CSRF、请求体限制、安全缓存头和异常转换 |
 | [src/city_memories/auth.py](../backend/src/city_memories/auth.py) | 密码哈希、会话、CSRF、注册登录、改密及全会话撤销与限流 |
 | [src/city_memories/passwords.py](../backend/src/city_memories/passwords.py) | 新注册/改密密码错误分类、可见 ASCII 及有限常见弱密码表，不改变旧账号登录密码 |
-| [src/city_memories/albums.py](../backend/src/city_memories/albums.py) | 城市相册聚合、省会/全目录视图分页、城市/年份影集查找及年份选项、本人封面/统计和独立签名游标 |
+| [src/city_memories/albums.py](../backend/src/city_memories/albums.py) | 城市相册聚合、省会/全目录视图分页、城市/年份影集查找及年份选项、本人封面/统计，以及相册查询的排序和游标作用域 |
 | [src/city_memories/province_centers.py](../backend/src/city_memories/province_centers.py) | 各省级地区默认城市的稳定业务 ID 与明确拼音排序键，不改城市目录或状态 |
 | [src/city_memories/imports.py](../backend/src/city_memories/imports.py) | 导入批次、上传租约、内容接收、幂等提交、取消及队列查询 |
 | [src/city_memories/storage.py](../backend/src/city_memories/storage.py) | 私有原图/暂存文件的校验、路径边界与文件操作 |

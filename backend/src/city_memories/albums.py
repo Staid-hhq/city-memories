@@ -1,8 +1,6 @@
 """Account-scoped city/year albums; no client-provided owner identity is trusted."""
 
-import base64
 import hashlib
-import hmac
 import json
 from datetime import UTC, datetime
 from typing import Annotated, Literal
@@ -13,14 +11,20 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import and_, case, func, literal, or_, select, update
 from sqlalchemy.dialects.sqlite import insert
 
+from city_memories.api_contracts import (
+    Cursor,
+    Envelope,
+    Limit,
+    PageData,
+    decode_cursor,
+    encode_cursor,
+)
 from city_memories.auth import CurrentUser
-from city_memories.errors import ApiError
+from city_memories.errors import ApiError, invalid_cursor, not_found
 from city_memories.models import Album, City, Photo
 from city_memories.province_centers import PROVINCE_CENTERS
 
 router = APIRouter(prefix="/api/v1", tags=["albums"])
-Limit = Annotated[int, Query(ge=1, le=100)]
-Cursor = Annotated[str | None, Query(max_length=1024)]
 
 
 class CreateAlbum(BaseModel):
@@ -32,10 +36,6 @@ class CoverInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
     photo_id: Annotated[str, Field(strict=True, min_length=1, max_length=36)] | None
     expected_revision: Annotated[int, Field(strict=True, ge=1)]
-
-
-class Envelope[T](BaseModel):
-    data: T
 
 
 class CityView(BaseModel):
@@ -56,11 +56,6 @@ class AlbumView(BaseModel):
     original_url: str | None
     created_at: datetime
     updated_at: datetime
-
-
-class PageData[T](BaseModel):
-    items: list[T]
-    next_cursor: str | None
 
 
 class AlbumOptions(BaseModel):
@@ -163,34 +158,6 @@ def album_view(row) -> dict:
     }
 
 
-def not_found() -> ApiError:
-    return ApiError(404, "NOT_FOUND", "请求的内容不存在")
-
-
-def encode_cursor(request: Request, scope: str, keys: list) -> str:
-    payload = base64.urlsafe_b64encode(json.dumps([scope, keys], ensure_ascii=False).encode())
-    signature = hmac.new(request.app.state.auth.secret, payload, hashlib.sha256).hexdigest()
-    return payload.decode() + "." + signature
-
-
-def decode_cursor(request: Request, cursor: str | None, scope: str) -> list | None:
-    if cursor is None:
-        return None
-    try:
-        payload, signature = cursor.rsplit(".", 1)
-        expected = hmac.new(
-            request.app.state.auth.secret, payload.encode(), hashlib.sha256
-        ).hexdigest()
-        if not hmac.compare_digest(signature.encode(), expected.encode()):
-            raise ValueError
-        saved_scope, keys = json.loads(base64.urlsafe_b64decode(payload))
-        if saved_scope != scope or not isinstance(keys, list) or len(keys) != 2:
-            raise ValueError
-        return keys
-    except (ValueError, TypeError, UnicodeError) as exc:
-        raise ApiError(422, "INVALID_CURSOR", "列表位置已失效，请重新加载") from exc
-
-
 @router.get("/cities", response_model=Envelope[PageData[CityView]])
 def cities(
     request: Request,
@@ -212,7 +179,7 @@ def cities(
             not all(isinstance(key, str) for key in keys)
             or keys[0] != PROVINCE_CENTERS.get(keys[1])
         ):
-            raise ApiError(422, "INVALID_CURSOR", "列表位置已失效，请重新加载")
+            raise invalid_cursor()
     if q:
         query = query.where(
             or_(
@@ -306,7 +273,7 @@ def my_albums(
         maximum_key = (2**63 - 1) if sort == "recent" else 9999
         if (type(keys[0]) is not int or not 0 <= keys[0] <= maximum_key
                 or not isinstance(keys[1], str) or not 1 <= len(keys[1]) <= 36):
-            raise ApiError(422, "INVALID_CURSOR", "列表位置已失效，请重新加载")
+            raise invalid_cursor()
         query = query.where(or_(
             order_key < keys[0], and_(order_key == keys[0], Album.id > keys[1])
         ))
@@ -393,7 +360,7 @@ def my_city_albums(
         maximum_key = (2**63 - 1) if sort == "recent" else 9999
         if (type(keys[0]) is not int or not 0 <= keys[0] <= maximum_key
                 or not isinstance(keys[1], str) or not 1 <= len(keys[1]) <= 36):
-            raise ApiError(422, "INVALID_CURSOR", "列表位置已失效，请重新加载")
+            raise invalid_cursor()
         query = query.where(or_(
             order_key < keys[0], and_(order_key == keys[0], City.id > keys[1])
         ))

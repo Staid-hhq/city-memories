@@ -6,9 +6,16 @@ from fastapi import APIRouter, Query, Request
 from pydantic import BaseModel
 from sqlalchemy import and_, func, or_, select
 
-from city_memories.albums import Cursor, Envelope, Limit, decode_cursor, encode_cursor, not_found
+from city_memories.api_contracts import (
+    Cursor,
+    Envelope,
+    Limit,
+    PageData,
+    decode_cursor,
+    encode_cursor,
+)
 from city_memories.auth import CurrentUser
-from city_memories.errors import ApiError
+from city_memories.errors import ApiError, invalid_cursor, not_found
 from city_memories.models import Album, Photo
 
 router = APIRouter(prefix="/api/v1", tags=["photos"])
@@ -28,9 +35,7 @@ class PhotoView(BaseModel):
     original_url: str
 
 
-class PhotoPage(BaseModel):
-    items: list[PhotoView]
-    next_cursor: str | None
+class PhotoPage(PageData[PhotoView]):
     album_revision: int
     photo_count: int
 
@@ -88,7 +93,7 @@ def photos(
                 or last[0] < 0
                 or not isinstance(last[1], str)
             ):
-                raise ApiError(422, "INVALID_CURSOR", "列表位置已失效，请重新加载")
+                raise invalid_cursor()
             if revision != album.revision:
                 raise changed()
             query = query.where(

@@ -9,7 +9,8 @@ from fastapi import APIRouter, Request
 from sqlalchemy import select
 from sqlalchemy.dialects.sqlite import insert
 
-from city_memories.albums import CityView, Envelope, city_view
+from city_memories.albums import CityView, city_view
+from city_memories.api_contracts import Envelope
 from city_memories.auth import CurrentUser
 from city_memories.errors import ApiError
 from city_memories.models import City

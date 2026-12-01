@@ -7,18 +7,17 @@ from fastapi import APIRouter, Request
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import and_, func, or_, select, update
 
-from city_memories.albums import (
-    CityView,
+from city_memories.albums import CityView, city_view
+from city_memories.api_contracts import (
     Cursor,
     Envelope,
     Limit,
-    city_view,
+    PageData,
     decode_cursor,
     encode_cursor,
-    not_found,
 )
 from city_memories.auth import CurrentUser
-from city_memories.errors import ApiError
+from city_memories.errors import ApiError, invalid_cursor, not_found
 from city_memories.imports import original_response
 from city_memories.models import Album, City, Photo
 from city_memories.photos import PhotoView, changed, photo_view
@@ -56,9 +55,7 @@ class TrashDetail(TrashView):
     note: str
 
 
-class TrashPage(BaseModel):
-    items: list[TrashView]
-    next_cursor: str | None
+class TrashPage(PageData[TrashView]):
     photo_count: int
     server_time: int
 
@@ -160,7 +157,7 @@ def trash_photos(request: Request, user: CurrentUser, cursor: Cursor = None, lim
                 or last[0] < 0
                 or not isinstance(last[1], str)
             ):
-                raise ApiError(422, "INVALID_CURSOR", "列表位置已失效，请重新加载")
+                raise invalid_cursor()
             if version != snapshot:
                 raise ApiError(409, "TRASH_CHANGED", "回收站内容或保留期限已有变化，请重新加载")
             query = query.where(
