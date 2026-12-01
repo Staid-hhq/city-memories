@@ -38,10 +38,13 @@ function connectionDescription(error: unknown) {
 
 function ConnectionHelp() {
   return <details className="connection-help"><summary>查看本机启动步骤</summary>
-    <ol><li>在 PyCharm 选择“此间集－启动”，确认前后端都已运行完成。</li>
-      <li>如果只启动了网页，请启动“此间集－后端”；已有服务时不用重复运行。</li>
-      <li>服务就绪后点击“重新连接”。仍未恢复时，查看 PyCharm 运行窗口中的报错。</li></ol>
-    <p>连接提示无法确定具体原因；服务未就绪或连接中断都可能导致当前情况。</p>
+    <ol>
+      <li>在 PyCharm 的运行窗口检查“此间集－后端”。如已停止，启动它并等待 <code>Application startup complete</code>。</li>
+      <li>{import.meta.env.DEV
+        ? <>在 VS Code 的 <code>frontend</code> 终端检查网页服务。如已停止，运行 <code>npm run dev -- --strictPort</code>。</>
+        : <>检查构建版预览的运行窗口。如已停止，在 VS Code 的 <code>frontend</code> 终端运行 <code>npm run start:local</code>，或在 PyCharm 启动“此间集－前端”。</>}</li>
+      <li>两个服务就绪后，点击“重新连接”。</li>
+    </ol>
     {navigator.onLine === false && <p>浏览器提示当前离线，恢复连接后可再试一次。</p>}
   </details>
 }

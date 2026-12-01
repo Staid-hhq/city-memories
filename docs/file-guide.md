@@ -12,10 +12,10 @@
 | [AGENTS.md](../AGENTS.md) | 协作约定、提交推送规则和隐私边界 |
 | [.gitignore](../.gitignore) | 防止密钥、私人数据、缓存、构建和测试产物入库 |
 | [.gitattributes](../.gitattributes) | 固定公共地图资产的 LF 换行，保持 Windows 检出与生成校验一致 |
-| [.run/local.run.xml](../.run/local.run.xml) | PyCharm 日常入口，同时运行前端和后端 |
+| [.run/local.run.xml](../.run/local.run.xml) | PyCharm 构建版预览入口，同时运行后端和已构建的前端 |
 | [.run/backend.run.xml](../.run/backend.run.xml) | 用项目虚拟环境运行后端，不复制密钥或自动迁移 |
 | [.run/frontend.run.xml](../.run/frontend.run.xml) | npm 构建预览，固定本机 5173 端口 |
-| [.run/build.run.xml](../.run/build.run.xml) | 修改前端后执行类型检查与构建 |
+| [.run/build.run.xml](../.run/build.run.xml) | PyCharm 中执行前端类型检查并生成构建版页面 |
 | [scripts/check-repository.mjs](../scripts/check-repository.mjs) | 只读检查文档文件链接、逐文件导航覆盖和本地模块导入 |
 | [scripts/build-china-map-data.py](../scripts/build-china-map-data.py) | 从固定公开源校验并生成中国市级矢量及独立省界线，只用标准库，不读私人资料 |
 
@@ -197,7 +197,7 @@
 | [current/README.md](current/README.md) | 现行版本的使用、架构、维护与历史交付入口 |
 | [refactor/README.md](refactor/README.md) | 重构各阶段的八项产出、当前文档与下一项工作 |
 | [current/guides/local-first-release.md](current/guides/local-first-release.md) | 本地启动、停止、首次安装、升级、配置和排障 |
-| [current/guides/ide-startup.md](current/guides/ide-startup.md) | 本机开发软件选择、PyCharm 点选启动/停止与解释器排障 |
+| [current/guides/ide-startup.md](current/guides/ide-startup.md) | PyCharm 后端与 VS Code 前端的开发启动、构建预览及排障 |
 | [current/guides/user-guide.md](current/guides/user-guide.md) | 地图、导入、浏览、文字、整理、移动、回收站的操作说明 |
 | [current/guides/backup-restore.md](current/guides/backup-restore.md) | 离线备份、校验、恢复的具体命令及安全条件 |
 | [current/product/project-brief.md](current/product/project-brief.md) | 产品定位、目标用户、价值与不做的事 |

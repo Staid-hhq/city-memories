@@ -4,7 +4,7 @@
 
 | 用途 | 入口 |
 | --- | --- |
-| 启动、安装和排障 | [PyCharm 启动指南](guides/ide-startup.md) · [本地使用手册](guides/local-first-release.md) |
+| 启动、安装和排障 | [双 IDE 启动指南](guides/ide-startup.md) · [本地使用手册](guides/local-first-release.md) |
 | 导入、浏览、整理照片 | [功能使用指南](guides/user-guide.md) |
 | 备份与恢复原图和数据库 | [备份操作说明](guides/backup-restore.md) |
 | 了解产品与实现 | [项目定位](product/project-brief.md) · [现行技术方案](architecture/tech-stack.md) · [数据与接口设计](architecture/data-api-design.md) |

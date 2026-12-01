@@ -31,7 +31,7 @@ flowchart LR
     Backup --> Medium["独立备份介质"]
 ```
 
-本机前端固定在 `127.0.0.1:5173`，`/api` 代理到 `127.0.0.1:8000`。PyCharm 共享配置或两个终端任选一种启动；前端 `npm run start:local` 提供已构建的 dist，更新前端后须重新构建。开发模式与构建预览不能同时占用同一端口。具体步骤见[软件启动指南](../guides/ide-startup.md)。
+本机前端固定在 `127.0.0.1:5173`，`/api` 代理到 `127.0.0.1:8000`。开发时用 PyCharm 运行后端，用 VS Code 运行 Vite 开发服务器。构建版预览从 `frontend/dist/` 提供页面，两种前端共用 5173，切换时先停止当前前端。具体步骤见[双 IDE 启动指南](../guides/ide-startup.md)。
 
 根目录 `.env` 提供本地配置，默认私人目录为 `.local-data/`，也可使用配置指定的目录；数据库、原图和认证密钥都在公开静态目录之外。技术标识仍沿用 `city_memories`、`CITY_MEMORIES_` 等，产品改名无需迁移资料，见[兼容约定](../reports/maintenance/maintenance-log.md#2026-11-06-产品改名)。
 

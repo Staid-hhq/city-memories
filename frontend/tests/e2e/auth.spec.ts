@@ -364,7 +364,9 @@ test('启动遇到非 JSON 服务错误明确说明服务不可用，查看本�
   await expect(page.getByText('服务暂时不可用', { exact: true })).toBeVisible()
   await expect(page.getByRole('heading', { name: '翻开你的手帐', exact: true })).toHaveCount(0)
   await page.getByText('查看本机启动步骤', { exact: true }).click()
-  await expect(page.getByText('如果只启动了网页，请启动“此间集－后端”；已有服务时不用重复运行。', { exact: true })).toBeVisible()
+  const steps = page.getByRole('listitem')
+  await expect(steps.filter({ hasText: 'PyCharm' })).toContainText('此间集－后端')
+  await expect(steps.filter({ hasText: 'VS Code' })).toContainText('npm run dev -- --strictPort')
   for (const width of [360, 320]) {
     await page.setViewportSize({ width, height: 850 })
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0)

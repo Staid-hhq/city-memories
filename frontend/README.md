@@ -1,6 +1,6 @@
 # 此间集前端
 
-React + TypeScript + Vite 工程，依赖版本以 [package.json](package.json) 和锁文件为准。以下命令均从 `frontend/` 执行；日常按钮启动见[PyCharm 指南](../docs/current/guides/ide-startup.md)，用户操作见[功能指南](../docs/current/guides/user-guide.md)。
+React + TypeScript + Vite 工程，依赖版本以 [package.json](package.json) 和锁文件为准。用 VS Code 打开 `frontend/`，在集成终端执行本页命令。后端启动与前端模式切换见[双 IDE 启动指南](../docs/current/guides/ide-startup.md)，用户操作见[功能指南](../docs/current/guides/user-guide.md)。
 
 ## 从哪里读代码
 

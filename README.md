@@ -10,7 +10,7 @@
 
 | 想做什么 | 入口 |
 | --- | --- |
-| 在 PyCharm 中启动、停止项目 | [软件启动指南](docs/current/guides/ide-startup.md) |
+| 用 PyCharm 和 VS Code 日常开发，或启动构建预览 | [软件启动指南](docs/current/guides/ide-startup.md) |
 | 首次安装、更新或排查启动问题 | [本地使用手册](docs/current/guides/local-first-release.md) |
 | 导入、浏览和整理照片 | [功能使用指南](docs/current/guides/user-guide.md) |
 | 备份与恢复 | [备份操作说明](docs/current/guides/backup-restore.md) |
@@ -20,25 +20,13 @@
 
 ## 本机快速启动
 
-推荐打开整个 `D:\Workspace\city-memories` 项目，在 PyCharm 选择 **「此间集－启动」**，点击绿色运行按钮，等前后端就绪后，在 Edge 打开 <http://127.0.0.1:5173>。
+| 场景 | 怎么做 |
+| --- | --- |
+| 首次安装或需要迁移 | 按锁文件安装项目依赖，核对实际数据目录。在后端停止时备份已有资料，然后执行数据库迁移。[首次准备步骤](docs/current/guides/ide-startup.md#首次准备) |
+| 日常开发 | PyCharm 打开仓库根目录，运行 **「此间集－后端」**。VS Code 打开仓库中的 `frontend/`，在集成终端运行 `npm run dev -- --strictPort`，编辑前端后可在浏览器看到更新。[双 IDE 开发步骤](docs/current/guides/ide-startup.md#双-ide-日常开发) |
+| 本地构建预览 | 保持 PyCharm 后端运行。在 VS Code 的 `frontend/` 终端运行 `npm run build`，成功后运行 `npm run start:local`。两个服务都已停止时，也可在 PyCharm 先构建，再用 **「此间集－启动」** 一起启动。[构建预览步骤](docs/current/guides/ide-startup.md#本地构建预览) |
 
-首次安装、第一版升级或缺少构建时，先按[完整手册](docs/current/guides/local-first-release.md#3-新机器首次准备或更新后)准备环境及迁移；运行按钮不会自动升级数据库。前端更新后先运行「此间集－前端构建」，再启动或刷新页面。
-
-已有依赖、迁移与构建时，也可分别打开两个 PowerShell 终端：
-
-```powershell
-# 终端 A：后端
-Set-Location 'D:\Workspace\city-memories\backend'
-& .\.venv\Scripts\python.exe -m uvicorn city_memories.main:app --host 127.0.0.1 --port 8000 --no-proxy-headers --no-access-log
-```
-
-```powershell
-# 终端 B：前端
-Set-Location 'D:\Workspace\city-memories\frontend'
-npm run start:local
-```
-
-终端分别按 `Ctrl+C` 停止；PyCharm 停止方式见启动指南。两种方式任选一种，不同时启动两份服务。首次使用自行注册，没有默认账号。
+前后端就绪后，在 Edge 打开 <http://127.0.0.1:5173>。开发服务器和构建预览共用 5173，切换时先停旧的前端。两种模式都连接 8000 上的同一个后端。首次使用自行注册。[停止与切换](docs/current/guides/ide-startup.md#3-停止与下次再开)
 
 ## 目录结构
 

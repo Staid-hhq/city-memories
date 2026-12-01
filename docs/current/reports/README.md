@@ -47,3 +47,5 @@ T01 的实施记录见[开发计划](../planning/development-plan.md#t01-工程�
 2026-11-29 更新登录与注册的品牌副标题和字形。[品牌文案与排版记录](maintenance/maintenance-log.md#2026-11-29-登录品牌文案与排版)
 
 2026-11-29 精简登录表单说明，分行显示注册密码规则。[登录与注册表单记录](maintenance/maintenance-log.md#2026-11-29-登录与注册表单精简)
+
+2026-12-01 整理 PyCharm 后端与 VS Code 前端的启动入口及连接失败提示。[双 IDE 开发入口记录](maintenance/maintenance-log.md#2026-12-01-双-ide-开发入口)
