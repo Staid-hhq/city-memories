@@ -226,3 +226,78 @@ test('读取失败不冒充无重复，移动在途退出清理且其他账号�
   expect((await page.request.get(`/api/v1/photos/${photos[0].id}/original`)).status()).toBe(404)
   await other.close()
 })
+
+test('换城清空原目标，快速切回也不会接受旧详情，且只移动到最终选中的同年影集', async ({ page }) => {
+  const { album, photos } = await enter(page, 2075)
+  const id = photos[1].id
+  const auth = await headers(page)
+  async function createAlbum(city: string) {
+    const response = await page.request.post(`/api/v1/cities/${city}/albums`, { headers: auth, data: { year: 2201 } })
+    expect(response.status()).toBe(201)
+    return (await response.json()).data
+  }
+  const firstTarget = await createAlbum(guangzhou)
+  const finalTarget = await createAlbum(shenzhen)
+  const postedTargets: string[] = []
+  page.on('request', (request) => {
+    if (request.method() === 'POST' && new URL(request.url()).pathname === `/api/v1/photos/${id}/move`) {
+      postedTargets.push(request.postDataJSON().target_album_id)
+    }
+  })
+  await startMove(page, id)
+  const confirm = page.getByRole('button', { name: '确认移动到目标影集末尾', exact: true })
+  const confirmation = page.locator('.move-confirm strong')
+  const sameYear = page.locator('.target-year-list').getByRole('button', { name: '2201 年 · 0 张', exact: true })
+  await chooseExisting(page, guangzhou, '2201 年')
+  await expect(confirmation).toHaveText('广州市 · 2201 年')
+  await chooseCity(page, shenzhen)
+  await expect(sameYear).toBeVisible()
+  await expect(confirmation).toBeHidden()
+  await expect(confirm).toBeDisabled()
+  expect((await photo(page, id)).album_id).toBe(album.id)
+
+  let release = () => {}
+  let finished = () => {}
+  let waiting = false
+  const held = new Promise<void>((resolve) => { release = resolve })
+  const returned = new Promise<void>((resolve) => { finished = resolve })
+  await page.route(`**/api/v1/albums/${firstTarget.id}`, async (route) => {
+    try {
+      const response = await route.fetch()
+      waiting = true
+      await held
+      await route.fulfill({ response }).catch(() => {})
+    } finally { finished() }
+  }, { times: 1 })
+  try {
+    await chooseCity(page, guangzhou)
+    await sameYear.click()
+    await expect.poll(() => waiting).toBe(true)
+    await chooseCity(page, shenzhen)
+    await chooseCity(page, guangzhou)
+    await expect(sameYear).toBeVisible()
+  } finally { release() }
+  await returned
+  await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))))
+  await expect(confirmation).toBeHidden()
+  await expect(confirm).toBeDisabled()
+  expect(postedTargets).toEqual([])
+
+  await chooseCity(page, shenzhen)
+  await page.route(`**/api/v1/albums/${finalTarget.id}`, (route) => route.fulfill({
+    status: 503,
+    json: { error: { code: 'STORAGE_UNAVAILABLE', message: '暂时无法保存或读取，请稍后重试' } },
+  }), { times: 1 })
+  await sameYear.click()
+  await expect(page.getByRole('alert')).toContainText('请重新选择目标影集')
+  await expect(page.getByRole('button', { name: '重试读取年份', exact: true })).toHaveCount(0)
+  await expect(confirmation).toBeHidden()
+  await expect(confirm).toBeDisabled()
+  await sameYear.click()
+  await expect(confirmation).toHaveText('深圳市 · 2201 年')
+  await expect(confirm).toBeEnabled()
+  await confirm.click()
+  await expect(page.getByRole('heading', { name: '移动已保存' })).toBeVisible()
+  expect((await photo(page, id)).album_id).toBe(finalTarget.id)
+  expect(postedTargets).toEqual([finalTarget.id])
+})
