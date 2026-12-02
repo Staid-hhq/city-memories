@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import type { Page } from '@playwright/test'
+import type { Dialog, Page } from '@playwright/test'
 import { canCommit, filenameNumbering, planJobs, prepare } from '../../src/features/imports/importQueue'
 import type { Job } from '../../src/features/imports/importQueue'
 
@@ -330,4 +330,142 @@ test('上传中退出取消在途请求，晚到响应不污染下一账号', as
   await expect(page.locator('.import-job')).toHaveCount(0)
   expect((await (await page.request.get(`/api/v1/imports/queue/${queueId}`)).json()).data.items).toEqual([])
   expect(errors).toEqual([])
+})
+
+test('无效替换和继续整理保留原草稿，放弃才离开，正常保存后可直接打开影集', async ({ page }) => {
+  await login(page)
+  await page.getByRole('main').getByRole('link', { name: '添加照片', exact: true }).click()
+  async function selectCity() {
+    await page.getByLabel('搜索城市', { exact: true }).fill('深圳')
+    await page.getByRole('button', { name: '搜索', exact: true }).click()
+    await page.getByRole('link', { name: '深圳市 广东省 · 地级城市', exact: true }).click()
+    await expect(page.getByRole('heading', { name: '添加照片', exact: true })).toBeVisible()
+  }
+  await selectCity()
+  const chooser = page.getByLabel('选择照片', { exact: true })
+  const checkbox = page.getByLabel('我已核对全部文件的城市、年份和顺序')
+  const confirmButton = page.getByRole('button', { name: '确认队列', exact: true })
+  const rows = page.locator('.queue-table tbody tr strong')
+  await chooser.setInputFiles([photo('draft-first.png'), photo('draft-second.png')])
+  await expect(page).toHaveURL(/\?queue=/)
+  const importUrl = page.url()
+  await page.getByLabel('第 1 项年份', { exact: true }).fill('2281')
+  await page.getByLabel('第 2 项年份', { exact: true }).fill('2282')
+  await page.getByRole('button', { name: '上移第 2 项', exact: true }).click()
+  await checkbox.check()
+  async function expectDraft() {
+    await expect(rows).toHaveText(['draft-second.png', 'draft-first.png'])
+    await expect(page.getByLabel('第 1 项年份', { exact: true })).toHaveValue('2282')
+    await expect(page.getByLabel('第 2 项年份', { exact: true })).toHaveValue('2281')
+    await expect(checkbox).toBeChecked()
+    await expect(confirmButton).toBeEnabled()
+  }
+  await chooser.setInputFiles([])
+  await expectDraft()
+  await chooser.setInputFiles([photo('replacement.png'), photo('empty.png', Buffer.alloc(0))])
+  await expect(page.getByRole('alert')).toContainText('空文件')
+  await expect(page.getByRole('alert')).toContainText('原清单已保留')
+  await expectDraft()
+
+  const keep = page.getByRole('button', { name: '继续整理', exact: true })
+  const leave = page.getByRole('button', { name: '放弃草稿', exact: true })
+  const backToCities = page.getByRole('link', { name: '重新选择城市' })
+  const library = page.getByRole('navigation', { name: '主导航' }).getByRole('link', { name: '我的相册', exact: true })
+  for (const destination of [backToCities, library]) {
+    await destination.click()
+    await expect(leave).toBeVisible()
+    await expect(page).toHaveURL(importUrl)
+    await keep.click()
+    await expect(leave).toHaveCount(0)
+    await expectDraft()
+  }
+
+  await page.goBack()
+  await expect(leave).toBeVisible()
+  await expect(page).toHaveURL(importUrl)
+  await leave.click()
+  await expect(page).toHaveURL(/\/add$/)
+  await selectCity()
+  await expect(rows).toHaveCount(0)
+
+  await chooser.setInputFiles(photo('2283-1.png'))
+  await confirm(page)
+  await upload(page)
+  await job(page, 0).getByRole('button', { name: '保存本批全部照片', exact: true }).click()
+  await expect(job(page, 0).getByText('已加入影集 1 项。')).toBeVisible()
+  await job(page, 0).getByRole('link', { name: '查看这个影集' }).click()
+  await expect(page.getByRole('heading', { name: '2283 年', exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: '查看原图：2283-1.png', exact: true })).toBeVisible()
+  await expect(leave).toHaveCount(0)
+})
+
+test('未登记、读取失败与批次恢复各自显示，重试沿用原队列并正常保存', async ({ page }) => {
+  const id = await album(page, 2058)
+  const files = [photo('58-1.png'), photo('58-2.png')]
+  const chooser = page.getByLabel('选择照片', { exact: true })
+  const unregistered = page.getByText('没有找到本账号已登记的批次。', { exact: false })
+  const recovered = page.getByText(/已恢复 \d+ 个已登记批次，共 \d+ 项。/)
+  const readFailure = page.getByRole('alert').filter({ hasText: '队列读取失败' })
+  const startOver = page.getByRole('button', { name: '开始新队列', exact: true })
+  async function restartUnregistered(url: string) {
+    const accept = (dialog: Dialog) => dialog.accept()
+    page.on('dialog', accept)
+    try { await page.reload() } finally { page.off('dialog', accept) }
+    await expect(unregistered).toBeVisible()
+    await expect(recovered).toHaveCount(0)
+    await expect(readFailure).toHaveCount(0)
+    await expect(page.locator('.import-job')).toHaveCount(0)
+    await expect(page).toHaveURL(url)
+    await startOver.click()
+    await expect(chooser).toBeVisible()
+  }
+
+  await chooser.setInputFiles(files)
+  await expect(page).toHaveURL(/\?queue=/)
+  const beforeConfirm = page.url()
+  await restartUnregistered(beforeConfirm)
+
+  await chooser.setInputFiles(files)
+  await expect(page).toHaveURL(/\?queue=/)
+  const beforeUpload = page.url()
+  expect(beforeUpload).not.toBe(beforeConfirm)
+  await confirm(page)
+  await expect(page).toHaveURL(beforeUpload)
+  await page.getByRole('button', { name: '查询队列状态', exact: true }).click()
+  await expect(unregistered).toBeVisible()
+  await expect(page.locator('.import-job')).toHaveCount(1)
+  await expect(startOver).toHaveCount(0)
+  await restartUnregistered(beforeUpload)
+
+  await chooser.setInputFiles(files)
+  await confirm(page)
+  await upload(page)
+  const registered = page.url()
+  const queueId = new URL(registered).searchParams.get('queue')
+  expect(queueId).toBeTruthy()
+  expect(registered).not.toBe(beforeUpload)
+  await page.getByRole('link', { name: '返回年份影集' }).click()
+  await expect(page).toHaveURL(new RegExp(`/albums/${id}$`))
+  const registeredQueue = (url: URL) => url.pathname === `/api/v1/imports/queue/${queueId}`
+  await page.route(registeredQueue, (route) => route.fulfill({
+    status: 503,
+    json: { error: { code: 'STORAGE_UNAVAILABLE', message: '暂时无法保存或读取，请稍后重试' } },
+  }))
+  await page.goto(registered)
+  await expect(readFailure).toBeVisible()
+  await expect(unregistered).toHaveCount(0)
+  await expect(recovered).toHaveCount(0)
+  await expect(startOver).toHaveCount(0)
+  await expect(page).toHaveURL(registered)
+
+  await page.unroute(registeredQueue)
+  await page.getByRole('button', { name: '重试查询队列状态', exact: true }).click()
+  await expect(recovered).toContainText('已恢复 1 个已登记批次，共 2 项。')
+  await expect(unregistered).toHaveCount(0)
+  await expect(readFailure).toHaveCount(0)
+  await expect(page.locator('.import-job')).toHaveCount(1)
+  await expect(page).toHaveURL(registered)
+  await job(page, 0).getByRole('button', { name: '保存本批全部照片', exact: true }).click()
+  await expect(job(page, 0).getByText('已加入影集 2 项。')).toBeVisible()
+  expect(await names(page, id)).toEqual(['58-1.png', '58-2.png'])
 })

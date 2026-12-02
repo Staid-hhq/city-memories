@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useLocation, useSearchParams } from 'react-router'
+import { Link, useBlocker, useLocation, useSearchParams } from 'react-router'
 import { api, ApiError, errorMessage, isAbort, uploadFile } from '../../shared/api'
 import { OperationFeedback } from '../../shared/OperationFeedback'
 import { applyBatch, canCommit, planJobs, prepare, validYear, yearLabel } from './importQueue'
@@ -19,8 +19,10 @@ export function BatchImport({ cityId, cityName, albumId, year }: Props) {
   const [draft, setDraft] = useState<Draft[]>([])
   const [dragging, setDragging] = useState(false)
   const [confirmed, setConfirmed] = useState(false)
-  const [locked, setLocked] = useState(!!initialQueue)
-  const [busy, setBusy] = useState<string | null>(initialQueue ? '恢复队列' : null)
+  const [locked, setLocked] = useState(initialQueue !== null)
+  const [busy, setBusy] = useState<string | null>(initialQueue !== null ? '恢复队列' : null)
+  const [lookupAttempt, setLookupAttempt] = useState(initialQueue === null ? 0 : 1)
+  const [lookupState, setLookupState] = useState<'unread' | 'found' | 'empty' | 'failed' | 'invalid'>('unread')
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [page, setPage] = useState(0)
@@ -28,6 +30,12 @@ export function BatchImport({ cityId, cityName, albumId, year }: Props) {
   const active = useRef<AbortController | null>(null)
   const alive = useRef(true)
   const input = useRef<HTMLInputElement | null>(null)
+  const keepEditing = useRef<HTMLButtonElement>(null)
+  const previousFocus = useRef<HTMLElement | null>(null)
+  const hasLocalFiles = draft.length > 0 || jobs.some((job) =>
+    !job.canceled && (!job.batch || job.batch.state === 'open') && job.entries.some((entry) => entry.file))
+  const blocker = useBlocker(({ currentLocation, nextLocation }) =>
+    hasLocalFiles && currentLocation.pathname !== nextLocation.pathname)
   const publish = () => { if (alive.current) setJobs([...jobsRef.current]) }
 
   useEffect(() => {
@@ -35,25 +43,60 @@ export function BatchImport({ cityId, cityName, albumId, year }: Props) {
     return () => { alive.current = false; active.current?.abort() }
   }, [])
   useEffect(() => {
-    if (!locked && !draft.length) return
+    if (!hasLocalFiles) return
     const warn = (event: BeforeUnloadEvent) => { event.preventDefault() }
     window.addEventListener('beforeunload', warn)
     return () => window.removeEventListener('beforeunload', warn)
-  }, [locked, draft.length])
+  }, [hasLocalFiles])
 
   useEffect(() => {
-    if (!initialQueue) return
+    if (blocker.state !== 'blocked') return
+    previousFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    keepEditing.current?.focus()
+  }, [blocker.state])
+
+  useEffect(() => {
+    if (!lookupAttempt) return
     const controller = new AbortController()
     active.current = controller
-    void readQueue(initialQueue, controller.signal, cityId, albumId).then((batches) => {
-      const restored = batches.map((batch) => restoredJob(batch))
-      jobsRef.current = restored
-      setJobs(restored)
-      setNotice('已恢复服务端登记的批次。未登记的文件需另开队列重选；未传完的文件可在对应行重新选择。')
-    }).catch((reason) => { if (!isAbort(reason)) setError(errorMessage(reason)) })
+    void readQueue(queueId.current, controller.signal, cityId, albumId).then((batches) => {
+      if (controller.signal.aborted) return
+      const existing = jobsRef.current
+      if (!batches.length) {
+        setLookupState('empty')
+        let guidance = '如需导入，请开始新队列并重新选择原图。'
+        if (existing.some((job) => !job.batch && !job.canceled)) guidance = '本页已确认的队列仍保留，可继续上传。'
+        else if (existing.length) guidance = '本页已有的队列状态仍保留，请核对账号和队列地址后再次查询。'
+        setNotice('没有找到本账号已登记的批次。' + guidance)
+        return
+      }
+      const restoring = existing.length === 0
+      const byIndex = new Map(existing.map((job) => [job.index, job]))
+      for (const batch of batches) {
+        const job = byIndex.get(batch.queue_index)
+        if (job) {
+          applyBatch(job, batch); job.error = undefined
+          if (job.review) { job.commit = undefined; job.review = false }
+        } else existing.push(restoredJob(batch))
+      }
+      existing.sort((a, b) => a.index - b.index)
+      setJobs([...existing])
+      setLookupState('found')
+      const itemCount = batches.reduce((count, batch) => count + batch.items.length, 0)
+      const summary = `${restoring ? '已恢复' : '已核对'} ${batches.length} 个已登记批次，共 ${itemCount} 项。`
+      let guidance = '接收中的项可稍后查询，未传完的原图可在对应行重选。'
+      if (restoring) guidance = '刷新前未登记的文件需另开队列重选，未传完的原图可在对应行重选。'
+      else if (existing.some((job) => !job.batch && !job.canceled)) guidance = '本页未登记的批次仍保留，可继续上传。'
+      setNotice(summary + guidance)
+    }).catch((reason: unknown) => {
+      if (controller.signal.aborted || isAbort(reason)) return
+      const invalid = reason instanceof ApiError && ['INVALID_QUEUE', 'WRONG_QUEUE'].includes(reason.code)
+      setLookupState(invalid ? 'invalid' : 'failed')
+      setError(invalid ? errorMessage(reason) : '队列读取失败，尚未确认服务端登记情况。' + errorMessage(reason))
+    })
       .finally(() => { if (!controller.signal.aborted) setBusy(null) })
     return () => controller.abort()
-  }, [initialQueue, cityId, albumId])
+  }, [lookupAttempt, cityId, albumId])
 
   async function run(label: string, task: (signal: AbortSignal) => Promise<void>) {
     if (active.current && busy) return
@@ -72,11 +115,29 @@ export function BatchImport({ cityId, cityName, albumId, year }: Props) {
   }
 
   function choose(files: File[]) {
-    setError(''); setNotice(''); setConfirmed(false); setPage(0)
+    if (!files.length) return
     if (files.some((file) => !file.size || file.size > 50 * 1024 * 1024 || file.name.length > 255 || [...file.name].some((char) => char.charCodeAt(0) < 32 || '/\\:'.includes(char)))) {
-      setDraft([]); setError('选择中有空文件、超过 50 MiB 的文件或不合法文件名。请修正后重新选择；没有静默跳过文件。'); return
+      if (input.current) input.current.value = ''
+      setError('选择中有空文件、超过 50 MiB 的文件或不合法文件名。' + (draft.length ? '原清单已保留。' : '') + '请修正后重新选择。')
+      return
     }
+    setError(''); setNotice(''); setConfirmed(false); setPage(0)
     setDraft(prepare(files, albumId ? year : undefined))
+    if (!search.has('queue')) updateQueueAddress(queueId.current)
+  }
+  function updateQueueAddress(id: string | null) {
+    const next = new URLSearchParams(search)
+    if (id) next.set('queue', id)
+    else next.delete('queue')
+    setSearch(next, { replace: true, state: location.state })
+  }
+  function removeDraft(id: string) {
+    const remaining = draft.filter((row) => row.id !== id)
+    setDraft(remaining); setPage(0); setConfirmed(false); setError('')
+    if (!remaining.length) {
+      if (input.current) input.current.value = ''
+      updateQueueAddress(null)
+    }
   }
   function edit(id: string, value: string) { setDraft((rows) => rows.map((row) => row.id === id ? { ...row, year: value } : row)); setConfirmed(false) }
   function move(index: number, step: number) {
@@ -85,9 +146,8 @@ export function BatchImport({ cityId, cityName, albumId, year }: Props) {
   }
   function confirmQueue() {
     const planned = planJobs(draft, albumId)
-    queueId.current = crypto.randomUUID()
     jobsRef.current = planned; publish(); setLocked(true); setDraft([])
-    setSearch((value) => { const next = new URLSearchParams(value); next.set('queue', queueId.current); return next }, { replace: true, state: location.state })
+    setError('')
     setNotice('归属和顺序已固定。点击上传开始；只有保存成功才会出现在影集。')
   }
   async function ensureBatch(job: Job, signal: AbortSignal) {
@@ -166,18 +226,9 @@ export function BatchImport({ cityId, cityName, albumId, year }: Props) {
     })
   }
   function query() {
-    void run('查询队列状态', async (signal) => {
-      const batches = await readQueue(queueId.current, signal, cityId, albumId)
-      for (const batch of batches) {
-        const job = jobsRef.current.find((value) => value.index === batch.queue_index)
-        if (job) {
-          applyBatch(job, batch); job.error = undefined
-          if (job.review) { job.commit = undefined; job.review = false }
-        } else jobsRef.current.push(restoredJob(batch))
-      }
-      jobsRef.current.sort((a, b) => a.index - b.index)
-      setNotice('已查询服务端状态；接收中的项可稍后查询，未完成项需重选同一文件。')
-    })
+    if (busy) return
+    setBusy('查询队列状态'); setError(''); setNotice('')
+    setLookupAttempt((attempt) => attempt + 1)
   }
   function save(job: Job, partial: boolean) {
     void run('保存到影集', async (signal) => {
@@ -236,8 +287,9 @@ export function BatchImport({ cityId, cityName, albumId, year }: Props) {
   }
   function reset() {
     jobsRef.current = []; publish(); setLocked(false); setDraft([]); setConfirmed(false); setError(''); setNotice(''); setPage(0)
+    setLookupAttempt(0); setLookupState('unread')
     queueId.current = crypto.randomUUID()
-    setSearch((value) => { const next = new URLSearchParams(value); next.delete('queue'); return next }, { replace: true, state: location.state })
+    updateQueueAddress(null)
   }
 
   const invalid = draft.some((row) => !validYear(row.year))
@@ -250,6 +302,12 @@ export function BatchImport({ cityId, cityName, albumId, year }: Props) {
   return <section className="batch-import" aria-labelledby="batch-title">
     <div className="page-heading import-heading"><div><h1 id="batch-title">添加照片</h1>
       <p className="muted">保存到：{cityName}{albumId ? ` / ${yearLabel(year ?? null)}` : ' · 按核对后的年份分组'}</p></div><span className="chapter-mark">选择与核对 → 上传 → 保存</span></div>
+    {blocker.state === 'blocked' && <div className="note-leave" role="alert">
+      <strong>要离开添加照片吗？</strong>
+      <p>{locked ? '离开后，未登记的文件需重新整理，未传完的原图需重新选择。已登记的批次可以从当前队列地址恢复。' : '离开后，这次选择的照片、年份和顺序都需要重新整理。'}</p>
+      <div className="upload-actions"><button ref={keepEditing} className="primary-button" onClick={() => { blocker.reset(); previousFocus.current?.focus() }}>继续整理</button>
+        <button className="quiet-button" onClick={() => blocker.proceed()}>放弃草稿</button></div>
+    </div>}
     <p className="scope-note">一张或多张都可以，保留原图。上传校验完成后，确认保存才会加入影集。</p>
     <details className="import-help"><summary>支持的格式与上传说明</summary><p className="scope-note">JPEG、PNG、静态 WebP；单张最多 50 MiB / 8000 万像素。保留原始字节，不改源文件。每批最多 400 张，超出自动拆批；同影集依次保存，不改变已有照片顺序。</p></details>
     {!locked ? <>
@@ -259,7 +317,8 @@ export function BatchImport({ cityId, cityName, albumId, year }: Props) {
         onDrop={(event) => { event.preventDefault(); setDragging(false); const files = Array.from(event.dataTransfer.files); if (files.length) { choose(files); if (input.current) input.current.value = '' } }}>
         <label htmlFor="batch-files">选择照片</label><input ref={input} id="batch-files" type="file" multiple accept={accept} aria-describedby="batch-selection-help" onChange={(event) => choose(Array.from(event.target.files ?? []))} />
         <p className="field-help" id="batch-selection-help">也可将照片拖到这里。单张、多张均支持；在文件窗口中按住 Ctrl 点选、Shift 连选，或 Ctrl+A 全选。</p>
-        {!!draft.length && <p className="field-help">再次选择或拖入会替换下方待确认列表，尚未上传任何文件。</p>}
+        {!!draft.length && <p className="field-help">再次选入的文件通过检查后会替换下方清单。</p>}
+        {error && <OperationFeedback tone="error" title="请检查新选的文件"><p>{error}</p></OperationFeedback>}
       </div>
       {!!draft.length && <>
         <div className="section-heading"><h2>核对 {draft.length} 张照片</h2><span>全有编号时按数字排序；其他情况保留选择顺序</span></div>
@@ -278,7 +337,7 @@ export function BatchImport({ cityId, cityName, albumId, year }: Props) {
                 <label className="checkbox-label"><input type="checkbox" checked={row.year === 'unmarked'} onChange={(event) => edit(row.id, event.target.checked ? 'unmarked' : '')} />未标年份</label></>}</td>
               <td><div className="queue-row-actions"><button className="quiet-button" aria-label={`上移第 ${index + 1} 项`} disabled={index === 0} onClick={() => move(index, -1)}>↑</button>
                 <button className="quiet-button" aria-label={`下移第 ${index + 1} 项`} disabled={index === draft.length - 1} onClick={() => move(index, 1)}>↓</button>
-                <button className="quiet-button" aria-label={`移除第 ${index + 1} 项`} onClick={() => { setDraft((rows) => rows.filter((item) => item.id !== row.id)); setPage(0); setConfirmed(false) }}>移除</button></div></td></tr>
+                <button className="quiet-button" aria-label={`移除第 ${index + 1} 项`} onClick={() => removeDraft(row.id)}>移除</button></div></td></tr>
           })}</tbody></table></div>
         {draft.length > 50 && <div className="upload-actions"><button className="quiet-button" disabled={!page} onClick={() => setPage(page - 1)}>上一页</button><span>{page + 1} / {Math.ceil(draft.length / 50)}</span><button className="quiet-button" disabled={(page + 1) * 50 >= draft.length} onClick={() => setPage(page + 1)}>下一页</button></div>}
         {invalid && <p className="import-warning">仍有文件未指定有效年份（1–9999），请核对或设为未标年份。</p>}
@@ -286,15 +345,17 @@ export function BatchImport({ cityId, cityName, albumId, year }: Props) {
         <button className="primary-button" disabled={!confirmed || invalid} onClick={confirmQueue}>确认队列</button>
       </>}
     </> : <>
-      <div className="queue-summary"><strong>共 {total} 项 · 已保存 {saved} 项</strong><span>暂存不等于保存；每个影集独立报告结果。</span></div>
+      {jobs.length > 0 && <div className="queue-summary"><strong>共 {total} 项 · 已保存 {saved} 项</strong><span>暂存不等于保存；每个影集独立报告结果。</span></div>}
       <div className="upload-actions">
-        {!done && <button className="primary-button" disabled={!!busy || !jobs.length} onClick={uploadAll}>上传队列 / 重试未完成项</button>}
-        <button className="quiet-button" disabled={!!busy} onClick={query}>查询队列状态{jobs.some((job) => job.review) ? ' / 重新核对影集' : ''}</button>
+        {!done && jobs.length > 0 && <button className="primary-button" disabled={!!busy} onClick={uploadAll}>上传队列 / 重试未完成项</button>}
+        {lookupState !== 'invalid' && <button className="quiet-button" disabled={!!busy} onClick={query}>{lookupState === 'failed' ? '重试查询队列状态' : '查询队列状态'}{jobs.some((job) => job.review) ? ' / 重新核对影集' : ''}</button>}
         {(busy === '上传队列' || busy === '重试单项') && <button className="quiet-button" onClick={() => active.current?.abort()}>停止传输</button>}
-        {(done || !jobs.length) && <button className="quiet-button" disabled={!!busy} onClick={reset}>开始新队列</button>}
+        {(done || (lookupState === 'empty' && !jobs.length)) && <button className="quiet-button" disabled={!!busy} onClick={reset}>开始新队列</button>}
       </div>
+      {busy && <OperationFeedback tone="progress" title={`正在${busy}…`} />}
+      {error && <OperationFeedback tone="error" title="队列操作需要处理"><p>{error}</p></OperationFeedback>}
+      {notice && !busy && !error && <OperationFeedback tone={notice.startsWith('传输已停止') || jobs.some((job) => job.error || job.entries.some((entry) => entry.error)) ? 'warning' : 'info'} title="队列提示"><p>{notice}</p></OperationFeedback>}
       {!done && jobs.length > 0 && <div className="file-picker"><label htmlFor="reselect-files">重新选择未完成原图（可多选）</label><input id="reselect-files" type="file" multiple accept={accept} disabled={!!busy} onChange={(event) => reselectMany(Array.from(event.target.files ?? []))} /></div>}
-      {!jobs.length && !busy && <p className="scope-note">没有找到本账号已登记的批次。未登记文件不在服务端，需重新选择；网络结果不明时可再次查询。</p>}
       {jobs.map((job) => {
         const staged = job.entries.filter((entry) => entry.item?.state === 'staged').length
         const receiving = job.entries.some((entry) => entry.item?.state === 'receiving')
@@ -335,9 +396,6 @@ export function BatchImport({ cityId, cityName, albumId, year }: Props) {
         </article>
       })}
     </>}
-    {busy && <OperationFeedback tone="progress" title={`正在${busy}…`}><p>上传和校验不代表保存；请以各批下方的保存结果为准。</p></OperationFeedback>}
-    {error && <OperationFeedback tone="error" title="队列操作需要处理"><p>{error}</p></OperationFeedback>}
-    {notice && !busy && !error && <OperationFeedback tone={notice.startsWith('传输已停止') || jobs.some((job) => job.error || job.entries.some((entry) => entry.error)) ? 'warning' : 'info'} title="队列提示"><p>{notice}</p></OperationFeedback>}
     <details className="import-help"><summary>离开或刷新后，如何继续上传？</summary><p className="scope-note">保留当前页面地址，可重新打开并查询已经登记的导入。尚未登记或传完的原图需要重新选择；重新选择后会从头传输。上传可停止或取消，保存结果不明时先查询状态，避免另开一次导入造成重复。</p></details>
   </section>
 }

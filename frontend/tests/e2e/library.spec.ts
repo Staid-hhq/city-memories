@@ -154,6 +154,7 @@ test('跨分页更换封面、刷新后保持、并发冲突核对与恢复自�
   await page.getByRole('button', { name: '确认队列', exact: true }).click()
   await expect(page).toHaveURL(/\?queue=/)
   await page.getByRole('link', { name: '查看这个影集 ↗', exact: true }).click()
+  await page.getByRole('button', { name: '放弃草稿', exact: true }).click()
   await expect(page.locator('.back-link')).toHaveAttribute('href', `/cities/${shenzhen}`)
   await page.getByRole('link', { name: '添加照片', exact: true }).click()
   await page.getByRole('link', { name: '← 返回年份影集', exact: true }).click()

@@ -20,6 +20,6 @@ T01 的实施记录见[开发计划](../planning/development-plan.md#t01-工程�
 
 ## 项目维护
 
-最近修复了移动照片时切换城市仍保留旧目标的问题。[2026-12-02 移动照片的目标选择](maintenance/maintenance-log.md#2026-12-02-移动照片的目标选择)
+最近完善了导入草稿的离开提醒、无效选入后的保留行为和队列恢复。[2026-12-02 导入草稿与队列恢复](maintenance/maintenance-log.md#2026-12-02-导入草稿与队列恢复)
 
 按日期查阅此前的改名、原型迭代、页面和接口调整，请看[完整维护日志](maintenance/maintenance-log.md)。
