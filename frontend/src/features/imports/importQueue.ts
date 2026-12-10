@@ -1,4 +1,5 @@
 export type Numbering = { year: number; order: number }
+export const photoTypes = '.jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp'
 export type Draft = { id: string; file: File; year: string; numbering: Numbering | null }
 export type Metadata = { original_filename: string; byte_size: number; sha256: string }
 export type ImportItem = { id: string; item_index: number; original_filename: string; byte_size: number; state: string; failure_code: string | null }
@@ -18,6 +19,7 @@ export function filenameNumbering(name: string): Numbering | null {
 
 export function validYear(year: string) { return year === 'unmarked' || (/^\d{1,4}$/.test(year) && Number(year) >= 1) }
 export function yearLabel(year: number | null) { return year === null ? '未标年份' : `${year} 年` }
+export function draftYear(value: string) { return value === 'unmarked' ? null : Number(value) }
 
 // Stable numeric order is only an initial suggestion. A mixed unnumbered
 // selection keeps its chosen order; subsequent user moves are never re-sorted.
@@ -31,17 +33,17 @@ export function prepare(files: File[], fixedYear?: number | null): Draft[] {
 }
 
 export function planJobs(rows: Draft[], albumId?: string): Job[] {
-  const groups = new Map<string, Draft[]>()
+  const groups = new Map<number | null, Draft[]>()
   for (const row of rows) {
     if (!validYear(row.year)) throw new Error('请为每个文件核对年份或选择未标年份')
-    const key = row.year === 'unmarked' ? row.year : String(Number(row.year))
+    const key = draftYear(row.year)
     if (!groups.has(key)) groups.set(key, [])
     groups.get(key)!.push(row)
   }
   const jobs: Job[] = []
   for (const [year, entries] of groups) {
     for (let offset = 0; offset < entries.length; offset += 400) {
-      jobs.push({ index: jobs.length, year: year === 'unmarked' ? null : Number(year), albumId,
+      jobs.push({ index: jobs.length, year, albumId,
         entries: entries.slice(offset, offset + 400).map(({ file }) => ({ name: file.name, size: file.size, file, progress: 0 })) })
     }
   }

@@ -151,10 +151,9 @@ test('T15 400 张原图页面导入、3000 张账号规模、双账号并发和�
         await page.getByRole('link', { name: /添加照片/ }).click()
         await page.getByLabel('选择照片').setInputFiles(first400.map(item => path.join(results, 'fixtures-3400', item.name)))
         await expect(page.getByText('核对 400 张照片', { exact: true })).toBeVisible()
-        await page.getByLabel('我已核对全部文件的城市、年份和顺序').check()
-        await page.getByRole('button', { name: '确认队列', exact: true }).click()
+        await page.getByText('分步导入', { exact: true }).click()
         const started = performance.now()
-        await page.getByRole('button', { name: '上传队列 / 重试未完成项', exact: true }).click()
+        await page.getByRole('button', { name: '仅上传，稍后保存', exact: true }).click()
         await expect(page.getByText('本轮上传已结束。请逐批检查结果并保存；失败项可重试，部分保存需要你明确选择。')).toBeVisible({ timeout: 600_000 })
         timings.ui400HashAndUploadMs = performance.now() - started
         expect(uploadStatuses).toHaveLength(400)

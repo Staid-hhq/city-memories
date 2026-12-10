@@ -20,6 +20,6 @@ T01 的实施记录见[开发计划](../planning/development-plan.md#t01-工程�
 
 ## 项目维护
 
-最近完善了导入草稿的离开提醒、无效选入后的保留行为和队列恢复。[2026-12-02 导入草稿与队列恢复](maintenance/maintenance-log.md#2026-12-02-导入草稿与队列恢复)
+最近简化了普通照片导入，选择目标后一次确认保存，窄屏用逐张卡片核对。[2026-12-10 快捷导入与窄屏核对](maintenance/maintenance-log.md#2026-12-10-快捷导入与窄屏核对)
 
 按日期查阅此前的改名、原型迭代、页面和接口调整，请看[完整维护日志](maintenance/maintenance-log.md)。

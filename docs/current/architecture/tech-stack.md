@@ -1,6 +1,6 @@
 # 此间集技术架构与地图
 
-更新于 2026-12-01。当前实现的字段和错误处理见[数据与接口契约](data-api-design.md)，安装命令见[本地手册](../guides/local-first-release.md)。第一版在线地图的选型与实测见 [T12](https://github.com/Staid-hhq/city-memories/blob/0d4ab111c64f83a087f2fc1695b7e4fc4d892029/docs/reports/v1/t12-map-data-loading.md)、[T13](https://github.com/Staid-hhq/city-memories/blob/0d4ab111c64f83a087f2fc1695b7e4fc4d892029/docs/reports/v1/t13-map-verification.md)。
+更新于 2026-12-10。当前实现的字段和错误处理见[数据与接口契约](data-api-design.md)，安装命令见[本地手册](../guides/local-first-release.md)。第一版在线地图的选型与实测见 [T12](https://github.com/Staid-hhq/city-memories/blob/0d4ab111c64f83a087f2fc1695b7e4fc4d892029/docs/reports/v1/t12-map-data-loading.md)、[T13](https://github.com/Staid-hhq/city-memories/blob/0d4ab111c64f83a087f2fc1695b7e4fc4d892029/docs/reports/v1/t13-map-verification.md)。
 
 T01–T16 和第二版已交付子项可用；V2-04、第二版整体验收与 T17 部署仍待安排，以[开发计划](../planning/development-plan.md)为准。初期面向本人和朋友、10 人以内，这是产品定位，不是容量或并发保证。
 
@@ -59,7 +59,7 @@ SQLite 启用外键、WAL 与锁等待；每次请求使用独立会话，文件
 
 ## 5. 原图导入、浏览与恢复
 
-当前“添加照片”统一接收单张、多张和拖入，先核对年份与顺序，再确认队列、上传、保存。旧 `?import=` 入口仅用于恢复既有单批任务。城市入口按确认年份分组，各影集独立报告；同影集顺序提交，每批最多 400 项，不是账号容量上限。
+添加照片的统一入口支持单张、多张和拖入，宽度 760 px 及以下用逐张卡片核对。普通流程点一次带目的地的保存按钮，整队上传并校验通过后按批提交。分步导入先上传，稍后手动保存。失败、重试或恢复后仍待保存的批次需由用户确认。旧 `?import=` 入口用于恢复既有单批任务。城市入口按核对年份分组，每批最多 400 项，同影集按顺序提交，各影集分别报告结果。
 
 每张最多 50 MiB / 8000 万像素，支持 JPEG、PNG、静态 WebP。服务端限制实际请求体，逐块写入并自行核对格式、尺寸、字节与 SHA256；Pillow 只校验/解码，不重存图片。两路接收及 15 分钟租约限制并发，24 小时未提交批次过期。
 

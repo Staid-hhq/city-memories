@@ -201,7 +201,24 @@ form input::placeholder { color: #b1a494; font-size: 13px; }
 .photo-more-panel a:hover { background: var(--surface-soft); }
 .import-help { margin: 16px 0 24px; }
 .import-help summary { cursor: pointer; color: var(--muted); font-size: 13px; }
-.import-dropzone { padding: 32px; border-color: #b5c8ba; }
+.import-dropzone { padding: 32px; text-align: center; }
+.import-dropzone[data-review] {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
+  padding: 16px 20px; gap: 4px 12px; text-align: left;
+}
+.import-dropzone h2 { margin: 0; font-size: 20px; font-weight: 620; }
+.import-dropzone .review-picker {
+  position: relative; display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; margin: 0; padding: 10px 18px; border-radius: var(--radius-control);
+  background: var(--accent); color: #fff; font-size: 14px; overflow: hidden;
+}
+.import-dropzone[data-review] .review-picker {
+  grid-column: 2; grid-row: 1 / 3; background: var(--surface); color: var(--accent); border: 1px solid var(--line);
+}
+.review-picker:focus-within { outline: 3px solid var(--accent); outline-offset: 3px; }
+.review-picker input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.import-dropzone[data-review] .field-help { margin: 0; }
+.import-dropzone .operation-feedback { grid-column: 1 / -1; text-align: left; }
 .import-dropzone[data-dragging] { background: #e8f0ea; border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 3px; }
 @media (max-width: 600px) {
   .album-heading .add-photos { width: 100%; }
@@ -219,7 +236,7 @@ form input::placeholder { color: #b1a494; font-size: 13px; }
 .viewer-image { height: 57vh; min-height: 200px; background: #eae5d8; }
 .viewer-navigation { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 18px; font-size: 14px; }
 .viewer-metadata { text-align: center; font-size: 12px; color: #93816c; margin-bottom: 0; }
-.viewer-filename, .queue-scroll-hint { display: none; }
+.viewer-filename, .review-year > label > span { display: none; }
 .viewer-message { min-height: 160px; padding: 36px 0; text-align: center; }
 .photo-note { white-space: pre-wrap; overflow-wrap: anywhere; padding: 18px; border-left: 3px solid #c4ae8b; font-size: 14px; line-height: 1.8; }
 .photo-viewer .scope-note { text-align: center; margin: 12px 0 0; }
@@ -227,7 +244,9 @@ form input::placeholder { color: #b1a494; font-size: 13px; }
 .compact-empty .journal-icon { font-size: 26px; padding: 12px 18px; }
 .batch-entry { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 22px 28px; margin: 0 0 28px; border: 1px solid #c3b594; border-left: 4px solid #87977d; border-radius: 10px; background: #eef0e4; color: #4f624a; font-weight: 600; }
 .batch-entry span { font-weight: 400; font-size: 13px; }
-.batch-import > .primary-button { width: auto; min-width: 220px; justify-content: center; }
+.review-save { display: flex; align-items: center; gap: 16px; padding: 18px 0 0; }
+.review-save .primary-button { width: auto; min-width: 220px; justify-content: center; margin: 0; overflow-wrap: anywhere; }
+.review-save .field-help { order: 1; margin: 0; }
 .queue-table-wrap { overflow-x: auto; border: 1px solid #dfcfb9; border-radius: 10px; }
 .queue-table { width: 100%; border-collapse: collapse; text-align: left; background: #fffcf5; font-size: 13px; }
 .queue-table th { background: #ede7d9; color: #78634d; padding: 15px; font-weight: 600; }
@@ -243,7 +262,6 @@ form input::placeholder { color: #b1a494; font-size: 13px; }
 .queue-row-actions button { padding: 6px 9px; }
 .batch-year-tools { margin: 22px 0; font-size: 13px; gap: 14px; }
 .import-warning { border-left: 3px solid #be8c45; padding: 12px 16px; background: #f3e8d2; color: #8a633b; font-size: 13px; line-height: 1.8; }
-.confirm-import { padding: 24px 0 0; font-size: 14px; }
 .queue-summary { display: flex; justify-content: space-between; gap: 20px; align-items: center; padding: 22px; background: #e9eddf; border-radius: 10px; margin-top: 25px; }
 .queue-summary span { font-size: 12px; color: #778168; }
 .import-job { border: 1px solid #dfcfb9; background: #fffcf5; border-radius: 12px; padding: 26px; margin-top: 24px; }
@@ -691,11 +709,48 @@ form input, .note-editor textarea, .move-picker select { background: #fff; color
   .journal-nav a { flex: 1; padding-inline: 10px; }
   .home-page .journal-nav a[aria-current=page]::after { bottom: 0; }
   .upload-actions > button { max-width: 100%; white-space: normal; }
-  .batch-year-tools { flex-wrap: wrap; align-items: flex-start; }
-  .batch-year-tools label { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
-  .queue-table-wrap { max-width: 100%; min-width: 0; }
-  .queue-table { min-width: 640px; table-layout: fixed; }
-  .queue-scroll-hint { display: block; margin: 14px 0 10px; color: var(--muted); font-size: 12px; line-height: 1.8; }
+  .batch-import .import-heading { margin-bottom: 14px; }
+  .import-dropzone { padding: 16px; margin: 12px 0; }
+  .import-help { margin: 10px 0 18px; }
+  .import-help summary { min-height: 36px; align-content: center; }
+  .import-dropzone[data-review] { padding: 12px 14px; gap: 6px; }
+  .import-dropzone h2 { font-size: 18px; }
+  .import-dropzone[data-review] .review-picker { grid-row: 1; padding-inline: 12px; }
+  .import-dropzone[data-review] .field-help { grid-column: 1 / -1; }
+  .batch-year-tools { flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 14px; }
+  .batch-year-tools label { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .batch-year-tools input { width: 84px; }
+  .batch-year-tools button { padding-inline: 12px; }
+  .queue-table-wrap { overflow: visible; border: 0; }
+  .queue-table { display: block; background: transparent; }
+  .queue-table thead { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+  .queue-table tbody { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .queue-table tbody tr {
+    display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: start;
+    padding: 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface);
+    scroll-margin-block: 12px 112px;
+  }
+  .queue-table td { border: 0; padding: 0; min-width: 0; }
+  .queue-table .review-position {
+    display: grid; place-items: center; min-width: 28px; min-height: 28px; padding: 0 6px;
+    background: var(--surface-soft); color: var(--accent); font-weight: 600; border-radius: 7px;
+  }
+  .review-name strong { font-size: 15px; line-height: 1.5; }
+  .review-name small { margin-top: 2px; }
+  .review-year, .review-adjust { grid-column: 1 / -1; }
+  .review-year, .review-year label { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .review-year { justify-content: space-between; }
+  .review-year > label > span { display: inline; }
+  .queue-table .checkbox-label { margin: 0; font-size: 13px; }
+  .queue-table input:not([type=checkbox]) { width: 94px; }
+  .queue-row-actions button { min-width: 48px; font-size: 16px; }
+  .queue-row-actions button:last-child { margin-left: auto; padding-inline: 16px; font-size: 14px; }
+  .review-save {
+    position: sticky; z-index: 1; bottom: 0; flex-direction: column; align-items: stretch;
+    gap: 8px; padding: 12px 0 max(12px, env(safe-area-inset-bottom)); background: var(--surface);
+  }
+  .review-save .primary-button { min-width: 0; width: 100%; min-height: 48px; }
+  .review-save .field-help { order: 0; }
   .queue-summary { flex-direction: column; align-items: flex-start; gap: 10px; }
   .import-job { padding: 20px 16px; }
   .upload-list li { flex-direction: column; align-items: stretch; gap: 14px; }

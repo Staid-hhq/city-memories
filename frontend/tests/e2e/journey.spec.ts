@@ -95,13 +95,10 @@ test('T14 新账号连续流程：空影集→批量原图→文字排序→重�
         { name: '26-3.png', mimeType: 'image/png', buffer: green },
       ])
       await expect(page.locator('.queue-table tbody tr strong')).toHaveText(['26-1.png', '26-2.png', '26-3.png'])
-      await page.getByLabel('我已核对全部文件的城市、年份和顺序').check()
-      await page.getByRole('button', { name: '确认队列', exact: true }).click()
-      await page.getByRole('button', { name: '上传队列 / 重试未完成项', exact: true }).click()
-      await expect(page.getByRole('button', { name: '保存本批全部照片', exact: true })).toBeEnabled()
-      await page.getByRole('button', { name: '保存本批全部照片', exact: true }).click()
+      await page.getByRole('button', { name: /^保存 3 张到.*深圳.*2026/ }).click()
       await expect(page.getByText('已加入影集 3 项。', { exact: true })).toBeVisible()
-      await page.goto(albumUrl)
+      await page.getByRole('link', { name: '查看这个影集 ↗', exact: true }).click()
+      await expect(page).toHaveURL(albumUrl)
       await expect(page.locator('.photo-card')).toHaveCount(3)
       id = (await page.locator('.photo-card').nth(0).getAttribute('data-photo-id'))!
       secondId = (await page.locator('.photo-card').nth(1).getAttribute('data-photo-id'))!

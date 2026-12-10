@@ -1,6 +1,6 @@
 # 此间集数据与接口契约
 
-更新：2026-11-07。本文只描述当前实现；结构以[模型](../../../backend/src/city_memories/models.py)与[迁移链](../../../backend/migrations/versions/c7e9a162b4d8_add_album_cover_preference.py)为准，HTTP schema 由[路由](../../../backend/src/city_memories/main.py)生成 OpenAPI。运行结构和地图来源见[技术架构](tech-stack.md)，操作步骤见[功能指南](../guides/user-guide.md)。
+更新于 2026-12-10。结构以[模型](../../../backend/src/city_memories/models.py)与[迁移链](../../../backend/migrations/versions/c7e9a162b4d8_add_album_cover_preference.py)为准，HTTP schema 由[路由](../../../backend/src/city_memories/main.py)生成 OpenAPI。运行结构和地图来源见[技术架构](tech-stack.md)，操作步骤见[功能指南](../guides/user-guide.md)。
 
 第一版各任务与第二版子项的验证保留在[报告索引](../reports/README.md)，不在契约中重复测试条数。V2-04、第二版整体验收与 T17 仍待安排。
 
@@ -146,7 +146,9 @@ note 为原样纯文本，最多 2000 Unicode 码点，允许空白、换行和�
 
 ## 6. 导入协议与失败恢复
 
-统一添加入口先核对年份/顺序、确认队列，再上传及保存；旧 `?import=` 只恢复既有单批任务。城市入口按确认年份分组，每批最多 400 项，同影集批次按顺序提交；不同影集独立报告，不承诺跨影集全有或全无。进入明确年份时，文件名识别不静默改变归属；导入路径 album_id 已固定目标，正文不接受 year。
+统一添加入口先核对年份和顺序。普通导入点一次保存后，前端登记批次并上传原图，在整队通过校验后按批提交。分步、重试、恢复及部分保存由用户明确选择提交。旧 `?import=` 用于恢复既有单批任务。
+
+城市入口按确认年份分组，每批最多 400 项，同影集批次按顺序提交。每批有独立结果，提交失败前已保存的批次有各自的回执。进入明确年份时，导入路径的 `album_id` 固定目标，正文不接受 `year`，文件名识别仅用于核对。
 
 | 方法与路径 | 输入 | 结果 |
 | --- | --- | --- |

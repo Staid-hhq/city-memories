@@ -80,7 +80,8 @@
 | [src/features/albums/types.ts](../frontend/src/features/albums/types.ts) | 城市、城市相册聚合、年份影集、个人地图统计、游标分页和页面位置记忆类型 |
 | [src/features/account/PasswordChange.tsx](../frontend/src/features/account/PasswordChange.tsx) | 当前/新/确认密码表单、字段错误、账号预检、15 秒等待及未知结果转登录核对 |
 | [src/features/imports/UploadPanel.tsx](../frontend/src/features/imports/UploadPanel.tsx) | 旧 ?import= 单张任务恢复、原图校验/保存、重试/取消，更新查询参数保留返回来源 |
-| [src/features/imports/BatchImport.tsx](../frontend/src/features/imports/BatchImport.tsx) | 统一添加照片页面，单张/多张/拖入共用核对；队列执行、重选重试和恢复，保留返回来源 |
+| [src/features/imports/BatchImport.tsx](../frontend/src/features/imports/BatchImport.tsx) | 统一添加照片页面，管理草稿离开提醒、快捷保存、分步上传、队列恢复和按批重试 |
+| [src/features/imports/ImportReview.tsx](../frontend/src/features/imports/ImportReview.tsx) | 选择与拖入原图、年份和顺序核对、宽屏表格与窄屏逐张卡片 |
 | [src/features/imports/importQueue.ts](../frontend/src/features/imports/importQueue.ts) | 文件编号/年份解析、批次拆分、队列数据和提交规则 |
 | [src/features/photos/PhotoGallery.tsx](../frontend/src/features/photos/PhotoGallery.tsx) | 图库分页与空态引导、卡片更多操作、完整文件名/像素原图层、前后浏览、排序和封面选择 |
 | [src/features/photos/OriginalImage.tsx](../frontend/src/features/photos/OriginalImage.tsx) | 视野附近按需取原图，取消请求和释放 Blob URL/图片资源 |

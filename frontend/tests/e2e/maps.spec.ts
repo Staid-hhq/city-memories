@@ -132,10 +132,8 @@ test('完整城市入口灰底且没有世界瓦片，空影集不点亮，跨�
   const albumPath = new URL(other.url()).pathname
   await other.getByRole('link', { name: '添加照片', exact: true }).click()
   await other.getByLabel('选择照片', { exact: true }).setInputFiles({ name: 'synthetic-map-test.png', mimeType: 'image/png', buffer: png })
-  await other.getByLabel('我已核对全部文件的城市、年份和顺序').check()
-  await other.getByRole('button', { name: '确认队列', exact: true }).click()
-  await other.getByRole('button', { name: '上传队列 / 重试未完成项', exact: true }).click()
-  await other.getByRole('button', { name: '保存本批全部照片', exact: true }).click()
+  await other.getByRole('button', { name: /^保存 1 张到.*深圳.*2040/ }).click()
+  await expect(other.getByText('已加入影集 1 项。', { exact: true })).toBeVisible()
   await expect(page.locator(`[data-city-region="${sz}"]`)).toHaveAttribute('data-lit', 'true')
   await expect(page.locator('.map-progress')).toHaveText('已点亮 1 座城市')
   await page.locator(`[data-city-region="${sz}"]`).focus()
