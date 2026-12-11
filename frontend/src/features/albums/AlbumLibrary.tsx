@@ -8,7 +8,7 @@ import type { Album, CityAlbum } from './types'
 type AlbumPage = { items: CityAlbum[]; next_cursor: string | null }
 type AlbumFilters = { q: string; year: string; sort: 'year' | 'recent' }
 const defaultFilters: AlbumFilters = { q: '', year: '', sort: 'year' }
-type AlbumLibraryState = { count: number; scrollY: number; filters?: AlbumFilters }
+type AlbumLibraryState = { count: number; scrollY: number; filters?: AlbumFilters; filtersOpen?: boolean }
 export type AlbumLibraryMemory = { read: () => AlbumLibraryState; write: (next: AlbumLibraryState) => void }
 
 function sameFilters(left: AlbumFilters, right: AlbumFilters) {
@@ -57,6 +57,7 @@ function CityAlbumCard({ collection, onOpen }: { collection: CityAlbum; onOpen: 
 export function AlbumLibrary({ memory }: { memory: AlbumLibraryMemory }) {
   const [filters, setFilters] = useState<AlbumFilters>(() => ({ ...(memory.read().filters ?? defaultFilters) }))
   const [input, setInput] = useState(filters.q)
+  const [filtersOpen, setFiltersOpen] = useState(memory.read().filtersOpen ?? false)
   const [years, setYears] = useState<{ data?: (number | null)[]; loading: boolean; error?: unknown }>({ loading: true })
   const [yearsAttempt, setYearsAttempt] = useState(0)
   const refreshYears = useCallback(() => {
@@ -86,32 +87,41 @@ export function AlbumLibrary({ memory }: { memory: AlbumLibraryMemory }) {
   function apply(next: AlbumFilters) {
     setInput(next.q)
     if (sameFilters(next, filters)) return
-    memory.write({ filters: { ...next }, count: 0, scrollY: 0 })
+    memory.write({ ...memory.read(), filters: { ...next }, count: 0, scrollY: 0 })
     setFilters(next)
+  }
+  function toggleFilters() {
+    const open = !filtersOpen
+    setFiltersOpen(open)
+    memory.write({ ...memory.read(), filtersOpen: open })
   }
   function search(event: FormEvent) { event.preventDefault(); apply({ ...filters, q: input.trim() }) }
   const availableYears = (years.data ?? []).filter((year): year is number => year !== null)
   if (filters.year && filters.year !== 'unmarked' && !availableYears.includes(Number(filters.year))) availableYears.push(Number(filters.year))
   const changed = !sameFilters(filters, defaultFilters) || !!input
   return <main className="journal-main album-library">
-    <div className="page-heading"><div><h1>我的相册</h1>
-      <p className="muted">按城市和年份翻看照片。</p></div>
+    <div className="page-heading"><h1>我的相册</h1>
       <Link className="quiet-button" to="/cities#choose-city-title">选择城市，创建影集</Link>
     </div>
     <form className="album-filters" aria-label="查找相册" onSubmit={search}>
       <div className="album-filter-search"><label htmlFor="album-city-search">搜索相册城市</label><div>
-        <input id="album-city-search" type="search" maxLength={80} placeholder="城市或所属地区，例如 深圳" value={input} onChange={event => setInput(event.target.value)} />
-        <button className="quiet-button" type="submit">搜索相册</button></div></div>
-      <div className="album-filter-field"><label htmlFor="album-year-filter">筛选相册年份</label>
-        <select id="album-year-filter" value={filters.year} aria-busy={years.loading} onChange={event => apply({ ...filters, q: input.trim(), year: event.target.value })}>
-          <option value="">全部年份</option><option value="unmarked">未标年份</option>
-          {years.loading && !years.data && <option value="loading" disabled>正在读取年份…</option>}
-          {availableYears.map(year => <option key={year} value={year}>{year} 年</option>)}
-        </select></div>
-      <div className="album-filter-field"><label htmlFor="album-sort">相册排序</label>
-        <select id="album-sort" value={filters.sort} onChange={event => apply({ ...filters, q: input.trim(), sort: event.target.value as AlbumFilters['sort'] })}>
-          <option value="year">最新影集年份</option><option value="recent">最近整理</option>
-        </select></div>
+        <input id="album-city-search" type="search" maxLength={80} placeholder="城市名或所属地区" value={input} onChange={event => setInput(event.target.value)} />
+        <button className="quiet-button" type="submit" aria-label="搜索相册">搜索<span className="album-search-suffix">相册</span></button></div></div>
+      <button className="quiet-button album-filter-toggle" type="button" aria-expanded={filtersOpen}
+        aria-controls="album-filter-options" data-active={!!filters.year || filters.sort !== 'year' || undefined}
+        onClick={toggleFilters}>筛选</button>
+      <div id="album-filter-options" className="album-filter-options" data-open={filtersOpen}>
+        <div className="album-filter-field"><label htmlFor="album-year-filter">筛选相册年份</label>
+          <select id="album-year-filter" value={filters.year} aria-busy={years.loading} onChange={event => apply({ ...filters, q: input.trim(), year: event.target.value })}>
+            <option value="">全部年份</option><option value="unmarked">未标年份</option>
+            {years.loading && !years.data && <option value="loading" disabled>正在读取年份…</option>}
+            {availableYears.map(year => <option key={year} value={year}>{year} 年</option>)}
+          </select></div>
+        <div className="album-filter-field"><label htmlFor="album-sort">相册排序</label>
+          <select id="album-sort" value={filters.sort} onChange={event => apply({ ...filters, q: input.trim(), sort: event.target.value as AlbumFilters['sort'] })}>
+            <option value="year">最新影集年份</option><option value="recent">最近整理</option>
+          </select></div>
+      </div>
       {changed && <button className="quiet-button clear-album-filters" type="button" onClick={() => apply({ ...defaultFilters })}>清除筛选</button>}
     </form>
     {filters.year && <p className="album-filter-scope">显示包含{filters.year === 'unmarked' ? '未标年份' : `${filters.year} 年`}影集的城市；数量与封面包含这个城市的全部年份。</p>}
@@ -204,7 +214,7 @@ function AlbumResults({ filters, memory, onReset }: { filters: AlbumFilters; mem
       <button className="quiet-button" disabled={loading} onClick={failedMore ? () => void more() : retry}>{failedMore ? '重试加载更多相册' : '重新加载相册'}</button></div>}
     {!data && loading && <p role="status">正在翻开你的相册…</p>}
     {data && !data.items.length && (filters.q || filters.year ? <div className="album-empty"><h2>没有找到符合条件的相册</h2><p>试试其他城市或年份，也可以清除筛选查看全部相册。</p>
-      <button className="quiet-button" onClick={onReset}>查看全部相册</button></div> : <div className="album-empty"><h2>第一本相册，从一座城市开始。</h2><p>选好城市，创建年份影集，再把喜欢的照片放进去。</p>
+      <button className="quiet-button" onClick={onReset}>查看全部相册</button></div> : <div className="album-empty"><h2>第一本相册，从一座城市开始。</h2><p>选择城市，添加第一张照片。</p>
       <Link className="quiet-button" to="/cities#choose-city-title">选择一座城市</Link></div>)}
     {data && <div className="album-grid library-grid">{data.items.map(collection => <CityAlbumCard key={collection.city.id} collection={collection} onOpen={() => memory.write({ ...memory.read(), scrollY: window.scrollY })} />)}</div>}
     {data?.next_cursor && <button className="quiet-button more-button" disabled={loading} onClick={() => void more()}>{loading ? '正在读取…' : '加载更多相册'}</button>}

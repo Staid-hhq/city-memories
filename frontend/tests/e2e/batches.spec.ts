@@ -122,7 +122,7 @@ test('窄屏可逐张改年份、调顺序，一次保存两张且按核对顺�
   await login(page, 'Batch_Two')
   await page.setViewportSize({ width: 360, height: 800 })
   await page.goto(`/cities/${city}`)
-  await page.getByRole('link', { name: /添加照片/ }).click()
+  await page.getByRole('link', { name: '添加第一张照片', exact: true }).click()
   const first = '深圳旅行照片-从海边步道回望城市的这张原图.png'
   const second = '日落.png'
   const writes: string[] = []
@@ -209,7 +209,7 @@ test('400/401/3000 拆批计划保持手动顺序，不代表真实大图性能�
 test('城市跨年份核对、未知年份手动指定、独立失败与刷新恢复', async ({ page }, testInfo) => {
   await login(page)
   await page.goto(`/cities/${city}`)
-  await page.getByRole('link', { name: /添加照片/ }).click()
+  await page.getByRole('link', { name: /^添加(第一张)?照片$/ }).click()
   await page.getByLabel('选择照片').setInputFiles([photo('24-10.png'), photo('24-2.png'), photo('25-1.png', Buffer.from('not an image')), photo('unknown.png')])
   await expect(directSave(page)).toBeDisabled()
   await page.getByRole('button', { name: '未识别项设为未标年份' }).click()

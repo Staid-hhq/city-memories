@@ -23,6 +23,47 @@ async function token(page: Page) {
   return { Origin: new URL(page.url()).origin, 'X-CSRF-Token': (await read(page, '/auth/csrf')).csrf_token }
 }
 
+test('360px 首屏显示城市封面和城市名，筛选默认收起时仍可搜索', async ({ page }, info) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  await login(page, 'Photos_One')
+  await page.getByRole('main').getByRole('link', { name: '我的相册', exact: true }).click()
+  const first = page.locator('.city-album-card').first()
+  await expect(first.locator('.album-city-label')).toHaveText('深圳市')
+  const filterToggle = page.getByRole('button', { name: '筛选', exact: true })
+  await expect(filterToggle).toHaveAttribute('aria-expanded', 'false')
+  const search = page.getByLabel('搜索相册城市', { exact: true })
+  const submitSearch = page.getByRole('button', { name: '搜索相册', exact: true })
+  await expect(search).toBeInViewport()
+  await expect(submitSearch).toBeInViewport()
+  await expect.poll(() => first.locator('img').evaluate(element => (element as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
+  await page.evaluate(() => document.fonts.ready)
+  const metrics = await first.evaluate((card) => {
+    const cover = card.querySelector('.album-cover')!.getBoundingClientRect()
+    const name = card.querySelector('.album-city-label')!.getBoundingClientRect()
+    return { viewportWidth: innerWidth, viewportHeight: innerHeight, documentWidth: document.documentElement.scrollWidth,
+      scrollY, coverTop: Math.round(cover.top), coverBottom: Math.round(cover.bottom), nameTop: Math.round(name.top), nameBottom: Math.round(name.bottom) }
+  })
+  expect(metrics.scrollY).toBe(0)
+  expect(metrics.documentWidth).toBe(360)
+  expect(metrics.coverTop).toBeGreaterThanOrEqual(0)
+  expect(metrics.coverTop).toBeLessThan(metrics.viewportHeight)
+  expect(metrics.nameTop).toBeGreaterThanOrEqual(metrics.coverTop)
+  expect(metrics.nameBottom).toBeLessThanOrEqual(metrics.coverBottom)
+  expect(metrics.nameBottom).toBeLessThanOrEqual(metrics.viewportHeight)
+  console.log('LIBRARY_FIRST_SCREEN ' + JSON.stringify(metrics))
+  await page.screenshot({ path: info.outputPath('library-first-screen-mobile-360.png') })
+
+  await search.fill('深圳')
+  const searched = page.waitForResponse(response => {
+    const url = new URL(response.url())
+    return response.ok() && url.pathname === '/api/v1/me/city-albums' && url.searchParams.get('q') === '深圳'
+  })
+  await submitSearch.click()
+  await searched
+  await expect(first.locator('.album-city-label')).toHaveText('深圳市')
+  await expect(filterToggle).toHaveAttribute('aria-expanded', 'false')
+})
+
 test('城市相册与年份影集分别分页、失败重试及两级返回已读位置', async ({ page }, info) => {
   await login(page, 'Albums_One')
   const headers = await token(page)
@@ -242,4 +283,40 @@ test('跨分页更换封面、刷新后保持、并发冲突核对与恢复自�
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0)
     if (width === 360) await page.screenshot({ path: info.outputPath('library-mobile.png') })
   }
+})
+
+test('空城市在手机可直接添加首张照片，手动创建为可展开的独立入口', async ({ page }, info) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  await login(page, 'Organize_Two')
+  await page.goto(`/cities/${shenzhen}`)
+  const add = page.getByRole('link', { name: '添加第一张照片', exact: true })
+  const openManual = page.getByRole('button', { name: '先建空影集', exact: true })
+  const year = page.getByLabel('影集年份', { exact: true })
+  await expect(add).toBeInViewport({ ratio: 1 })
+  await expect(openManual).toBeInViewport({ ratio: 1 })
+  await expect(year).toBeHidden()
+  const [primary, secondary] = await Promise.all([add.boundingBox(), openManual.boundingBox()])
+  expect(secondary!.y).toBeGreaterThan(primary!.y)
+  console.log('LIBRARY_EMPTY_CITY ' + JSON.stringify({ primaryTop: Math.round(primary!.y), secondaryTop: Math.round(secondary!.y) }))
+  await page.screenshot({ path: info.outputPath('empty-city-mobile-360.png') })
+  await openManual.click()
+  await expect(year).toBeVisible()
+  await expect(page.getByRole('button', { name: '创建或进入影集' })).toBeVisible()
+  expect((await read(page, `/cities/${shenzhen}/albums`)).items).toEqual([])
+
+  await add.click()
+  await expect(page).toHaveURL(new RegExp(`/cities/${shenzhen}/import$`))
+  const buffer = Buffer.from(await page.evaluate(() => {
+    const canvas = document.createElement('canvas')
+    canvas.width = 16
+    canvas.height = 12
+    canvas.getContext('2d')!.fillRect(0, 0, 16, 12)
+    return canvas.toDataURL('image/png').split(',')[1]
+  }), 'base64')
+  await page.getByLabel('选择照片', { exact: true }).setInputFiles({ name: '2188-1.png', mimeType: 'image/png', buffer })
+  await page.getByRole('button', { name: '保存 1 张到深圳 · 2188', exact: true }).click()
+  await expect(page.getByText('已加入影集 1 项。', { exact: true })).toBeVisible()
+  await page.getByRole('link', { name: '查看这个影集' }).click()
+  await expect(page.getByRole('heading', { name: '2188 年', exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: '查看原图：2188-1.png', exact: true })).toBeVisible()
 })

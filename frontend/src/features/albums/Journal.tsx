@@ -44,8 +44,9 @@ function MapPage({ service, memory }: { service: MapService; memory: MapMemory }
   </main>
 }
 
-function NewAlbum({ city, cityAlbumOrigin }: { city: City; cityAlbumOrigin?: CityAlbumOrigin }) {
+function NewAlbum({ city, cityAlbumOrigin, emptyCity }: { city: City; cityAlbumOrigin?: CityAlbumOrigin; emptyCity: boolean }) {
   const navigate = useNavigate()
+  const [expanded, setExpanded] = useState(false)
   const [year, setYear] = useState('')
   const [unmarked, setUnmarked] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -69,16 +70,19 @@ function NewAlbum({ city, cityAlbumOrigin }: { city: City; cityAlbumOrigin?: Cit
     finally { if (!controller.signal.aborted) setBusy(false) }
   }
   if (!city.can_create) return <p className="scope-note">这个城市暂时停止新建影集，已有影集仍可查看。</p>
-  return <aside className="create-panel"><h2>创建年份影集</h2>
-    <p className="muted">还没有照片，也可以先建一本空影集。</p>
-    <form onSubmit={submit} aria-busy={busy}>
-      <label htmlFor="album-year">影集年份</label>
-      <input id="album-year" inputMode="numeric" maxLength={4} placeholder="例如 2026" value={year} disabled={unmarked || busy} onChange={(event) => setYear(event.target.value)} aria-describedby="year-help" />
-      <label className="checkbox-label"><input type="checkbox" checked={unmarked} disabled={busy} onChange={(event) => setUnmarked(event.target.checked)} />未标年份</label>
-      <p id="year-help" className="field-help">相同年份会直接进入已有影集，不会覆盖。未标年份只保留一本。</p>
-      {error && <p className="form-error" role="alert">{error}</p>}
-      <button className="primary-button" disabled={busy} type="submit">{busy ? '正在保存…' : '创建或进入影集'}<span aria-hidden="true">→</span></button>
-    </form>
+  return <aside className={emptyCity ? 'create-panel empty-city-create' : 'create-panel'}>
+    {emptyCity && <button className="quiet-button empty-city-create-toggle" type="button" aria-expanded={expanded}
+      aria-controls="city-create-content" onClick={() => setExpanded(!expanded)}>先建空影集</button>}
+    <div className="city-create-content" id="city-create-content"><h2>{emptyCity ? '创建空年份影集' : '创建年份影集'}</h2>
+      <form onSubmit={submit} aria-busy={busy}>
+        <label htmlFor="album-year">影集年份</label>
+        <input id="album-year" inputMode="numeric" maxLength={4} placeholder="例如 2026" value={year} disabled={unmarked || busy} onChange={(event) => setYear(event.target.value)} aria-describedby="year-help" />
+        <label className="checkbox-label"><input type="checkbox" checked={unmarked} disabled={busy} onChange={(event) => setUnmarked(event.target.checked)} />未标年份</label>
+        <p id="year-help" className="field-help">相同年份会直接进入已有影集。未标年份只保留一本。</p>
+        {error && <p className="form-error" role="alert">{error}</p>}
+        <button className="quiet-button" disabled={busy} type="submit">{busy ? '正在保存…' : '创建或进入影集'}</button>
+      </form>
+    </div>
   </aside>
 }
 
@@ -88,14 +92,26 @@ function CityPage({ cityId, memory }: { cityId: string; memory: PageMemory }) {
   const backLabel = cityAlbumOrigin === '/map' ? '返回城市地图' : cityAlbumOrigin === '/albums' ? '返回我的相册' : '返回城市入口'
   const path = `/cities/${encodeURIComponent(cityId)}/albums`
   const result = useResource<CityAlbums>(path)
-  return <main className="journal-main">
+  const emptyCity = result.data?.items.length === 0 && result.data.next_cursor === null
+  const rememberScroll = () => memory.write({ ...memory.read(), scrollY: window.scrollY })
+  const addPhotos = result.data?.city.can_create && <Link className="primary-button add-photos" to={`/cities/${cityId}/import`}
+    state={{ cityAlbumOrigin }} onClick={rememberScroll}>{emptyCity ? '添加第一张照片' : '添加照片'}</Link>
+  return <main className="journal-main city-years-page">
     <Link className="back-link" to={cityAlbumOrigin ?? '/cities'}>← {backLabel}</Link>
     {result.loading ? <p role="status">正在翻开城市手帐…</p> : !result.data ? <LoadError error={result.error} retry={result.retry} /> : <>
-      <div className="page-heading"><div>{result.data.city.parent_name && <p className="eyebrow">{result.data.city.parent_name}</p>}<h1>{result.data.city.name}</h1></div></div>
-      {result.data.city.can_create && <Link className="batch-entry" to={`/cities/${cityId}/import`} state={location.state}>添加照片 <span>可选一张或多张，按年份放入影集 →</span></Link>}
-      <div className="years-layout"><section aria-labelledby="years-title"><div className="section-heading"><h2 id="years-title">我的年份影集</h2><span>从新到旧</span></div>
-        <Paged initial={result.data} path={path} memory={memory}>{(items) => items.length ? <div className="album-grid">{items.map((album) => <AlbumCard key={album.id} album={album} origin={`/cities/${cityId}`} cityAlbumOrigin={cityAlbumOrigin} onOpen={() => memory.write({ ...memory.read(), scrollY: window.scrollY })} />)}</div> : <div className="empty-note"><strong>这座城市，还没有你的年份影集。</strong><p>在右侧选一个年份，或留下“未标年份”的位置。</p></div>}</Paged>
-      </section><NewAlbum city={result.data.city} cityAlbumOrigin={cityAlbumOrigin} /></div>
+      <div className="page-heading album-heading"><div>{result.data.city.parent_name && <p className="eyebrow">{result.data.city.parent_name}</p>}<h1>{result.data.city.name}</h1></div>
+        {!emptyCity && addPhotos}
+      </div>
+      <div className="years-layout"><section aria-label="我的年份影集">
+        <Paged initial={result.data} path={path} memory={memory}>{(items) => emptyCity ? <div className="album-empty city-first-photo">
+          <h2>这座城市，还没有你的年份影集。</h2>
+          {addPhotos}
+        </div> : <>
+          <div className="section-heading"><h2>我的年份影集</h2><span>从新到旧</span></div>
+          <div className="album-grid">{items.map((album) => <AlbumCard key={album.id} album={album} origin={`/cities/${cityId}`}
+            cityAlbumOrigin={cityAlbumOrigin} onOpen={rememberScroll} />)}</div>
+        </>}</Paged>
+      </section><NewAlbum city={result.data.city} cityAlbumOrigin={cityAlbumOrigin} emptyCity={emptyCity} /></div>
     </>}
   </main>
 }
