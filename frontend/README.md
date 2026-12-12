@@ -20,7 +20,9 @@ React + TypeScript + Vite 工程，依赖版本以 [package.json](package.json) 
 
 ## 当前页面与数据流
 
-主要浏览层级是 `/albums` 城市卡 → `/cities/:cityId` 年份影集 → `/albums/:albumId` 照片。`Journal.tsx` 注册登录后的路由并处理旧选城书签。`/cities` 和 `/add` 共用选城组件，默认显示 34 个省级入口，有搜索词时查询全国已审核目录。文字选城页展示本人已有城市相册，添加照片页提供可导入的城市。[Journal.tsx](src/features/albums/Journal.tsx) · [CityChooser.tsx](src/features/albums/CityChooser.tsx)
+主要浏览层级是 `/albums` 城市卡 → `/cities/:cityId` 年份影集 → `/albums/:albumId` 照片。`Journal.tsx` 注册登录后的路由并处理旧选城书签。文字选城页 `/cities` 提供 34 个省级入口和本人已有的城市相册。[Journal.tsx](src/features/albums/Journal.tsx) · [CityChooser.tsx](src/features/albums/CityChooser.tsx)
+
+添加照片页 `/add` 和移动照片页共用城市选择器。已有相册的城市来自 `/me/atlas`，全国目录搜索来自 `/cities?q=…`。添加时只列可导入的城市，移动时还可选暂停新建城市中本人已有的年份影集。[PhotoCityPicker.tsx](src/features/albums/PhotoCityPicker.tsx) · [MovePhoto.tsx](src/features/photos/MovePhoto.tsx)
 
 选城与年份列表共用游标分页和加载失败反馈。返回年份列表时可恢复已加载页数和滚动位置。页面请求取消与重试、资料变化刷新和入口标题聚焦由相册模块的 hooks 提供。[PageResults.tsx](src/features/albums/PageResults.tsx) · [pageHooks.ts](src/features/albums/pageHooks.ts)
 

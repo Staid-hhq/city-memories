@@ -3,16 +3,17 @@ import type { FormEvent } from 'react'
 import { Link, useLocation } from 'react-router'
 import { api, errorMessage, isAbort } from '../../shared/api'
 import { OriginalImage } from './OriginalImage'
-import type { Album, City } from '../albums/types'
+import { PhotoCityPicker } from '../albums/PhotoCityPicker'
+import type { Album, City, PageData } from '../albums/types'
 import type { Detail, Photo } from './photos'
 
-type Page<T> = { items: T[]; next_cursor: string | null }
+type CityAlbums = PageData<Album> & { city: City }
 type SelectTarget = (album: Album | null) => void
 type MoveResult = { photo: Photo; source_album_id: string; source_revision: number; target_album_id: string; target_revision: number; target_duplicate_count: number }
 const albumLabel = (album: Album) => `${album.city.name} · ${album.year === null ? '未标年份' : `${album.year} 年`}`
 
 function TargetAlbums({ cityId, sourceId, onChoose }: { cityId: string; sourceId: string; onChoose: SelectTarget }) {
-  const [data, setData] = useState<(Page<Album> & { city: City }) | null>(null)
+  const [data, setData] = useState<CityAlbums | null>(null)
   const [busy, setBusy] = useState(true)
   const [error, setError] = useState<{ message: string; retryPage?: 'first' | 'next' } | null>(null)
   const [year, setYear] = useState('')
@@ -22,7 +23,7 @@ function TargetAlbums({ cityId, sourceId, onChoose }: { cityId: string; sourceId
     const controller = new AbortController(); request.current?.abort(); request.current = controller
     setBusy(true); setError(null)
     try {
-      const next = await api<Page<Album> & { city: City }>(`/cities/${cityId}/albums${more && data?.next_cursor ? `?cursor=${encodeURIComponent(data.next_cursor)}` : ''}`, { signal: controller.signal })
+      const next = await api<CityAlbums>(`/cities/${cityId}/albums${more && data?.next_cursor ? `?cursor=${encodeURIComponent(data.next_cursor)}` : ''}`, { signal: controller.signal })
       setData(more && data ? { ...next, items: [...data.items, ...next.items] } : next)
     } catch (reason) { if (!isAbort(reason)) setError({ message: errorMessage(reason), retryPage: more ? 'next' : 'first' }) }
     finally { if (!controller.signal.aborted) setBusy(false) }
@@ -30,7 +31,7 @@ function TargetAlbums({ cityId, sourceId, onChoose }: { cityId: string; sourceId
   // Switching the keyed city cancels its pending selection before the next city is displayed.
   useLayoutEffect(() => {
     const controller = new AbortController(); request.current = controller
-    void api<Page<Album> & { city: City }>(`/cities/${cityId}/albums`, { signal: controller.signal }).then(setData)
+    void api<CityAlbums>(`/cities/${cityId}/albums`, { signal: controller.signal }).then(setData)
       .catch((reason) => { if (!isAbort(reason)) setError({ message: errorMessage(reason), retryPage: 'first' }) })
       .finally(() => { if (!controller.signal.aborted) setBusy(false) })
     return () => request.current?.abort()
@@ -64,61 +65,41 @@ function TargetAlbums({ cityId, sourceId, onChoose }: { cityId: string; sourceId
     } catch (reason) { if (!isAbort(reason)) setError({ message: errorMessage(reason) + ' 创建结果不明时可重试同一年份，不会重复新建。' }) }
     finally { if (!controller.signal.aborted) setBusy(false) }
   }
+  const available = data?.items.filter((album) => album.id !== sourceId) ?? []
   return <div className="target-albums">
     {busy && <p role="status">正在读取或准备目标影集…</p>}
     {error && <div role="alert" className="form-error"><p>{error.message}</p>
       {error.retryPage && <button className="quiet-button" disabled={busy} onClick={() => void load(error.retryPage === 'next')}>重试读取年份</button>}
     </div>}
-    {data && <><div className="target-year-list">{data.items.filter((a) => a.id !== sourceId).map((album) => <button key={album.id} className="quiet-button" disabled={busy} onClick={() => void choose(album.id)}>{album.year === null ? '未标年份' : `${album.year} 年`} · {album.photo_count} 张</button>)}</div>
-      {!data.items.some((a) => a.id !== sourceId) && <p className="scope-note">这一页没有其他年份影集，可继续加载或先创建。</p>}
+    {data && <><div className="target-year-list">{available.map((album) => <button key={album.id} className="quiet-button" disabled={busy} onClick={() => void choose(album.id)}>{album.year === null ? '未标年份' : `${album.year} 年`} · {album.photo_count} 张</button>)}</div>
+      {!available.length && <p className="scope-note">{data.next_cursor ? '本页没有可选的目标影集。' : '这个城市没有其他可选的年份影集。'}</p>}
       {data.next_cursor && <button className="quiet-button" disabled={busy} onClick={() => void load(true)}>加载更多目标年份</button>}
-      {data.city.can_create && <form className="target-create" onSubmit={create}><h3>没有目标年份？先创建</h3>
+      {data.city.can_create ? <form className="target-create" onSubmit={create}><h3>没有目标年份？先创建</h3>
         <label htmlFor="target-year">目标年份</label><input id="target-year" inputMode="numeric" maxLength={4} value={year} disabled={busy || unmarked} onChange={(event) => setYear(event.target.value)} placeholder="例如 2026" />
         <label className="checkbox-label"><input type="checkbox" checked={unmarked} disabled={busy} onChange={(event) => setUnmarked(event.target.checked)} />目标未标年份</label>
         <button className="quiet-button" disabled={busy}>创建并选择目标影集</button>
         <p className="scope-note">相同年份使用原影集；新建后即使取消移动，空影集也会保留。此步不移动照片。</p>
-      </form>}
+      </form> : <p className="scope-note">此城市已暂停新建影集。</p>}
     </>}
   </div>
 }
 
 function TargetPicker({ sourceId, onChoose }: { sourceId: string; onChoose: SelectTarget }) {
-  const [cities, setCities] = useState<Page<City> | null>(null)
-  const [cityId, setCityId] = useState('')
-  const [error, setError] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [attempt, setAttempt] = useState(0)
-  const request = useRef<AbortController | null>(null)
-  useEffect(() => {
-    const controller = new AbortController(); request.current = controller
-    void Promise.all([
-      api<Page<City>>('/cities?limit=100', { signal: controller.signal }),
-      api<{ items: { city: City }[] }>('/me/atlas', { signal: controller.signal }),
-    ]).then(([available, saved]) => {
-      const unique = new Map([...available.items, ...saved.items.map((item) => item.city)].map((city) => [city.id, city]))
-      setCities({ ...available, items: [...unique.values()] }); setError('')
-    }).catch((reason) => { if (!isAbort(reason)) setError(errorMessage(reason)) })
-    return () => request.current?.abort()
-  }, [attempt])
-  async function more() {
-    if (!cities?.next_cursor) return
-    const controller = new AbortController(); request.current = controller; setBusy(true)
-    try {
-      const next = await api<Page<City>>(`/cities?limit=100&cursor=${encodeURIComponent(cities.next_cursor)}`, { signal: controller.signal })
-      setCities({ ...next, items: [...new Map([...cities.items, ...next.items].map((city) => [city.id, city])).values()] }); setError('')
-    } catch (reason) { if (!isAbort(reason)) setError(errorMessage(reason)) }
-    finally { if (!controller.signal.aborted) setBusy(false) }
+  const [city, setCity] = useState<City | null>(null)
+  const [focusSearch, setFocusSearch] = useState(false)
+  const cityHeading = useRef<HTMLHeadingElement>(null)
+  useLayoutEffect(() => { if (city) cityHeading.current?.focus() }, [city])
+  function changeCity() {
+    onChoose(null)
+    setCity(null)
+    setFocusSearch(true)
   }
   return <section><h2>选择目标城市与年份</h2>
-    {error && <p className="form-error" role="alert">{error} <button className="quiet-button" onClick={() => setAttempt((n) => n + 1)}>重试读取城市</button></p>}
-    {!cities && !error && <p role="status">正在读取可选城市…</p>}
-    {cities && <><label htmlFor="move-city">目标城市</label><select id="move-city" value={cityId} onChange={(event) => {
-      onChoose(null)
-      setCityId(event.target.value)
-    }}><option value="">请选择城市</option>{cities.items.map((city) => <option key={city.id} value={city.id}>{city.name} · {city.parent_name}</option>)}</select>
-      {cities.next_cursor && <button className="quiet-button" disabled={busy} onClick={() => void more()}>加载更多目标城市</button>}
-      {cityId && <TargetAlbums key={cityId} cityId={cityId} sourceId={sourceId} onChoose={onChoose} />}
-    </>}
+    {city ? <>
+      <div className="section-heading"><h3 ref={cityHeading} tabIndex={-1}>目标城市 · {city.name}</h3>
+        <button type="button" className="quiet-button" onClick={changeCity}>更换目标城市</button></div>
+      <TargetAlbums key={city.id} cityId={city.id} sourceId={sourceId} onChoose={onChoose} />
+    </> : <PhotoCityPicker mode="move" onSelect={setCity} focusSearch={focusSearch} />}
   </section>
 }
 

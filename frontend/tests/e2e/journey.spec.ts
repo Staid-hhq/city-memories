@@ -135,14 +135,10 @@ test('T14 新账号连续流程：空影集→批量原图→文字排序→重�
     await test.step('跨城新建目标影集、移动原 ID 与文字；另一账号不能读取或修改', async () => {
       await card(page, id).getByRole('button', { name: /更多照片操作/ }).click()
       await card(page, id).getByRole('link', { name: /移动照片/ }).click()
-      const select = page.getByLabel('目标城市', { exact: true })
-      await expect(select).toBeVisible()
-      for (let count = 0; count < 4 && !await select.locator(`option[value="${guangzhou}"]`).count(); count++) {
-        const previous = await select.locator('option').count()
-        await page.getByRole('button', { name: '加载更多目标城市', exact: true }).click()
-        await expect.poll(() => select.locator('option').count()).toBeGreaterThan(previous)
-      }
-      await select.selectOption(guangzhou)
+      await page.getByLabel('搜索城市', { exact: true }).fill('广州')
+      await page.getByRole('button', { name: '搜索', exact: true }).click()
+      await page.getByRole('region', { name: '搜索结果', exact: true })
+        .getByRole('button', { name: '广州市 广东省 · 地级城市', exact: true }).click()
       await page.getByLabel('目标年份', { exact: true }).fill('2025')
       await page.getByRole('button', { name: '创建并选择目标影集', exact: true }).click()
       await page.getByRole('button', { name: '确认移动到目标影集末尾', exact: true }).click()
@@ -153,6 +149,9 @@ test('T14 新账号连续流程：空影集→批量原图→文字排序→重�
       targetUrl = page.url()
       await originalUnchanged(page, id, green)
       const moved = await read(page, `/photos/${id}`)
+      const target = await read(page, `/albums/${moved.album_id}`)
+      expect(target.city.id).toBe(guangzhou)
+      expect(target.year).toBe(2025)
       expect(moved.original_filename).toBe('26-1.png')
       expect(moved.ordinal).toBe(1)
       for (const path of [`/albums/${moved.album_id}`, `/albums/${moved.album_id}/photos`, `/photos/${id}`, `/photos/${id}/original`]) {

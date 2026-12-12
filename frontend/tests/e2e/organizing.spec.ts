@@ -26,7 +26,7 @@ async function enter(page: Page, year: number) {
 async function startMove(page: Page, id: string) {
   await page.locator(`[data-photo-id="${id}"]`).getByRole('button', { name: /更多照片操作/ }).click()
   await page.locator(`[data-photo-id="${id}"]`).getByRole('link', { name: /移动照片/ }).click()
-  await expect(page.getByLabel('目标城市', { exact: true })).toBeVisible()
+  await expect(page.getByLabel('搜索城市', { exact: true })).toBeVisible()
 }
 async function chooseExisting(page: Page, city: string, year: string) {
   await chooseCity(page, city)
@@ -43,15 +43,13 @@ async function createTarget(page: Page, city: string, year: number | null) {
 async function photo(page: Page, id: string) {
   return (await (await page.request.get(`/api/v1/photos/${id}`)).json()).data
 }
-async function chooseCity(page: Page, city: string) {
-  const select = page.getByLabel('目标城市', { exact: true })
-  await expect(select).toBeVisible()
-  for (let index = 0; index < 4 && !await select.locator(`option[value="${city}"]`).count(); index++) {
-    const count = await select.locator('option').count()
-    await page.getByRole('button', { name: '加载更多目标城市', exact: true }).click()
-    await expect.poll(() => select.locator('option').count()).toBeGreaterThan(count)
-  }
-  await select.selectOption(city)
+async function chooseCity(page: Page, cityName: string) {
+  const change = page.getByRole('button', { name: '更换目标城市', exact: true })
+  if (await change.isVisible()) await change.click()
+  await page.getByLabel('搜索城市', { exact: true }).fill(cityName)
+  await page.getByRole('button', { name: '搜索', exact: true }).click()
+  await expect(page.getByRole('heading', { name: '搜索结果', exact: true })).toBeVisible()
+  await page.getByRole('button', { name: new RegExp(`^${cityName}市(?:\\s|$)`) }).click()
 }
 
 test('跨城新建年份后确认移动，原图文字和 ID 不变，返回两边数量正确', async ({ page }, info) => {
@@ -60,7 +58,10 @@ test('跨城新建年份后确认移动，原图文字和 ID 不变，返回两�
   const original = await (await page.request.get(`/api/v1/photos/${id}/original`)).body()
   await page.request.patch(`/api/v1/photos/${id}/note`, { headers: await headers(page), data: { note: '跨城保留的文字 🌅', expected_photo_revision: 1 } })
   await startMove(page, id)
-  await createTarget(page, guangzhou, 2080)
+  const personalCities = page.getByRole('region', { name: '我的城市相册', exact: true })
+  await expect(personalCities.getByRole('button', { name: /深圳市/ })).toBeVisible()
+  await expect(personalCities.getByRole('button', { name: /广州市/ })).toHaveCount(0)
+  await createTarget(page, '广州', 2080)
   expect((await photo(page, id)).album_id).toBe(album.id)
   await page.setViewportSize({ width: 1024, height: 900 })
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
@@ -84,7 +85,7 @@ test('跨城新建年份后确认移动，原图文字和 ID 不变，返回两�
 test('移入已有相同内容仍全部保留，逐份查看和文字独立，关闭不删除', async ({ page }, info) => {
   const { photos } = await enter(page, 2071)
   await startMove(page, photos[0].id)
-  await chooseExisting(page, guangzhou, '2080 年')
+  await chooseExisting(page, '广州', '2080 年')
   await page.getByRole('button', { name: '确认移动到目标影集末尾', exact: true }).click()
   await expect(page.getByText(/目标影集内有 2 份相同内容/)).toBeVisible()
   await page.getByRole('link', { name: '查看目标影集重复照片', exact: true }).click()
@@ -110,7 +111,7 @@ test('移入已有相同内容仍全部保留，逐份查看和文字独立，�
 test('未标年份移动响应丢失，查询当前位置确认结果且不自动重放', async ({ page }) => {
   const { album, photos } = await enter(page, 2073)
   await startMove(page, photos[0].id)
-  await createTarget(page, shenzhen, null)
+  await createTarget(page, '深圳', null)
   let writes = 0
   await page.route('**/api/v1/photos/*/move', async (route) => { writes++; await route.fetch(); await route.abort('failed') })
   await page.getByRole('button', { name: '确认移动到目标影集末尾', exact: true }).click()
@@ -128,7 +129,7 @@ test('未标年份移动响应丢失，查询当前位置确认结果且不自�
 test('目标顺序与照片文字真实并发更新需重新核对，不能静默覆盖', async ({ page }) => {
   const { album, photos } = await enter(page, 2074)
   await startMove(page, photos[0].id)
-  await chooseExisting(page, guangzhou, '2080 年')
+  await chooseExisting(page, '广州', '2080 年')
   const targets = (await (await page.request.get(`/api/v1/cities/${guangzhou}/albums`)).json()).data.items
   const target = targets.find((a: { year: number }) => a.year === 2080)
   const list = (await (await page.request.get(`/api/v1/albums/${target.id}/photos`)).json()).data
@@ -189,7 +190,7 @@ test('未保存文字阻止进入移动页，目标年份超过一页仍可选�
   await expect(page.getByLabel('照片文字', { exact: true })).toHaveValue('尚未保存的移动前草稿')
   await page.getByRole('dialog').getByRole('link', { name: '移动到其他影集', exact: true }).click()
   await page.getByRole('button', { name: '放弃草稿并离开', exact: true }).click()
-  await chooseCity(page, guangzhou)
+  await chooseCity(page, '广州')
   await page.getByRole('button', { name: '加载更多目标年份', exact: true }).click()
   await page.locator('.target-year-list').getByRole('button', { name: /^2100 年/ }).click()
   await expect(page.locator('.move-confirm')).toContainText('2100 年')
@@ -209,7 +210,7 @@ test('读取失败不冒充无重复，移动在途退出清理且其他账号�
   await expect(page.getByText('当前影集没有文件内容完全相同的有效照片。')).toBeVisible()
   await page.getByRole('link', { name: '← 返回影集，全部保留', exact: true }).click()
   await startMove(page, photos[0].id)
-  await chooseExisting(page, shenzhen, '未标年份')
+  await chooseExisting(page, '深圳', '未标年份')
   const other = await context.newPage(); await other.goto('/')
   await expect(other.getByRole('heading', { name: '你好，Organize_One' })).toBeVisible()
   let release: () => void = () => {}; let seen = false
@@ -248,9 +249,13 @@ test('换城清空原目标，快速切回也不会接受旧详情，且只移�
   const confirm = page.getByRole('button', { name: '确认移动到目标影集末尾', exact: true })
   const confirmation = page.locator('.move-confirm strong')
   const sameYear = page.locator('.target-year-list').getByRole('button', { name: '2201 年 · 0 张', exact: true })
-  await chooseExisting(page, guangzhou, '2201 年')
+  await chooseExisting(page, '广州', '2201 年')
   await expect(confirmation).toHaveText('广州市 · 2201 年')
-  await chooseCity(page, shenzhen)
+  await page.getByRole('button', { name: '更换目标城市', exact: true }).click()
+  await expect(page.getByLabel('搜索城市', { exact: true })).toBeFocused()
+  await expect(confirmation).toBeHidden()
+  await expect(confirm).toBeDisabled()
+  await chooseCity(page, '深圳')
   await expect(sameYear).toBeVisible()
   await expect(confirmation).toBeHidden()
   await expect(confirm).toBeDisabled()
@@ -270,11 +275,11 @@ test('换城清空原目标，快速切回也不会接受旧详情，且只移�
     } finally { finished() }
   }, { times: 1 })
   try {
-    await chooseCity(page, guangzhou)
+    await chooseCity(page, '广州')
     await sameYear.click()
     await expect.poll(() => waiting).toBe(true)
-    await chooseCity(page, shenzhen)
-    await chooseCity(page, guangzhou)
+    await chooseCity(page, '深圳')
+    await chooseCity(page, '广州')
     await expect(sameYear).toBeVisible()
   } finally { release() }
   await returned
@@ -283,7 +288,7 @@ test('换城清空原目标，快速切回也不会接受旧详情，且只移�
   await expect(confirm).toBeDisabled()
   expect(postedTargets).toEqual([])
 
-  await chooseCity(page, shenzhen)
+  await chooseCity(page, '深圳')
   await page.route(`**/api/v1/albums/${finalTarget.id}`, (route) => route.fulfill({
     status: 503,
     json: { error: { code: 'STORAGE_UNAVAILABLE', message: '暂时无法保存或读取，请稍后重试' } },

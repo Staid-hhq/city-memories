@@ -120,7 +120,7 @@ test('首页三个入口都在首屏，翻相册和进入添加照片不依赖�
   }
 })
 
-test('首页添加首张原图，只有确认保存后才点亮对应城市', async ({ page }) => {
+test('首页添加首张原图后点亮城市，添加入口优先列出当前账号的相册城市', async ({ page }, info) => {
   const name = 'Landing_FirstPhoto'
   const password = 'E2E_T03_2026!'
   await page.goto('/register')
@@ -160,6 +160,61 @@ test('首页添加首张原图，只有确认保存后才点亮对应城市', as
   await expect(page.getByRole('heading', { name: '广州市', exact: true })).toBeVisible()
   await page.getByRole('link', { name: /2026 年/ }).click()
   await expect(page.getByRole('button', { name: '查看原图：广州首张原图.png', exact: true })).toBeVisible()
+
+  await page.setViewportSize({ width: 360, height: 800 })
+  await page.goto('/')
+  const addPhotos = page.getByRole('main').getByRole('link', { name: '添加照片', exact: true })
+  await addPhotos.click()
+  const savedCities = page.getByRole('region', { name: '我的城市相册', exact: true })
+  const savedLinks = savedCities.getByRole('link')
+  await expect(savedLinks).toHaveCount(1)
+  await expect(savedLinks.first()).toHaveAttribute('href', `/cities/${guangzhou}/import`)
+  await expect(savedLinks.first()).toBeInViewport({ ratio: 1 })
+  const searchBox = await page.getByRole('searchbox', { name: '搜索城市' }).boundingBox()
+  const searchButton = await page.getByRole('button', { name: '搜索', exact: true }).boundingBox()
+  expect(searchBox && searchButton && Math.abs(searchBox.y - searchButton.y)).toBeLessThan(2)
+  await page.screenshot({ path: info.outputPath('add-saved-city-mobile.png') })
+  await savedLinks.first().click()
+  await expect(page.getByLabel('选择照片', { exact: true })).toBeVisible()
+
+  await page.getByRole('button', { name: '退出登录', exact: true }).click()
+  await expect(page).toHaveURL(/\/login$/)
+  await login(page, 'Photos_One')
+  await addPhotos.click()
+  await expect(savedLinks).toHaveCount(1)
+  await expect(savedLinks.first()).toHaveAttribute('href', `/cities/${shenzhen}/import`)
+})
+
+test('添加选城时，本人相册与公共目录可分别重试，另一组城市仍可选择', async ({ page }) => {
+  await login(page, 'Photos_One')
+  const atlas = '**/api/v1/me/atlas'
+  await page.route(atlas, route => route.abort('failed'))
+  await page.goto('/add')
+  const saved = page.getByRole('region', { name: '我的城市相册', exact: true })
+  await expect(saved.getByRole('alert')).toBeVisible()
+  const search = page.getByRole('searchbox', { name: '搜索城市', exact: true })
+  await search.fill('深圳')
+  await search.press('Enter')
+  const results = page.getByRole('region', { name: '搜索结果', exact: true })
+  const shenzhenPath = `/cities/${shenzhen}/import`
+  await expect(results.getByRole('link', { name: /深圳市/ })).toHaveAttribute('href', shenzhenPath)
+  await page.unroute(atlas)
+  await saved.getByRole('button', { name: /重试|重新/ }).click()
+  await expect(saved.getByRole('link', { name: /深圳市/ })).toHaveAttribute('href', shenzhenPath)
+  await expect(page.getByRole('link', { name: /深圳市/ })).toHaveCount(1)
+
+  const directory = (url: URL) => url.pathname === '/api/v1/cities'
+  await page.route(directory, route => route.abort('failed'))
+  await page.reload()
+  await expect(page.getByRole('alert')).toBeVisible()
+  await expect(saved.getByRole('link', { name: /深圳市/ })).toHaveAttribute('href', shenzhenPath)
+  await page.unroute(directory)
+  await page.getByRole('alert').getByRole('button', { name: /重试|重新/ }).click()
+  await expect(page.getByRole('alert')).toHaveCount(0)
+  const provinceCenters = page.getByRole('region', { name: '省级入口', exact: true })
+  await expect(provinceCenters.getByRole('link', { name: /北京市/ })).toBeVisible()
+  await provinceCenters.getByRole('button', { name: '显示全部省级入口' }).click()
+  await expect(provinceCenters.getByRole('link')).toHaveCount(34)
 })
 
 test('独立地图与旅行侧栏左右排列，最近整理按真实更新时间展示并返回地图，手机无横向溢出', async ({ page }, info) => {

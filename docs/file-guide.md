@@ -73,7 +73,8 @@
 | [src/features/albums/Journal.tsx](../frontend/src/features/albums/Journal.tsx) | 登录后的路由与旧选城书签跳转，组装独立地图、城市年份、影集和导入页面 |
 | [src/features/albums/HomeLanding.tsx](../frontend/src/features/albums/HomeLanding.tsx) | 城市地图、我的相册与添加照片的首页入口 |
 | [src/features/albums/AlbumLibrary.tsx](../frontend/src/features/albums/AlbumLibrary.tsx) | 一城市一卡的相册库、城市聚合筛选/排序分页、条件/返回位置记忆及城市/年份封面卡 |
-| [src/features/albums/CityChooser.tsx](../frontend/src/features/albums/CityChooser.tsx) | 文字选城、默认省级入口及城市搜索、本人已有城市相册、添加照片时的可选城市 |
+| [src/features/albums/CityChooser.tsx](../frontend/src/features/albums/CityChooser.tsx) | 文字选城和添加照片的页面入口、省级地区代表城市、本人已有城市相册 |
+| [src/features/albums/PhotoCityPicker.tsx](../frontend/src/features/albums/PhotoCityPicker.tsx) | 添加与移动照片共用的选城交互，按当前账号展示已有相册的城市，支持全国目录搜索 |
 | [src/features/albums/HomeSidebar.tsx](../frontend/src/features/albums/HomeSidebar.tsx) | 城市地图旁的足迹统计、最近三本影集和选城入口 |
 | [src/features/albums/PageResults.tsx](../frontend/src/features/albums/PageResults.tsx) | 读取失败反馈、游标分页、按需恢复年份列表页数与滚动位置 |
 | [src/features/albums/pageHooks.ts](../frontend/src/features/albums/pageHooks.ts) | 页面请求取消与重试、资料变化刷新及入口标题聚焦 |

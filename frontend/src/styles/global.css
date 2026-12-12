@@ -122,6 +122,17 @@ form input::placeholder { color: #b1a494; font-size: 13px; }
 .city-card strong { font-size: 16px; display: block; margin-bottom: 8px; }
 .city-card small { font-size: var(--text-small); color: var(--muted); line-height: 1.7; }
 .card-arrow { margin-left: auto; color: #a88b6b; }
+.photo-city-picker { display: grid; gap: 20px; }
+.photo-city-picker > section { display: grid; gap: 10px; }
+.photo-city-picker .search-form { margin-bottom: 0; }
+.photo-city-heading { margin: 0; font-size: 17px; }
+.photo-city-picker .field-help { margin: 0; }
+.photo-city-picker .city-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 222px), 1fr)); gap: 8px; }
+.photo-city-picker .city-card { min-height: 52px; gap: 10px; padding: 8px 12px; text-align: start; }
+.photo-city-picker .city-initial { flex: 0 0 32px; width: 32px; height: 32px; font-size: 17px; }
+.photo-city-picker .city-card strong { font-size: 14px; margin-bottom: 0; }
+.photo-city-hint { display: block; }
+.photo-city-picker .photo-city-more, .photo-city-picker .more-button { justify-self: start; margin: 0; }
 .scope-note { color: #8b7b69; font-size: 12px; line-height: 1.8; margin-top: 20px; }
 .back-link { display: inline-block; color: #89705a; font-size: 13px; margin-bottom: 14px; }
 .years-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 40px; align-items: start; }
@@ -298,7 +309,6 @@ form input::placeholder { color: #b1a494; font-size: 13px; }
 .move-summary .photo-note { max-height: 160px; overflow: auto; }
 .move-picker { margin: 0; padding: 24px; min-width: 0; border: 1px solid #e2d4bd; border-radius: 10px; background: #fffcf5; }
 .move-picker:disabled { opacity: .65; }
-.move-picker select { display: block; width: min(420px, 100%); padding: 10px; margin: 12px 0; background: #fffdf9; color: #584939; border: 1px solid #d1bfa6; border-radius: 7px; }
 .target-year-list { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0; }
 .target-create { max-width: 440px; border-top: 1px solid #e2d4bd; margin-top: 22px; padding-top: 16px; }
 .move-confirm, .move-result { padding: 24px; margin: 24px 0; border-left: 3px solid #879873; background: #edf0e3; line-height: 1.8; }
@@ -390,7 +400,7 @@ a { color: var(--accent); }
 .primary-button { background: var(--accent); border-color: var(--accent); color: #fff; min-height: 44px; border-radius: var(--radius-control); }
 .primary-button:hover:not(:disabled) { background: #42664f; }
 .checkbox-label input { accent-color: var(--accent); }
-form input, .note-editor textarea, .move-picker select { background: #fff; color: var(--ink); border-color: var(--line); }
+form input, .note-editor textarea { background: #fff; color: var(--ink); border-color: var(--line); }
 .file-picker, .city-initial, .original-frame, .viewer-image,
 .queue-table th, .preserved-note, .lifecycle-image { background: var(--surface-soft); }
 .empty-note, .album-empty { background: #fafbfa; border-color: var(--line); }
@@ -748,7 +758,7 @@ form input, .note-editor textarea, .move-picker select { background: #fff; color
   .journal-nav a, .account-menu a, .auth-tabs a, .china-map-results a, .brand-link {
     display: inline-flex; align-items: center; justify-content: center; min-height: 44px;
   }
-  input:not([type=checkbox]):not([type=radio]), .album-filters select, .move-picker select,
+  input:not([type=checkbox]):not([type=radio]), .album-filters select,
   .note-editor textarea { min-height: 44px; font-size: 16px; }
   input[type=file]::file-selector-button { min-height: 44px; font: inherit; }
   .checkbox-label { min-height: 44px; }
@@ -756,6 +766,8 @@ form input, .note-editor textarea, .move-picker select { background: #fff; color
   .connection-help summary { min-height: 44px; align-content: center; }
 }
 @media (max-width: 760px) {
+  .photo-city-picker .search-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+  .photo-city-picker .search-form button[type=button] { grid-column: 1 / -1; justify-self: start; }
   .journal-nav { gap: 12px; }
   .journal-nav a { flex: 1; padding-inline: 10px; }
   .home-page .journal-nav a[aria-current=page]::after { bottom: 0; }

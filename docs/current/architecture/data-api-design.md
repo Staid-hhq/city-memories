@@ -114,7 +114,7 @@ CityView 为 `id, name, parent_name, unit_kind, can_create`；AlbumView 为 `id,
 
 q 最多 80 字符，trim 后按城市名或所属地区字面包含匹配。view 为 all（默认）或 province-centers，其他值 422；均只列 active 且 verified，当前 391 个开放入口，草湖市待映射，见[审核目录](../reference/t13-city-catalog.md)。
 
-all 按名称/ID 升序；province-centers 由[明确 UUID 与拼音键](../../../backend/src/city_memories/province_centers.py)选出 34 个省级地区对应城市，台湾地区选台北，不猜代码/名称后缀。先筛选排序再分页；首页空搜索使用该视图、limit=100，非空搜索查 all。城市目录与地图完整目录不因默认入口改变而缩减。
+`all` 按名称和 ID 升序排列。`province-centers` 通过固定城市 ID 选出 34 个省级地区代表城市，再按拼音键排序和分页，台湾地区使用台北。文字选城页默认读取省级入口，输入城市或所属地区时查询 `all`。添加和移动照片还会读取 `/me/atlas`，以便优先列出本人已有相册的城市。[省级入口映射](../../../backend/src/city_memories/province_centers.py)
 
 ### 城市相册聚合与筛选
 

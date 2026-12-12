@@ -12,8 +12,8 @@ export function LoadError({ error, retry }: { error: unknown; retry: () => void 
   </div>
 }
 
-export function Paged<T>({ initial, path, memory, children }: {
-  initial: PageData<T>; path: string; memory?: PageMemory; children: (items: T[]) => React.ReactNode
+export function Paged<T>({ initial, path, memory, moreLabel = '加载更多', children }: {
+  initial: PageData<T>; path: string; memory?: PageMemory; moreLabel?: string; children: (items: T[]) => React.ReactNode
 }) {
   const [data, setData] = useState(initial)
   const [busy, setBusy] = useState(!!memory)
@@ -70,6 +70,6 @@ export function Paged<T>({ initial, path, memory, children }: {
   return <>{restoring ? <p role="status">正在翻开年份影集…</p> : children(data.items)}
     {error !== undefined && <div className="form-error" role="alert"><p>{errorMessage(error)}</p>
       {restoreFailed && <button className="quiet-button" disabled={busy} onClick={() => setAttempt(value => value + 1)}>重新加载年份影集</button>}</div>}
-    {!restoring && !restoreFailed && data.next_cursor && <button className="quiet-button more-button" disabled={busy} onClick={() => void more()}>{busy ? '正在加载…' : '加载更多'}</button>}
+    {!restoring && !restoreFailed && data.next_cursor && <button className="quiet-button more-button" type="button" disabled={busy} onClick={() => void more()}>{busy ? '正在加载…' : moreLabel}</button>}
   </>
 }
