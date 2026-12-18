@@ -1,6 +1,6 @@
 # 仓库文件导航
 
-更新于 2026-12-01。本页逐项说明 Git 管理的源码、文档、测试与配置；目录路径均相对于仓库根目录。点击文件名可打开对应文件。
+更新于 2026-12-18。本页逐项说明 Git 管理的源码、文档、测试与配置。目录路径均相对于仓库根目录。点击文件名可打开对应文件。
 
 日常开发从 `frontend/src/` 和 `backend/src/city_memories/` 入手。启动前后端看[双 IDE 指南](current/guides/ide-startup.md)，查验收工具看[验证索引](../validation/README.md)。
 
@@ -199,6 +199,7 @@
 | 文件 | 用途 |
 | --- | --- |
 | [README.md](README.md) | 按阅读目的分类的文档与交付索引 |
+| [01-产品需求说明.md](01-产品需求说明.md) | 现行产品定位、首页场景、照片归档与保护规则、使用范围 |
 | [file-guide.md](file-guide.md) | 当前逐文件职责表及私人/生成文件边界 |
 | [current/README.md](current/README.md) | 现行版本的使用、架构、维护与历史交付入口 |
 | [refactor/README.md](refactor/README.md) | 本轮需求、原型、已接入的页面与待完成的产品验收 |
@@ -206,8 +207,8 @@
 | [current/guides/ide-startup.md](current/guides/ide-startup.md) | PyCharm 后端与 VS Code 前端的开发启动、构建预览及排障 |
 | [current/guides/user-guide.md](current/guides/user-guide.md) | 地图、导入、浏览、文字、整理、移动、回收站的操作说明 |
 | [current/guides/backup-restore.md](current/guides/backup-restore.md) | 离线备份、校验、恢复的具体命令及安全条件 |
-| [current/product/project-brief.md](current/product/project-brief.md) | 产品定位、目标用户、价值与不做的事 |
-| [refactor/requirements.md](refactor/requirements.md) | 本轮首页、地图与相册的产品需求、验收场景及第一版基线入口 |
+| [current/product/project-brief.md](current/product/project-brief.md) | 迁移前的项目定位，保留供历史查阅 |
+| [refactor/requirements.md](refactor/requirements.md) | 三入口首页的设计依据、AC-01 至 AC-08 验收场景及第一版基线入口 |
 | [refactor/user-flows-and-prototype.md](refactor/user-flows-and-prototype.md) | 三条主要用户流程、返回与异常处理、首屏预览及原型走查任务 |
 | [refactor/prototype/index.html](refactor/prototype/index.html) | 可双击打开的离线页面原型与首页入口 |
 | [refactor/prototype/styles.css](refactor/prototype/styles.css) | 原型的桌面、窄屏布局及卡片和图形样式 |

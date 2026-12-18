@@ -1,6 +1,6 @@
 # 此间集开发计划
 
-更新于 2026-12-12。本页维护任务、依赖、验收条件和状态。历史验证见[报告索引](../reports/README.md)，文档维护见[维护日志](../reports/maintenance/maintenance-log.md)。
+更新于 2026-12-18。本页维护任务、依赖、验收条件和状态。历史验证见[报告索引](../reports/README.md)，文档维护见[维护日志](../reports/maintenance/maintenance-log.md)。
 
 ## 当前状态与下一步
 
@@ -13,7 +13,7 @@
 - 三入口首页与独立城市地图已接入正式前端。本轮产品验收和 AC-08 入口耗时验证待安排。[本轮重构索引](../../refactor/README.md)
 - 进入 T17 时再确定域名、主机、容量/费用、HTTPS、数据迁移及真实独立备份策略。未纳入独立图文游记正文、社交或原生手机应用。
 
-当前操作见[功能指南](../guides/user-guide.md)，产品边界见[项目定位](../product/project-brief.md)，字段与失败规则见[数据/API 设计](../architecture/data-api-design.md)。
+文档重构已完成 [01 产品需求说明](../../01-产品需求说明.md)，下一项为 02 系统架构设计。当前操作见[功能指南](../guides/user-guide.md)，字段与失败规则见[数据/API 设计](../architecture/data-api-design.md)。
 
 ## 第一版任务清单
 
