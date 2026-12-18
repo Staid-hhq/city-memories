@@ -43,7 +43,7 @@ React + TypeScript + Vite 工程，依赖版本以 [package.json](package.json) 
 - 筛选、展开状态和返回位置保留在当前账号内存；换号/退出取消请求并清除旧内容。后台会话暂时核对失败可保留当前页，确认失效则隐藏私人内容。
 - 手机默认滑动页面，明确开启“移动地图”后才拖动地图；普通鼠标滚轮在地图内缩放、外部滚页。
 
-字段、错误码和接口约定见[数据与接口设计](../docs/current/architecture/data-api-design.md)。历史改动与测试结果见[报告索引](../docs/current/reports/README.md)。
+字段、错误码和接口约定见[接口契约](../docs/current/architecture/data-api-design.md)。照片与影集的版本变化见 [04 数据库设计](../docs/04-数据库设计.md#4-版本与并发修改)。历史改动与测试结果见[报告索引](../docs/current/reports/README.md)。
 
 ## 常用命令
 

@@ -1,43 +1,15 @@
-# 此间集数据与接口契约
+# 此间集 · 接口契约
 
-更新于 2026-12-10。结构以[模型](../../../backend/src/city_memories/models.py)与[迁移链](../../../backend/migrations/versions/c7e9a162b4d8_add_album_cover_preference.py)为准，HTTP schema 由[路由](../../../backend/src/city_memories/main.py)生成 OpenAPI。运行结构和地图来源见 [02 系统架构设计](../../02-系统架构设计.md)，操作步骤见[功能指南](../guides/user-guide.md)。
+更新于 2026-12-19。表关系、约束与版本变化见 [04 数据库设计](../../04-数据库设计.md)。HTTP 接口定义由[后端路由](../../../backend/src/city_memories/main.py)生成 OpenAPI。运行结构见 [02 系统架构设计](../../02-系统架构设计.md)，操作步骤见[功能指南](../guides/user-guide.md)。
 
 第一版各任务与第二版子项的验证保留在[报告索引](../reports/README.md)，不在契约中重复测试条数。V2-04、第二版整体验收与 T17 仍待安排。
 
-## 1. 数据模型与约束
+## 1. 标识与时间格式
 
-内部业务 ID 为 UUID，数据库时间保存 UTC Unix 毫秒整数。API 中用户/影集创建更新时间、导入批次 expires_at 输出 UTC ISO 8601 字符串；回收站 deleted_at、purge_after、server_time 输出 Unix 毫秒整数，remaining_ms 为剩余毫秒。不能按同一种时间格式解析全部接口。
+业务实体 ID 使用 UUID。客户端按字段解析时间。
 
-```mermaid
-erDiagram
-    USERS o|--o{ SESSIONS : "匿名会话可无用户"
-    USERS ||--o{ ALBUMS : "拥有"
-    CITIES ||--o{ ALBUMS : "城市归属"
-    ALBUMS ||--o{ PHOTOS : "当前影集"
-    ALBUMS ||--o{ IMPORT_BATCHES : "目标影集"
-    IMPORT_BATCHES ||--|{ UPLOAD_ITEMS : "确认顺序"
-    UPLOAD_ITEMS ||--o| PHOTOS : "提交生成；永久删除后可无照片"
-```
-
-| 表 | 职责与关键字段 |
-| --- | --- |
-| users | username / 唯一 username_key、password_hash、创建时间 |
-| sessions | token_hash、可空 user_id、csrf_token、有效/撤销时间；不存原始会话标识 |
-| auth_rate_limits | scope、HMAC key_hash、固定窗口与计数，不存明文凭据 |
-| cities | 稳定 id、provider / provider_code、名称/上级/单位类型、审核与启用状态；无几何或私人统计 |
-| albums | owner_id、city_id、year、revision、created_at / updated_at、preferred_cover_photo_id |
-| import_batches | owner_id、album_id、request_key / request_hash、state / expires_at、提交摘要与收据 |
-| upload_items | batch_id / owner_id、item_index、有序文件声明、storage_key、reserved_photo_id、状态/尝试/租约与实测资料 |
-| photos | owner_id、album_id、upload_item_id、storage_key、原名/格式/字节/哈希/尺寸、position / note、state / revision、删除与到期时间 |
-
-当前迁移头为 `c7e9a162b4d8`，封面偏好允许 null。城市相册是年份影集的只读聚合，不另建表。
-
-- 同一账号、城市、年份仅一份影集；year 为严格整数 1–9999 或 null，两个部分唯一索引分别约束具体年份和未标年份。
-- 照片与影集、上传与批次使用带 owner_id 的复合外键，接口仍须单独授权。停用城市的既有影集可由本人读取，新建返回 CITY_UNAVAILABLE。
-- active 照片的影集/position 唯一，回收站 position=null。position 可以有间隔，详情 ordinal 才是从 1 起的序号。
-- 哈希不唯一，重复默认全部保留，每份有独立 ID、文字与副本。数据库不保存图片 BLOB、源绝对路径或永久公开原图 URL；storage_key 仅服务端使用。
-- reserved_photo_id 不是指向 photos 的外键：上传前预留，永久删除后仍保留在幂等元数据中，重放不能重建照片。
-- 照片数/点亮仅统计 active；影集数包含空影集。移动或删空后影集保留，恢复/移入追加目标末尾。
+- 用户的 `created_at`、影集的 `created_at` 和 `updated_at`、导入批次的 `expires_at` 为 UTC ISO 8601 字符串。
+- 回收站的 `deleted_at`、`purge_after` 和 `server_time` 为 Unix 毫秒时间戳，`remaining_ms` 为剩余毫秒数。
 
 ## 2. HTTP 通用约定
 
@@ -108,7 +80,9 @@ CityView 为 `id, name, parent_name, unit_kind, can_create`；AlbumView 为 `id,
 | GET /albums/{album_id} | 无 | AlbumView |
 | PATCH /albums/{album_id}/cover | {photo_id, expected_revision}，photo_id 可 null | AlbumView；null 恢复自动封面 |
 
-创建、封面输入不接受额外字段，版本为正的严格整数。已有影集创建不覆盖内容；非本人照片不能设封面。手选封面失效时回退第一张 active 照片，无 active 时封面及 URL 均 null；封面偏好变化仅增加影集 revision，无变化不增加。
+创建和封面设置都不接受额外字段。年份为 1–9999 的整数或 `null`，版本为正整数，两者都不接受数字字符串。重复创建同一年份影集会返回已有影集。城市停用或审核未通过时，仍能查看本人已有影集，创建请求返回 `409 CITY_UNAVAILABLE`。
+
+只能选择本人当前影集中的有效照片作封面。手选封面失效时回退到第一张有效照片，空影集的封面和 URL 均为 `null`。只有封面偏好实际变化时才增加影集 `revision`。
 
 ### 城市目录视图
 
@@ -124,7 +98,7 @@ year 省略为全部，或为 unmarked / 1–9999 无前导零数字字符串；
 
 城市封面选年份倒序、null 最后首个有 active 照片的影集，再用该影集手选/自动规则；较新空年份不遮住较早有照片年份。不新增城市手选封面，也不改变年份偏好。
 
-`/me/albums` 保留年份影集语义：q / year 筛选各影集，sort 为 year 或 recent。首页最近整理使用 recent；文字保存不更新影集时间，创建、导入、移动、排序、回收/恢复及封面变化会更新。两种列表游标不能互换，城市聚合响应不另加 updated_at。
+`/me/albums` 按年份影集返回结果，`q` 和 `year` 筛选各影集，`sort` 为 `year` 或 `recent`。地图页「最近整理」使用 `recent`。保存文字不更新影集时间，创建、导入、移动、排序、回收、恢复及封面变化会更新。两种列表游标不能互换，城市聚合响应不另加 `updated_at`。
 
 ## 5. 照片浏览、文字与重复查看
 

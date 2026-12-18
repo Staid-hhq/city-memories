@@ -1,6 +1,6 @@
 # 此间集后端
 
-FastAPI、SQLAlchemy 与 Alembic 工程，采用 Python `src` 布局。以下命令从 `backend/` 执行，依赖声明见 [pyproject.toml](pyproject.toml)，版本由 `uv.lock` 锁定。接口字段与错误码统一维护在[数据与接口设计](../docs/current/architecture/data-api-design.md)。
+FastAPI、SQLAlchemy 与 Alembic 工程，采用 Python `src` 布局。以下命令从 `backend/` 执行，依赖声明见 [pyproject.toml](pyproject.toml)，版本由 `uv.lock` 锁定。表关系与约束见 [04 数据库设计](../docs/04-数据库设计.md)，接口字段与错误码见[接口契约](../docs/current/architecture/data-api-design.md)。
 
 ## 环境与启动
 
@@ -61,7 +61,7 @@ FastAPI、SQLAlchemy 与 Alembic 工程，采用 Python `src` 布局。以下命
 
 清理协调未提交/过期导入、遗留临时文件、到期回收站、会话及限流资料；保留已提交导入的幂等收据，永久删除照片后也不能因重放旧请求重新生成。实例锁在关闭清理时仍保留，不手动删除锁文件。日志仅输出固定错误和汇总，不输出密钥、私人内容或完整异常；服务停机、积压或故障时不保证准点释放空间。
 
-排障先核对磁盘、权限和占用，解除后重试；不手工清空 `originals/`、`staging/` 或修改数据库。完整规则与边界见[数据设计](../docs/current/architecture/data-api-design.md)及[历史验证](https://github.com/Staid-hhq/city-memories/blob/0d4ab111c64f83a087f2fc1695b7e4fc4d892029/docs/reports/v1/t10-cleanup-verification.md)。
+排障先核对磁盘、权限和占用，解除后重试。不手工清空 `originals/`、`staging/` 或修改数据库。完整规则与边界见[物理清理与离线备份](../docs/current/architecture/data-api-design.md#9-物理清理与离线备份)及[历史验证](https://github.com/Staid-hhq/city-memories/blob/0d4ab111c64f83a087f2fc1695b7e4fc4d892029/docs/reports/v1/t10-cleanup-verification.md)。
 
 ## 离线备份与恢复
 
