@@ -4,15 +4,7 @@ FastAPI、SQLAlchemy 与 Alembic 工程，采用 Python `src` 布局。以下命
 
 ## 环境与启动
 
-首次准备或依赖变化，按[安装与更新步骤](../docs/current/guides/local-first-release.md#3-新机器首次准备或更新后)同步环境。已有环境时使用项目 Python；本机裸 `python` 可能指向 MSYS2。
-
-在 PyCharm 中单独打开 `backend/` 时，可配置个人后端运行按钮。[PyCharm 后端运行配置](../docs/current/guides/ide-startup.md#首次配置-pycharm-后端运行按钮)
-
-确认依赖、实际数据目录和迁移就绪后，也可从 PowerShell 启动后端。
-
-```powershell
-& .\.venv\Scripts\python.exe -m uvicorn city_memories.main:app --host 127.0.0.1 --port 8000 --no-proxy-headers --no-access-log
-```
+首次安装、PowerShell 启动命令及健康检查见 [03 开发环境配置](../docs/03-开发环境配置.md)。单独打开 `backend/` 时，可设置 [PyCharm 运行按钮](../docs/current/guides/ide-startup.md)。
 
 只运行一个应用实例，不加多 `workers`。日常不需要 `--reload`；后端代码变更后正常停止并重启。`--no-proxy-headers` 保留真实连接来源的限流口径，未来部署的代理信任范围另在 T17 配置。
 
@@ -41,15 +33,7 @@ FastAPI、SQLAlchemy 与 Alembic 工程，采用 Python `src` 布局。以下命
 
 ## 数据库升级
 
-当前迁移头为 `c7e9a162b4d8`。新安装、第一版旧库或旧版恢复目录，需要先停止后端、核对实际目录，有资料时完成一致备份，再显式升级：
-
-```powershell
-& .\.venv\Scripts\python.exe -m alembic upgrade head
-if ($LASTEXITCODE -ne 0) { throw '迁移未完成，不要启动服务' }
-& .\.venv\Scripts\python.exe -m alembic current
-```
-
-运行按钮不会迁移；当前头未变时不因普通界面更新重复初始化。迁移会使用当前配置的数据目录，不把备份目录当作运行目录，也不通过删库解决缺字段。恢复后的升级顺序见[备份指南](../docs/current/guides/backup-restore.md#3-恢复到全新目录并检查)。
+当前迁移头为 `c7e9a162b4d8`。新建库或升级旧库时，先停服，按[目录核对与迁移步骤](../docs/03-开发环境配置.md#2-核对数据目录并迁移)显式升级。旧版备份先[恢复到全新目录](../docs/current/guides/backup-restore.md#3-恢复到全新目录并检查)，只升级恢复结果。
 
 ## 接口与实现约束
 

@@ -2,7 +2,7 @@
 
 更新于 2026-12-19。本页逐项说明 Git 管理的源码、文档、测试与配置。目录路径均相对于仓库根目录。点击文件名可打开对应文件。
 
-日常开发从 `frontend/src/` 和 `backend/src/city_memories/` 入手。启动前后端看[双 IDE 指南](current/guides/ide-startup.md)，查验收工具看[验证索引](../validation/README.md)。
+日常开发从 `frontend/src/` 和 `backend/src/city_memories/` 入手。启动前后端看 [03 开发环境配置](03-开发环境配置.md)，查验收工具看[验证索引](../validation/README.md)。
 
 ## 根目录与维护工具
 
@@ -201,11 +201,12 @@
 | [README.md](README.md) | 按阅读目的分类的文档与交付索引 |
 | [01-产品需求说明.md](01-产品需求说明.md) | 现行产品定位、首页场景、照片归档与保护规则、使用范围 |
 | [02-系统架构设计.md](02-系统架构设计.md) | 本机运行架构、模块与源码入口、地图与相册查询、原图导入、账号隔离和数据一致性 |
+| [03-开发环境配置.md](03-开发环境配置.md) | 开发工具、依赖安装、数据目录与迁移、开发和预览启动、健康检查 |
 | [file-guide.md](file-guide.md) | 当前逐文件职责表及私人/生成文件边界 |
 | [current/README.md](current/README.md) | 现行版本的使用、架构、维护与历史交付入口 |
 | [refactor/README.md](refactor/README.md) | 本轮需求、原型、已接入的页面与待完成的产品验收 |
-| [current/guides/local-first-release.md](current/guides/local-first-release.md) | 本地启动、停止、首次安装、升级、配置和排障 |
-| [current/guides/ide-startup.md](current/guides/ide-startup.md) | PyCharm 后端与 VS Code 前端的开发启动、构建预览及排障 |
+| [current/guides/local-first-release.md](current/guides/local-first-release.md) | 本机数据位置、首次使用、配置项、故障处理和维护范围 |
+| [current/guides/ide-startup.md](current/guides/ide-startup.md) | PyCharm 后端运行按钮与仓库共享运行配置 |
 | [current/guides/user-guide.md](current/guides/user-guide.md) | 地图、导入、浏览、文字、整理、移动、回收站的操作说明 |
 | [current/guides/backup-restore.md](current/guides/backup-restore.md) | 离线备份、校验、恢复的具体命令及安全条件 |
 | [current/product/project-brief.md](current/product/project-brief.md) | 迁移前的项目定位，保留供历史查阅 |

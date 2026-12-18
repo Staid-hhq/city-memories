@@ -12,7 +12,7 @@
 | --- | --- |
 | 了解产品定位、功能和使用边界 | [01 产品需求说明](docs/01-产品需求说明.md) |
 | 看运行架构、查模块入口和照片存储流程 | [02 系统架构设计](docs/02-系统架构设计.md) |
-| 在本机启动项目 | [首次准备、日常开发和构建预览](#本机快速启动) |
+| 配置开发环境、启动项目和检查连接 | [03 开发环境配置](docs/03-开发环境配置.md) |
 | 导入、浏览和整理照片 | [功能使用指南](docs/current/guides/user-guide.md) |
 | 备份与恢复 | [备份操作说明](docs/current/guides/backup-restore.md) |
 | 找代码、了解每个文件的作用 | [文件导航](docs/file-guide.md) |
@@ -21,13 +21,13 @@
 
 ## 本机快速启动
 
-| 场景 | 怎么做 |
-| --- | --- |
-| 首次准备 | 按[本地使用手册](docs/current/guides/local-first-release.md)安装锁定依赖、核对数据目录并完成迁移。第一次用 PyCharm 单开 `backend/` 时，按[运行按钮配置](docs/current/guides/ide-startup.md#首次配置-pycharm-后端运行按钮)选择项目解释器和 `uvicorn` 模块。 |
-| 日常开发 | PyCharm 打开 `backend/`，点 **「此间集－后端」**。VS Code 打开 `frontend/`，在终端运行 `npm run dev -- --strictPort`，保存前端代码即可看到热更新。[双 IDE 开发步骤](docs/current/guides/ide-startup.md#双-ide-日常开发) |
-| 本地构建预览 | 保持后端运行，在 VS Code 停掉开发服务器，运行 `npm run build`，成功后运行 `npm run start:local`。[构建预览步骤](docs/current/guides/ide-startup.md#本地构建预览) |
+首次运行先按 [03 开发环境配置](docs/03-开发环境配置.md)安装依赖、核对数据目录并迁移数据库。已有环境按以下步骤启动。
 
-前后端就绪后，在 Edge 打开 <http://127.0.0.1:5173>。开发服务器和构建预览共用 5173，切换时先停旧的前端。两种模式都连接 8000 上的同一个后端。首次使用自行注册。[停止与切换](docs/current/guides/ide-startup.md#3-停止与下次再开)
+1. 在 PyCharm 打开 `backend/`，运行[此间集－后端](docs/current/guides/ide-startup.md)，等待 `Application startup complete`。
+2. 在 VS Code 的 `frontend/` 终端运行 `npm run dev -- --strictPort`。
+3. 在 Edge 打开 <http://127.0.0.1:5173>。首次使用自行注册。
+
+[命令行启动与构建预览](docs/03-开发环境配置.md#3-日常启动) · [验证连接与排障](docs/03-开发环境配置.md#4-验证与排障)
 
 ## 目录结构
 

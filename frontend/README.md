@@ -1,6 +1,6 @@
 # 此间集前端
 
-React + TypeScript + Vite 工程，依赖版本以 [package.json](package.json) 和锁文件为准。用 VS Code 打开 `frontend/`，在集成终端执行本页命令。后端启动与前端模式切换见[双 IDE 启动指南](../docs/current/guides/ide-startup.md)，用户操作见[功能指南](../docs/current/guides/user-guide.md)。
+React + TypeScript + Vite 工程，依赖版本以 [package.json](package.json) 和锁文件为准。用 VS Code 打开 `frontend/`，在集成终端执行本页命令。首次安装、后端启动与前端模式切换见 [03 开发环境配置](../docs/03-开发环境配置.md)，用户操作见[功能指南](../docs/current/guides/user-guide.md)。
 
 ## 从哪里读代码
 
@@ -58,7 +58,7 @@ React + TypeScript + Vite 工程，依赖版本以 [package.json](package.json) 
 | `npm run test:delivery` | 构建后使用全新空库验收 |
 | `npm run test:scale` | 显式重量级规模验证，先读[工具说明](../validation/scale/README.md) |
 
-开发服务器与构建预览不能同时占用 5173。完整安装、迁移和更新分流见[本地手册](../docs/current/guides/local-first-release.md#3-新机器首次准备或更新后)。
+开发服务器与构建预览共用 5173。页面可以打开但无法访问后端时，先[检查两端连接](../docs/03-开发环境配置.md#4-验证与排障)。
 
 ## 隔离测试
 

@@ -1,6 +1,6 @@
-# 本地安装、更新与维护手册
+# 此间集 · 本地使用与维护手册
 
-更新于 2026-12-10。以下命令使用 Windows PowerShell，网页在 Microsoft Edge 中打开。示例工程位于 `D:\Workspace\city-memories`，其他电脑请换成自己的工程路径。开发入口见[双 IDE 启动指南](ide-startup.md)，照片操作见[功能指南](user-guide.md)。当前仅本机访问，公开部署属于 T17。
+更新于 2026-12-19。首次安装、升级数据库、日常启动及构建预览见 [03 开发环境配置](../../03-开发环境配置.md)。本页说明本机数据、首次使用、配置项和常见故障。照片操作见[功能指南](user-guide.md)。
 
 ## 1. 先知道哪些资料在哪里
 
@@ -12,87 +12,7 @@
 
 不要手动修改数据库、清空 originals/staging、删除运行中的锁文件，或把数据放进前端静态目录、Git、自动同步目录。默认 `.local-data` 已忽略，但这不等于独立备份。
 
-## 2. 这台电脑日常怎么启动
-
-首次准备或更新版本先看第 3 节。日常开发、配置运行按钮及切换构建预览见[双 IDE 启动指南](ide-startup.md)。
-
-### 备用 PowerShell 启动
-
-在第一个 PowerShell 窗口运行后端。已有后端时直接使用该实例。
-
-```powershell
-Set-Location 'D:\Workspace\city-memories\backend'
-& .\.venv\Scripts\python.exe -m uvicorn city_memories.main:app --host 127.0.0.1 --port 8000 --no-proxy-headers --no-access-log
-```
-
-等待出现 `Application startup complete` 和 `Uvicorn running on http://127.0.0.1:8000`。不要加 `--workers`，日常使用无需 `--reload`。
-
-在另一个 PowerShell 窗口运行前端预览。确认 5173 已空闲，且构建成功后再启动预览。
-
-```powershell
-Set-Location 'D:\Workspace\city-memories\frontend'
-npm run build
-if ($LASTEXITCODE -ne 0) { throw '前端构建失败' }
-npm run start:local
-```
-
-已有最新的 `dist/` 时可跳过构建，直接运行 `npm run start:local`。终端里临时开发时可在 `frontend/` 运行 `npm run dev -- --strictPort`，两种模式共用 5173。
-
-在 Edge 打开 <http://127.0.0.1:5173>。前后端在使用期间都需保持运行。不同主机名的 Cookie 各自独立，请统一使用 `127.0.0.1`。
-
-`start:local` 读取已经生成的 `dist`，沿用同源 `/api` 代理到 8000，固定监听 `127.0.0.1:5173`；端口被占用即退出，不悄悄换端口。它使用 Vite 的**本地构建预览**，不是互联网生产服务器，不要绑定 `0.0.0.0`、开放路由器端口或用隧道发布。正式部署另按 T17 完成 HTTPS、域名、访问和维护配置。[Vite 官方说明](https://vite.dev/guide/static-deploy.html)
-
-## 3. 新机器/首次准备或更新后
-
-先按变化选择操作；普通重启不需要重复安装或迁移。
-
-| 情况 | 要做什么 |
-| --- | --- |
-| 仅修改说明文档 | 无需重建网页或重启服务 |
-| 仅修改前端页面、样式或静态资产 | 开发模式保存后查看页面更新。预览构建版时重新构建，成功后刷新 |
-| 修改后端代码或根目录配置 | 正常停止并重启后端 |
-| 修改依赖清单或锁文件 | 正常停止服务，按对应锁文件同步依赖，再按变更范围构建/启动 |
-| 新增数据库迁移、首次从第一版升级，或首次安装 | 准备锁定依赖并核对实际数据目录。已有资料先备份，再显式迁移 |
-
-首次准备需要 Node 24、Python 3.13、uv 和 Edge，沿用 `package-lock.json` / `uv.lock`。以下按“全新机器或需要完整准备”给出顺序；已有环境且依赖未变时可跳过安装命令。不要为启动项目更新全部依赖或安装到全局。
-
-下面的依赖同步和迁移须在服务正常停止后进行；已有资料先按第 7 节做一致备份。
-
-在 backend 准备锁定依赖：
-
-```powershell
-Set-Location 'D:\Workspace\city-memories\backend'
-# 此 Python 路径是这台电脑现有安装；其他机器应使用自己的 Windows Python 3.13 路径。
-uv sync --locked --python 'D:\SDK\Python\Python3.13\python.exe' --cache-dir .uv-cache
-if ($LASTEXITCODE -ne 0) { throw '后端依赖未就绪' }
-
-# 只打印实际数据目录，不输出整份配置或密钥。确认这是要使用的目录。
-& .\.venv\Scripts\python.exe -c "from city_memories.config import Settings; print(Settings().data_dir.resolve())"
-```
-
-确认路径后再迁移：
-
-```powershell
-& .\.venv\Scripts\python.exe -m alembic upgrade head
-if ($LASTEXITCODE -ne 0) { throw '迁移未完成，不要继续启动' }
-& .\.venv\Scripts\python.exe -m alembic current
-```
-
-当前迁移头为 `c7e9a162b4d8`，新增可空的相册封面偏好，旧行默认自动选封面。已有项目环境时，从 `backend` 目录使用 `& .\.venv\Scripts\python.exe -m alembic upgrade head` 即可显式升级；确认退出码为 0 后再启动，PyCharm 运行按钮不会自动执行。迁移不会导入默认账号或私人照片。不要把备份目录作为应用数据目录迁移；旧版恢复目录仍保留旧 schema，应按[恢复说明](backup-restore.md#3-恢复到全新目录并检查)指向新目录、升级后再启动新版。
-
-在 VS Code 的 `frontend/` 终端安装锁定依赖。
-
-```powershell
-Set-Location 'D:\Workspace\city-memories\frontend'
-npm ci
-if ($LASTEXITCODE -ne 0) { throw '前端依赖未就绪' }
-```
-
-然后按第 2 节启动。首次下载缺失依赖需要网络；已有 Python 依赖不代表构建工具已经缓存，离线同步失败时不要删除原环境。`uv sync --locked --check --offline --cache-dir .uv-cache` 可检查现有环境是否与锁定项目一致。普通 Windows Python 操作使用 `.venv\Scripts\python.exe`，不要误用本机裸 `python` 指向的 MSYS2。
-
-以后更新源码，先检查 `git status`，确认无待保留改动后正常快进拉取，再按本节表格选择操作。涉及数据或迁移时先正常停机并备份，遇到本地改动或分叉先核对，不强制覆盖。已处于 `c7e9a162b4d8` 且本次没有新增迁移时，不因更名、地图或界面更新重复初始化资料。
-
-## 4. 第一次使用与最小自检
+## 2. 第一次使用与最小自检
 
 1. 点注册，自己设置账号。用户名 3–32 位英文字母、数字或下划线；新密码 8–16 位，仅支持英文字母、数字和英文半角符号，不支持中文或空格，并拦截常见弱密码，完整规则见[功能指南](user-guide.md#1-账号城市相册与年份影集)。已有账号原密码继续可用，无需重置。没有默认账号，不要沿用测试代码中的合成密码。
 2. 登录后从首页点「添加照片」，选择存放照片的城市。
@@ -103,7 +23,7 @@ if ($LASTEXITCODE -ne 0) { throw '前端依赖未就绪' }
 
 完整的排序、跨影集移动、重复查看、回收站及异常恢复入口见 [功能使用指南](user-guide.md)。重复内容默认保留；移入回收站只处理选中副本，不替你选择或自动去重。
 
-## 5. 配置规则
+## 3. 配置规则
 
 一般无需新建配置或提供认证密钥。需要配置时参照 [占位示例](../../../backend/.env.example)，手动补充到**工程根目录** `.env`，不是 backend 下；不要覆盖已有文件或把密钥写进前端 `VITE_*` 变量。
 
@@ -120,9 +40,9 @@ if ($LASTEXITCODE -ne 0) { throw '前端依赖未就绪' }
 
 当前中国市级地图使用随应用加载的公共矢量，无须在线地图 Key；历史受保护的配置可保留，无需为新地图调整。391 个入口已审核，草湖市暂未开放。地图加载失败可重新核对，独立城市搜索与私人影集入口仍可使用；本人资料读取仍要求本机后端可用。固定来源和边界见[地图数据说明](../../../frontend/public/map-data/NOTICE.md)，正式使用条件属于 T17。
 
-## 6. 正常停止与常见问题
+## 4. 正常停止与常见问题
 
-先确认上传已提交、文字已保存。在 PowerShell 中启动的服务可在对应窗口按 `Ctrl+C` 并等待退出。IDE 中启动的服务见[停止与切换](ide-startup.md#3-停止与下次再开)。
+先确认上传已提交、文字已保存。在 PowerShell 中启动的服务可在对应窗口按 `Ctrl+C` 并等待退出。前后端切换和连接检查见[开发环境配置](../../03-开发环境配置.md#3-日常启动)。
 
 | 现象 | 处理 |
 | --- | --- |
@@ -141,7 +61,7 @@ if ($LASTEXITCODE -ne 0) { throw '前端依赖未就绪' }
 
 记得当前密码时，可登录后在顶栏“修改密码”；成功后本人全部会话失效，需要重新登录。忘记密码目前没有邮件找回或管理员重置页面；不要手工改密码哈希。备份保留创建备份时的账号密码哈希，恢复后使用该备份当时的密码，恢复不是密码重置。
 
-## 7. 备份与恢复：首次正式存重要照片前落实
+## 5. 存入重要照片前的备份准备
 
 已交付离线 `create / verify / restore` 工具，**尚未替你备份真实资料**。先确定独立、受保护的介质、执行频率、保留份数和定期恢复演练；同一物理硬盘的另一个盘符不算独立介质。
 
@@ -151,7 +71,7 @@ if ($LASTEXITCODE -ne 0) { throw '前端依赖未就绪' }
 
 回收站保留 30×24 小时，到期立即禁止读取/恢复，服务启动及运行时会自动永久清理系统副本。GitHub、回收站、同硬盘副本都不能代替独立备份。
 
-## 8. 交付范围与复验
+## 6. 交付范围与复验
 
 - 已交付：本机账号、城市/年份影集、原图导入与查看、文字/排序/移动、重复查看、回收站恢复、到期清理、离线一致备份及正式地图资料接入。
 - 已测范围：T14 完整流程，T15 400/3000 不同合成原图及两账号并发。不是十人长期容量、所有 50 MiB/80MP 极端图片、断电、硬盘损坏或公网传输承诺。
