@@ -11,11 +11,12 @@
 | 想做什么 | 入口 |
 | --- | --- |
 | 了解产品定位、功能和使用边界 | [01 产品需求说明](docs/01-产品需求说明.md) |
+| 看运行架构、查模块入口和照片存储流程 | [02 系统架构设计](docs/02-系统架构设计.md) |
 | 在本机启动项目 | [首次准备、日常开发和构建预览](#本机快速启动) |
 | 导入、浏览和整理照片 | [功能使用指南](docs/current/guides/user-guide.md) |
 | 备份与恢复 | [备份操作说明](docs/current/guides/backup-restore.md) |
 | 找代码、了解每个文件的作用 | [文件导航](docs/file-guide.md) |
-| 查现行架构、接口或历史交付 | [现行版本文档](docs/current/README.md) |
+| 查接口契约或历史交付 | [现行版本文档](docs/current/README.md) |
 | 参与新版重构 | [重构文档与进度](docs/refactor/README.md) |
 
 ## 本机快速启动

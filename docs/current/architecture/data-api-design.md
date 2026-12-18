@@ -1,6 +1,6 @@
 # 此间集数据与接口契约
 
-更新于 2026-12-10。结构以[模型](../../../backend/src/city_memories/models.py)与[迁移链](../../../backend/migrations/versions/c7e9a162b4d8_add_album_cover_preference.py)为准，HTTP schema 由[路由](../../../backend/src/city_memories/main.py)生成 OpenAPI。运行结构和地图来源见[技术架构](tech-stack.md)，操作步骤见[功能指南](../guides/user-guide.md)。
+更新于 2026-12-10。结构以[模型](../../../backend/src/city_memories/models.py)与[迁移链](../../../backend/migrations/versions/c7e9a162b4d8_add_album_cover_preference.py)为准，HTTP schema 由[路由](../../../backend/src/city_memories/main.py)生成 OpenAPI。运行结构和地图来源见 [02 系统架构设计](../../02-系统架构设计.md)，操作步骤见[功能指南](../guides/user-guide.md)。
 
 第一版各任务与第二版子项的验证保留在[报告索引](../reports/README.md)，不在契约中重复测试条数。V2-04、第二版整体验收与 T17 仍待安排。
 

@@ -1,4 +1,6 @@
-# 此间集技术架构与地图
+# 此间集技术架构与地图（历史版本）
+
+> 现行架构见 [02 系统架构设计](../../02-系统架构设计.md)。下文保留迁移前的技术说明、地图方案和历史验证入口。
 
 更新于 2026-12-10。当前实现的字段和错误处理见[数据与接口契约](data-api-design.md)，安装命令见[本地手册](../guides/local-first-release.md)。第一版在线地图的选型与实测见 [T12](https://github.com/Staid-hhq/city-memories/blob/0d4ab111c64f83a087f2fc1695b7e4fc4d892029/docs/reports/v1/t12-map-data-loading.md)、[T13](https://github.com/Staid-hhq/city-memories/blob/0d4ab111c64f83a087f2fc1695b7e4fc4d892029/docs/reports/v1/t13-map-verification.md)。
 

@@ -1,6 +1,6 @@
 # 仓库文件导航
 
-更新于 2026-12-18。本页逐项说明 Git 管理的源码、文档、测试与配置。目录路径均相对于仓库根目录。点击文件名可打开对应文件。
+更新于 2026-12-19。本页逐项说明 Git 管理的源码、文档、测试与配置。目录路径均相对于仓库根目录。点击文件名可打开对应文件。
 
 日常开发从 `frontend/src/` 和 `backend/src/city_memories/` 入手。启动前后端看[双 IDE 指南](current/guides/ide-startup.md)，查验收工具看[验证索引](../validation/README.md)。
 
@@ -200,6 +200,7 @@
 | --- | --- |
 | [README.md](README.md) | 按阅读目的分类的文档与交付索引 |
 | [01-产品需求说明.md](01-产品需求说明.md) | 现行产品定位、首页场景、照片归档与保护规则、使用范围 |
+| [02-系统架构设计.md](02-系统架构设计.md) | 本机运行架构、模块与源码入口、地图与相册查询、原图导入、账号隔离和数据一致性 |
 | [file-guide.md](file-guide.md) | 当前逐文件职责表及私人/生成文件边界 |
 | [current/README.md](current/README.md) | 现行版本的使用、架构、维护与历史交付入口 |
 | [refactor/README.md](refactor/README.md) | 本轮需求、原型、已接入的页面与待完成的产品验收 |
@@ -227,7 +228,7 @@
 | [refactor/prototype/map-preview.webp](refactor/prototype/map-preview.webp) | 独立中国地图页、按城市点亮和选城的桌面预览 |
 | [refactor/prototype/home-desktop.png](refactor/prototype/home-desktop.png) | 桌面尺寸的原型首页预览 |
 | [refactor/prototype/home-mobile.png](refactor/prototype/home-mobile.png) | 窄屏尺寸的原型首页预览 |
-| [current/architecture/tech-stack.md](current/architecture/tech-stack.md) | 当前组件、运行/数据保存与静态地图架构；旧在线方案见历史报告 |
+| [current/architecture/tech-stack.md](current/architecture/tech-stack.md) | 迁移前的技术架构、地图方案与历史验证入口 |
 | [current/architecture/data-api-design.md](current/architecture/data-api-design.md) | 数据关系、约束、接口契约和失败恢复协议 |
 | [current/planning/development-plan.md](current/planning/development-plan.md) | T01–T17 与 V2-01–V2-04 任务进度、依赖、验收条件和记录入口 |
 | [current/reference/t13-city-catalog.md](current/reference/t13-city-catalog.md) | T13 第一版目录审核、稳定 ID 和特殊地区口径，附现行地图来源入口 |
