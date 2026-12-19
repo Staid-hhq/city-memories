@@ -1,11 +1,11 @@
 # 验证工具索引
 
-正式页面和接口的常规测试在各自工程的 `tests/`。以下两项在独立数据库和合成样本上验证跨前后端流程，历次交付结论见[报告索引](../docs/current/reports/README.md)。
+常规测试在前后端各自的 `tests/`，按[测试与验收方案](../docs/07-测试与验收方案.md)选择范围。以下两项使用独立数据库和合成样本，历次交付结论见[报告索引](../docs/current/reports/README.md)。
 
 | 目录 | 阶段与用途 | 运行注意 |
 | --- | --- | --- |
 | [local-delivery/](local-delivery/README.md) | T16 构建版空库验收，当前交付工具 | 通过前端 `npm run test:delivery` 使用；仅合成资料 |
-| [scale/](scale/README.md) | T15 原图规模、并发、内存与离线审计 | 重量级、显式运行，须预留至少 40 GiB，不纳入默认回归 |
+| [scale/](scale/README.md) | T15 原图规模、并发、内存与离线审计 | 单独运行。首次生成完整样本需超过 40 GiB 可用空间 |
 
 ## 历史原型与探针
 

@@ -1,6 +1,6 @@
 # T16 本地构建版交付验收
 
-从项目 `frontend` 目录执行 `npm run test:delivery`。需要现有 Python 3.13 项目虚拟环境、锁定前端依赖、Microsoft Edge，以及空闲的 8000/5173 端口。不使用全局 Python 包，不占用用户的 Edge 配置，不复用已有服务；端口占用直接失败。
+从项目 `frontend` 目录执行 `npm run test:delivery`。需要现有 Python 3.13 项目虚拟环境、锁定前端依赖和 Microsoft Edge。前端默认使用 5173，后端默认使用 8000，可按[隔离测试说明](../../frontend/README.md#隔离测试)指定其他空闲端口。测试不复用已有服务或用户的 Edge 配置，指定端口被占用时直接失败。
 
 命令先重新构建 `dist`，再启动本机 Vite 构建预览和正式 FastAPI 应用工厂。专用 `serve.py` 新建 `results/t16-runtime-*`，空库迁移后断言账号/影集/照片均为 0；没有预填充测试账号。数据目录覆盖为本轮临时路径；应用显式关闭地图 Key 和 Key 文件，保留正常认证、上传、清理与单实例保护。迁移仍沿用项目 Alembic 配置流程，不能拿此脚本当作私人服务启动器。
 

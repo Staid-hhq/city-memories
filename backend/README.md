@@ -73,6 +73,8 @@ FastAPI、SQLAlchemy 与 Alembic 工程，采用 Python `src` 布局。以下命
 
 ## 测试与检查
 
+接口、持久化与跨端回归的通过条件见 [07 测试与验收方案](../docs/07-测试与验收方案.md#2-核心业务通过条件)。
+
 已有项目环境时执行：
 
 ```powershell
