@@ -203,6 +203,7 @@
 | [02-系统架构设计.md](02-系统架构设计.md) | 本机运行架构、模块与源码入口、地图与相册查询、原图导入、账号隔离和数据一致性 |
 | [03-开发环境配置.md](03-开发环境配置.md) | 开发工具、依赖安装、数据目录与迁移、开发和预览启动、健康检查 |
 | [04-数据库设计.md](04-数据库设计.md) | SQLite 表关系、关键约束、导入与清理、版本变化和迁移兼容性 |
+| [05-前端设计.md](05-前端设计.md) | 正式页面与路由、返回状态、响应式布局、导入交互和异常恢复 |
 | [file-guide.md](file-guide.md) | 当前逐文件职责表及私人/生成文件边界 |
 | [current/README.md](current/README.md) | 现行版本的使用、架构、维护与历史交付入口 |
 | [refactor/README.md](refactor/README.md) | 本轮需求、原型、已接入的页面与待完成的产品验收 |
@@ -212,7 +213,7 @@
 | [current/guides/backup-restore.md](current/guides/backup-restore.md) | 离线备份、校验、恢复的具体命令及安全条件 |
 | [current/product/project-brief.md](current/product/project-brief.md) | 迁移前的项目定位，保留供历史查阅 |
 | [refactor/requirements.md](refactor/requirements.md) | 三入口首页的设计依据、AC-01 至 AC-08 验收场景及第一版基线入口 |
-| [refactor/user-flows-and-prototype.md](refactor/user-flows-and-prototype.md) | 三条主要用户流程、返回与异常处理、首屏预览及原型走查任务 |
+| [refactor/user-flows-and-prototype.md](refactor/user-flows-and-prototype.md) | 离线原型的演示流程、桌面与窄屏截图及评审任务 |
 | [refactor/prototype/index.html](refactor/prototype/index.html) | 可双击打开的离线页面原型与首页入口 |
 | [refactor/prototype/styles.css](refactor/prototype/styles.css) | 原型的桌面、窄屏布局及卡片和图形样式 |
 | [refactor/prototype/prototype.js](refactor/prototype/prototype.js) | 模拟浏览、切换账号和明确保存照片的前端交互 |

@@ -20,7 +20,7 @@ T01 的实施记录见[开发计划](../planning/development-plan.md#t01-工程�
 
 ## 项目维护
 
-文档重构记录 · [01 产品需求说明](maintenance/maintenance-log.md#2026-12-18-产品需求整理) · [02 系统架构设计](maintenance/maintenance-log.md#2026-12-19-系统架构整理) · [03 开发环境配置](maintenance/maintenance-log.md#2026-12-19-开发环境整理) · [04 数据库设计](maintenance/maintenance-log.md#2026-12-19-数据库设计整理)
+文档重构记录 · [01 产品需求说明](maintenance/maintenance-log.md#2026-12-18-产品需求整理) · [02 系统架构设计](maintenance/maintenance-log.md#2026-12-19-系统架构整理) · [03 开发环境配置](maintenance/maintenance-log.md#2026-12-19-开发环境整理) · [04 数据库设计](maintenance/maintenance-log.md#2026-12-19-数据库设计整理) · [05 前端设计](maintenance/maintenance-log.md#2026-12-19-前端设计整理)
 
 添加和移动照片现在可先选自己已有相册的城市，也可按城市名或所属地区搜索。[2026-12-12 添加与移动照片共用选城](maintenance/maintenance-log.md#2026-12-12-添加与移动照片共用选城)
 
