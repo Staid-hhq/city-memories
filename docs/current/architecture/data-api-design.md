@@ -1,8 +1,8 @@
 # 此间集 · 接口契约
 
-更新于 2026-12-19。表关系、约束与版本变化见 [04 数据库设计](../../04-数据库设计.md)。HTTP 接口定义由[后端路由](../../../backend/src/city_memories/main.py)生成 OpenAPI。运行结构见 [02 系统架构设计](../../02-系统架构设计.md)，操作步骤见[功能指南](../guides/user-guide.md)。
+按调用顺序排查问题见 [06 接口与联调](../../06-接口与联调.md)，表关系与版本变化见 [04 数据库设计](../../04-数据库设计.md)。本页按模块列出请求、响应和失败规则。后端启动后可对照[本机 OpenAPI](http://127.0.0.1:8000/openapi.json)。
 
-第一版各任务与第二版子项的验证保留在[报告索引](../reports/README.md)，不在契约中重复测试条数。V2-04、第二版整体验收与 T17 仍待安排。
+[注册与会话](#3-注册与会话) · [城市与影集](#4-城市年份影集与封面) · [照片与文字](#5-照片浏览文字与重复查看) · [导入](#6-导入协议与失败恢复) · [排序与移动](#7-排序与跨影集移动) · [回收站](#8-回收站与恢复) · [清理与备份](#9-物理清理与离线备份) · [地图与健康检查](#10-地图与健康接口) · [请求示例](#11-请求与响应示例)
 
 ## 1. 标识与时间格式
 
@@ -19,7 +19,8 @@
 
 | HTTP | 主要含义 |
 | --- | --- |
-| 401 / 404 | 未登录；或已登录但资源不存在/非本人（统一 404） |
+| 401 | 登录时账号或密码错误（`INVALID_CREDENTIALS`）、未登录（`AUTH_REQUIRED`）或会话失效（`SESSION_EXPIRED`） |
+| 404 | 资源不存在或不属于当前账号 |
 | 403 / 409 | CSRF/来源不符；版本、状态或幂等参数冲突 |
 | 410 | 导入过期、本人回收站照片到期或正在清理 |
 | 413 / 415 / 422 | 请求过大、格式不支持、字段/文件/游标无效 |
@@ -137,7 +138,7 @@ BatchView 为 `id, album_id, album_revision, state, expires_at, items, result`�
 
 ### 文件与接收限制
 
-每批 1–400 项；Idempotency-Key 为 1–128 位英文字母/数字/下划线/连字符，sha256 为 64 位小写十六进制，byte_size 是 1–50 MiB 严格整数。original_filename 长度 1–255，不可含路径分隔符、盘符或控制字符，不用于磁盘寻址。创建 JSON 上限 1 MiB、提交 16 KiB；实际 multipart 不超过声明字节 +64 KiB，部件头累计最多 16 KiB。
+每批 1–400 项。`Idempotency-Key` 长度为 1–128，只能使用英文字母、数字、下划线和连字符。`sha256` 为 64 位小写十六进制字符串，`byte_size` 为整数，范围从 1 字节到 50 MiB。`original_filename` 长度 1–255，不可含路径分隔符、盘符或控制字符，不用于磁盘寻址。创建和提交的 JSON 上限分别为 1 MiB 和 16 KiB。实际 multipart 不超过声明字节数加 64 KiB，部件头累计最多 16 KiB。
 
 支持 JPEG、PNG、静态 WebP，最多 8000 万像素；服务端自行核对实际大小/哈希/格式并完整解码，不重编码。全局及同批最多两路接收/解析，超限 429。15 分钟租约及随机尝试标识保护发布，旧尝试不能覆盖新尝试；接收等待超出租约为 UPLOAD_ATTEMPT_EXPIRED。
 
@@ -147,11 +148,11 @@ BatchView 为 `id, album_id, album_revision, state, expires_at, items, result`�
 
 提交先核对本人、状态、版本与文件，再按 item_index 追加到完整影集末尾，照片/上传项/批次收据和影集版本同事务保存。暂存或上传 100% 不代表已加入影集。文件可能先于数据库发布，提交失败时受保护的副本留供同批重试，不能直接清空暂存目录。
 
-默认全部 staged 且无 receiving 才能保存。只有用户明确选择部分保存才传 allow_partial=true，此时也不得有 receiving；未保存项 discarded，之后重选的新批次追加末尾，不插回已保存顺序。
+默认所有项均为 `staged` 才能保存。用户明确选择部分保存时传 `allow_partial=true`，要求至少一项为 `staged` 且没有 `receiving`。其余项列入 `failed_item_ids` 并转为 `discarded`。之后重选的新批次追加到末尾。
 
 创建摘要包含影集与有序文件资料，同账号同键改内容/顺序/影集返回 IDEMPOTENCY_CONFLICT；过期创建重放也可能 410。commit 摘要包含规范化 expected_album_revision / allow_partial；已提交时原参数返回原收据，改参数 COMMIT_CONFLICT，不先用当前影集版本否定原成功重放。收据在移动、回收或永久清除照片后仍保留，重放不会重建/移回照片；已提交批次不可取消。
 
-队列为随机 UUID，键为 `<UUID>_<六位批次序号>`；after 范围 -1–999999，next_index 是最后批次序号，不是 offset。每项在 BatchView 上增加 queue_index / city_id / year；查询只读本人匹配键，其他账号返回空列表。队列特意保留 expired 项供显式清理，单批 GET 的 410 规则不变。
+前端队列使用随机 UUID，每批的键为 `<UUID>_<六位批次序号>`。`after` 取值为 -1 至 999999。有下一页时，`next_index` 为本页最后一个批次的序号，末页返回 `null`。每项在 BatchView 上增加 `queue_index`、`city_id` 和 `year`。查询只读本人匹配的批次，其他账号返回空列表。队列保留 `expired` 项供显式清理，单批 GET 仍返回 410。
 
 响应丢失先查原批/队列并按原标识和参数重试；刷新只恢复服务端已有记录，本地核对草稿与尚未完成文件需重选。同名同大小多项有歧义时逐行匹配，服务端最终核对冻结哈希。照片、文件名清单和哈希不写浏览器持久存储。
 
@@ -207,9 +208,8 @@ TrashView 为 `id, album_id, city, year, original_filename, mime_type, byte_size
 | GET /health | {status:"ok"} | 不要求登录，探测数据库连接 |
 | GET /map/cities | MapCity[] 数组 | 登录；CityView + provider_code，公共业务目录，无几何或私人统计 |
 | GET /map/config | {enabled, key, review_number, review_date, catalog_version, message} | 登录且同源；仅第一版兼容，配置不可用时 key=null |
-| GET /me/atlas | 见第 4 节 | 本人统计，独立于公共地图几何 |
 
-当前地图从同源 `/map-data/china-cities.v1.json` 加载固定公共几何，与 /map/cities 严格核对，私人点亮来自 /me/atlas；不请求 /map/config、世界瓦片或在线逐市边界，无需地图 Key。旧兼容接口中浏览器 Key 也不能视为对浏览器保密。稳定 UUID 始终用于路由/影集关联，外部新目录不能绕过审核门禁。
+当前地图从同源 `/map-data/china-cities.v1.json` 加载市界，与 `/map/cities` 核对。本人点亮与统计见[城市与影集中的 `GET /me/atlas`](#4-城市年份影集与封面)。页面不请求 `/map/config`、世界瓦片或在线逐市边界，无需地图 Key。兼容接口返回的浏览器 Key 对浏览器可见。路由和影集使用稳定 UUID，替换外部目录前须经过审核。
 
 ## 11. 请求与响应示例
 
@@ -265,5 +265,5 @@ TrashView 为 `id, album_id, city, year, original_filename, mime_type, byte_size
 版本冲突为 409，先核对最新结果再由用户确认：
 
 ```json
-{"error":{"code":"ALBUM_CHANGED","message":"影集已更新，请刷新后重试","request_id":"example-request"}}
+{"error":{"code":"ALBUM_CHANGED","message":"影集已有更新，请重新核对照片列表","request_id":"00000000-0000-4000-8000-000000000004"}}
 ```

@@ -46,7 +46,7 @@ FastAPI、SQLAlchemy 与 Alembic 工程，采用 Python `src` 布局。以下命
 - 文字、排序、移动、封面及回收/恢复使用既有版本核对；冲突不覆盖新内容，不以新建操作掩盖结果不明。
 - 后端保存城市业务身份和本人统计；当前前端使用公共静态矢量，不请求旧 `/map/config` 或在线瓦片，无需新增地图 Key。
 
-完整协议以[接口契约](../docs/current/architecture/data-api-design.md)为准，历史实现过程见[报告索引](../docs/current/reports/README.md)。
+按请求顺序验证导入与重试见 [06 接口与联调](../docs/06-接口与联调.md)。完整协议见[接口契约](../docs/current/architecture/data-api-design.md)，历史实现过程见[报告索引](../docs/current/reports/README.md)。
 
 ## T10 到期清理及故障恢复
 
