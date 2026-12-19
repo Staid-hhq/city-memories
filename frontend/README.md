@@ -1,6 +1,6 @@
 # 此间集前端
 
-React + TypeScript + Vite 工程，依赖版本以 [package.json](package.json) 和锁文件为准。用 VS Code 打开 `frontend/`，在集成终端执行本页命令。首次安装、后端启动与前端模式切换见 [03 开发环境配置](../docs/03-开发环境配置.md)，用户操作见[功能指南](../docs/current/guides/user-guide.md)。
+React + TypeScript + Vite 工程，依赖版本以 [package.json](package.json) 和锁文件为准。用 VS Code 打开 `frontend/`，在集成终端执行本页命令。首次安装、后端启动与前端模式切换见 [03 开发环境配置](../docs/03-开发环境配置.md)，照片操作见 [08 用户使用手册](../docs/08-用户使用手册.md)。
 
 ## 从哪里读代码
 
