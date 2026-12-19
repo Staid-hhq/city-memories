@@ -1,6 +1,6 @@
 # 此间集后端
 
-FastAPI、SQLAlchemy 与 Alembic 工程，采用 Python `src` 布局。以下命令从 `backend/` 执行，依赖声明见 [pyproject.toml](pyproject.toml)，版本由 `uv.lock` 锁定。表关系与约束见 [04 数据库设计](../docs/04-数据库设计.md)，接口字段与错误码见[接口契约](../docs/current/architecture/data-api-design.md)。
+FastAPI、SQLAlchemy 与 Alembic 工程，采用 Python `src` 布局。以下命令从 `backend/` 执行，依赖声明见 [pyproject.toml](pyproject.toml)，版本由 `uv.lock` 锁定。表关系与约束见 [04 数据库设计](../docs/04-数据库设计.md)，接口字段与错误码见 [06 接口设计与联调](../docs/06-接口设计与联调.md)。
 
 ## 环境与启动
 
@@ -27,7 +27,7 @@ FastAPI、SQLAlchemy 与 Alembic 工程，采用 Python `src` 布局。以下命
 | [maps.py](src/city_memories/maps.py)、[city-catalog.json](src/city_memories/city-catalog.json) | 已审核城市目录、稳定业务 ID 及第一版地图兼容接口 |
 | `tests/` | 临时数据和合成图片的接口/维护/重启测试 |
 
-`POST /api/v1/auth/password` 仅供已登录账号凭当前密码主动修改，沿用 CSRF 与来源检查并增加独立账号/来源限流。新密码哈希与撤销本人全部会话在同一事务内完成，不涉及迁移；当前密码兼容旧规则。接口及并发语义见[账号契约](../docs/current/architecture/data-api-design.md#3-注册与会话)。
+`POST /api/v1/auth/password` 仅供已登录账号凭当前密码主动修改，沿用 CSRF 与来源检查并增加独立账号/来源限流。新密码哈希与撤销本人全部会话在同一事务内完成，不涉及迁移；当前密码兼容旧规则。接口与限流见[注册与会话](../docs/06-接口设计与联调.md#3-注册与会话)。
 
 完整职责见[文件导航](../docs/file-guide.md#后端)。
 
@@ -46,7 +46,7 @@ FastAPI、SQLAlchemy 与 Alembic 工程，采用 Python `src` 布局。以下命
 - 文字、排序、移动、封面及回收/恢复使用既有版本核对；冲突不覆盖新内容，不以新建操作掩盖结果不明。
 - 后端保存城市业务身份和本人统计；当前前端使用公共静态矢量，不请求旧 `/map/config` 或在线瓦片，无需新增地图 Key。
 
-按请求顺序验证导入与重试见 [06 接口与联调](../docs/06-接口与联调.md)。完整协议见[接口契约](../docs/current/architecture/data-api-design.md)，历史实现过程见[报告索引](../docs/current/reports/README.md)。
+验证导入与重试见[联调步骤](../docs/06-接口设计与联调.md#1-联调一张照片)和[导入协议](../docs/06-接口设计与联调.md#5-导入与重试)，历史记录见[报告索引](../docs/current/reports/README.md)。
 
 ## T10 到期清理及故障恢复
 
@@ -61,7 +61,9 @@ FastAPI、SQLAlchemy 与 Alembic 工程，采用 Python `src` 布局。以下命
 
 清理协调未提交/过期导入、遗留临时文件、到期回收站、会话及限流资料；保留已提交导入的幂等收据，永久删除照片后也不能因重放旧请求重新生成。实例锁在关闭清理时仍保留，不手动删除锁文件。日志仅输出固定错误和汇总，不输出密钥、私人内容或完整异常；服务停机、积压或故障时不保证准点释放空间。
 
-排障先核对磁盘、权限和占用，解除后重试。不手工清空 `originals/`、`staging/` 或修改数据库。完整规则与边界见[物理清理与离线备份](../docs/current/architecture/data-api-design.md#9-物理清理与离线备份)及[历史验证](https://github.com/Staid-hhq/city-memories/blob/0d4ab111c64f83a087f2fc1695b7e4fc4d892029/docs/reports/v1/t10-cleanup-verification.md)。
+[每轮清理上限](src/city_memories/cleanup.py)按类别分别计算。标记到期照片、处理清理中的照片和过期批次各 100 条，处理关闭批次中的上传项和过期接收租约各 200 条，会话和限流记录各 500 条。每个私有目录完整枚举排序后轮转检查至多 200 项。缺少元数据但符合系统命名的文件至少保留 24 小时，未知名称不处理。有效租约、未到期的暂存文件和提交失败后待重试的原图受保护。
+
+排障先核对磁盘、权限和占用，解除后重试。不手工清空 `originals/`、`staging/` 或修改数据库。参阅[照片清理顺序](../docs/04-数据库设计.md#3-从导入到清理)、[离线备份与恢复](#离线备份与恢复)及[历史验证](https://github.com/Staid-hhq/city-memories/blob/0d4ab111c64f83a087f2fc1695b7e4fc4d892029/docs/reports/v1/t10-cleanup-verification.md)。
 
 ## 离线备份与恢复
 

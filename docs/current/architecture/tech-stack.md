@@ -2,7 +2,7 @@
 
 > 现行架构见 [02 系统架构设计](../../02-系统架构设计.md)。下文保留迁移前的技术说明、地图方案和历史验证入口。
 
-更新于 2026-12-10。当前实现的字段和错误处理见[数据与接口契约](data-api-design.md)，安装命令见[本地手册](../guides/local-first-release.md)。第一版在线地图的选型与实测见 [T12](https://github.com/Staid-hhq/city-memories/blob/0d4ab111c64f83a087f2fc1695b7e4fc4d892029/docs/reports/v1/t12-map-data-loading.md)、[T13](https://github.com/Staid-hhq/city-memories/blob/0d4ab111c64f83a087f2fc1695b7e4fc4d892029/docs/reports/v1/t13-map-verification.md)。
+更新于 2026-12-10。当前实现的字段和错误处理见[接口设计与联调](../../06-接口设计与联调.md)，安装命令见[本地手册](../guides/local-first-release.md)。第一版在线地图的选型与实测见 [T12](https://github.com/Staid-hhq/city-memories/blob/0d4ab111c64f83a087f2fc1695b7e4fc4d892029/docs/reports/v1/t12-map-data-loading.md)、[T13](https://github.com/Staid-hhq/city-memories/blob/0d4ab111c64f83a087f2fc1695b7e4fc4d892029/docs/reports/v1/t13-map-verification.md)。
 
 T01–T16 和第二版已交付子项可用；V2-04、第二版整体验收与 T17 部署仍待安排，以[开发计划](../planning/development-plan.md)为准。初期面向本人和朋友、10 人以内，这是产品定位，不是容量或并发保证。
 
@@ -69,7 +69,7 @@ SQLite 启用外键、WAL 与锁等待；每次请求使用独立会话，文件
 
 照片资料默认每页 24 条，图像只在视野附近加载，同页最多两路原图传输；查看层只读当前一张并暂停列表图片。离开范围、关闭查看或换号时中止请求、断开图像并撤销 Blob URL。分页不等于限制了解码内存。
 
-跨影集移动保留 ID、原图和文字，追加到目标末尾；完全重复只按本人同影集 active 照片 SHA256 分组，默认全部保留。删除进入 30×24 小时回收站，恢复到原影集末尾；空影集保留，到期立即拒绝读取/恢复。状态、版本和分页细节集中在[接口契约](data-api-design.md)。
+跨影集移动保留 ID、原图和文字，追加到目标末尾；完全重复只按本人同影集 active 照片 SHA256 分组，默认全部保留。删除进入 30×24 小时回收站，恢复到原影集末尾；空影集保留，到期立即拒绝读取/恢复。状态、版本和分页细节集中在[接口设计与联调](../../06-接口设计与联调.md)。
 
 启动补做一轮清理，运行期间每轮完成后默认等待 60 秒；先落库 purging，再删该份文件，最后删照片行，失败保留进度重试。清理数量有界，但目录名仍完整枚举，不代表任意积压性能已测。只操作经过校验的系统副本，不扫描或删除源盘文件。
 

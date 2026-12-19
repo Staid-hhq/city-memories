@@ -203,8 +203,8 @@
 | [02-系统架构设计.md](02-系统架构设计.md) | 本机运行架构、模块与源码入口、地图与相册查询、原图导入、账号隔离和数据一致性 |
 | [03-开发环境配置.md](03-开发环境配置.md) | 开发工具、依赖安装、数据目录与迁移、开发和预览启动、健康检查 |
 | [04-数据库设计.md](04-数据库设计.md) | SQLite 表关系、关键约束、导入与清理、版本变化和迁移兼容性 |
-| [05-前端设计.md](05-前端设计.md) | 正式页面与路由、返回状态、响应式布局、导入交互和异常恢复 |
-| [06-接口与联调.md](06-接口与联调.md) | 会话与请求顺序、导入回执、失败重试、编辑版本与列表核对 |
+| [05-界面与交互设计.md](05-界面与交互设计.md) | 页面层级、视觉与控件规范、响应式布局、返回路径和操作反馈 |
+| [06-接口设计与联调.md](06-接口设计与联调.md) | HTTP 接口契约、请求示例、联调流程、错误码和重试规则 |
 | [file-guide.md](file-guide.md) | 当前逐文件职责表及私人/生成文件边界 |
 | [current/README.md](current/README.md) | 现行版本的使用、架构、维护与历史交付入口 |
 | [refactor/README.md](refactor/README.md) | 本轮需求、原型、已接入的页面与待完成的产品验收 |
@@ -233,7 +233,6 @@
 | [refactor/prototype/home-desktop.png](refactor/prototype/home-desktop.png) | 桌面尺寸的原型首页预览 |
 | [refactor/prototype/home-mobile.png](refactor/prototype/home-mobile.png) | 窄屏尺寸的原型首页预览 |
 | [current/architecture/tech-stack.md](current/architecture/tech-stack.md) | 迁移前的技术架构、地图方案与历史验证入口 |
-| [current/architecture/data-api-design.md](current/architecture/data-api-design.md) | HTTP 接口契约、字段格式、错误码和失败恢复协议 |
 | [current/planning/development-plan.md](current/planning/development-plan.md) | T01–T17 与 V2-01–V2-04 任务进度、依赖、验收条件和记录入口 |
 | [current/reference/t13-city-catalog.md](current/reference/t13-city-catalog.md) | T13 第一版目录审核、稳定 ID 和特殊地区口径，附现行地图来源入口 |
 | [current/reports/README.md](current/reports/README.md) | 各阶段交付报告的 Git 归档入口、最近整理和完整维护日志 |

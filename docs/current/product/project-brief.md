@@ -49,4 +49,4 @@
 
 正式前后端、T01–T16、本地第一版和已交付的第二版子项已经实现，本机版本已可启动使用。V2-04、第二版整体验收与 T17 仍待安排。
 
-技术选择见[技术方案](../architecture/tech-stack.md)，字段与失败规则见[数据设计](../architecture/data-api-design.md)，阶段证据见[报告索引](../reports/README.md)。历史测试只说明当时已验证的范围。
+技术选择见[技术方案](../architecture/tech-stack.md)，字段与失败规则见[接口设计与联调](../../06-接口设计与联调.md)，阶段证据见[报告索引](../reports/README.md)。历史测试只说明当时已验证的范围。
