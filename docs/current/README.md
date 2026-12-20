@@ -14,6 +14,7 @@
 | 联调前后端或查询接口字段与错误码 | [06 接口设计与联调](../06-接口设计与联调.md) |
 | 选择测试命令、核对业务和首页验收条件 | [07 测试与验收方案](../07-测试与验收方案.md) |
 | 核对地图覆盖和城市来源 | [城市目录审核](reference/t13-city-catalog.md) |
-| 查任务进度、历史验证和变更 | [开发计划](planning/development-plan.md) · [报告索引](reports/README.md) · [维护日志](reports/maintenance/maintenance-log.md) |
+| 查当前进度、近期验收和后续安排 | [10 开发计划与进度](../10-开发计划与进度.md) |
+| 查历史验证和变更 | [报告索引](reports/README.md) · [维护日志](reports/maintenance/maintenance-log.md) |
 
 模块职责与专项检查命令见[前端 README](../../frontend/README.md) 和[后端 README](../../backend/README.md)。新版首页的需求与后续交付安排见[本轮重构](../refactor/README.md)。

@@ -1,6 +1,6 @@
 # 仓库文件导航
 
-更新于 2026-12-20。本页逐项说明 Git 管理的源码、文档、测试与配置。目录路径均相对于仓库根目录。点击文件名可打开对应文件。
+更新于 2026-12-21。本页逐项说明 Git 管理的源码、文档、测试与配置。目录路径均相对于仓库根目录。点击文件名可打开对应文件。
 
 日常开发从 `frontend/src/` 和 `backend/src/city_memories/` 入手。启动前后端看 [03 开发环境配置](03-开发环境配置.md)，查验收工具看[验证索引](../validation/README.md)。
 
@@ -208,6 +208,7 @@
 | [07-测试与验收方案.md](07-测试与验收方案.md) | 按改动选择测试、业务通过条件、首页 AC-01 至 AC-08、交付验证与结果记录 |
 | [08-用户使用手册.md](08-用户使用手册.md) | 注册登录、保存与查找照片、整理影集、回收站恢复和导入中断处理 |
 | [09-部署与运维指南.md](09-部署与运维指南.md) | 本机部署与自检、配置与停机升级、离线备份校验、恢复切换和故障排查 |
+| [10-开发计划与进度.md](10-开发计划与进度.md) | 近期任务与完成条件、版本交付进度、待确认事项和 T17 部署计划 |
 | [file-guide.md](file-guide.md) | 当前逐文件职责表及私人/生成文件边界 |
 | [current/README.md](current/README.md) | 现行版本的使用、架构、维护与历史交付入口 |
 | [refactor/README.md](refactor/README.md) | 本轮需求、原型、已接入的页面与待完成的产品验收 |
@@ -233,7 +234,6 @@
 | [refactor/prototype/home-desktop.png](refactor/prototype/home-desktop.png) | 桌面尺寸的原型首页预览 |
 | [refactor/prototype/home-mobile.png](refactor/prototype/home-mobile.png) | 窄屏尺寸的原型首页预览 |
 | [current/architecture/tech-stack.md](current/architecture/tech-stack.md) | 迁移前的技术架构、地图方案与历史验证入口 |
-| [current/planning/development-plan.md](current/planning/development-plan.md) | T01–T17 与 V2-01–V2-04 任务进度、依赖、验收条件和记录入口 |
 | [current/reference/t13-city-catalog.md](current/reference/t13-city-catalog.md) | T13 第一版目录审核、稳定 ID 和特殊地区口径，附现行地图来源入口 |
 | [current/reports/README.md](current/reports/README.md) | 各阶段交付报告的 Git 归档入口、最近整理和完整维护日志 |
 | [current/reports/maintenance/maintenance-log.md](current/reports/maintenance/maintenance-log.md) | 维护记录、改名兼容约定与验证摘要 |

@@ -4,7 +4,7 @@
 
 更新于 2026-12-10。当前实现的字段和错误处理见[接口设计与联调](../../06-接口设计与联调.md)，安装命令见[开发环境配置](../../03-开发环境配置.md#1-首次准备)。第一版在线地图的选型与实测见 [T12](https://github.com/Staid-hhq/city-memories/blob/0d4ab111c64f83a087f2fc1695b7e4fc4d892029/docs/reports/v1/t12-map-data-loading.md)、[T13](https://github.com/Staid-hhq/city-memories/blob/0d4ab111c64f83a087f2fc1695b7e4fc4d892029/docs/reports/v1/t13-map-verification.md)。
 
-T01–T16 和第二版已交付子项可用；V2-04、第二版整体验收与 T17 部署仍待安排，以[开发计划](../planning/development-plan.md)为准。初期面向本人和朋友、10 人以内，这是产品定位，不是容量或并发保证。
+T01–T16 和第二版已交付子项可用。验收与部署安排见[开发计划与进度](../../10-开发计划与进度.md)。初期面向本人和朋友，预期使用规模为 10 人以内，实际容量与并发能力需单独验证。
 
 ## 1. 组件与职责
 
@@ -93,6 +93,6 @@ SVG 提供拖动/缩放、全国自适应、搜索定位、选中卡、键盘与
 
 当前契约以正式模型、迁移和路由 schema 为依据；改动按范围运行导航检查、后端/前端静态检查或隔离业务回归，不用旧结果替代本轮验证。
 
-- 第一版账号、导入、编辑、恢复、清理与备份：见[第一版报告](../reports/README.md#第一版t02t16)。
+- 第一版账号、导入、编辑、恢复、清理与备份见[第一版报告](../reports/README.md#第一版t01t16)。
 - 实际 Edge 连续流程、规模/并发、本地空库交付：分别见 [T14](https://github.com/Staid-hhq/city-memories/blob/0d4ab111c64f83a087f2fc1695b7e4fc4d892029/docs/reports/v1/t14-edge-verification.md)、[T15](https://github.com/Staid-hhq/city-memories/blob/0d4ab111c64f83a087f2fc1695b7e4fc4d892029/docs/reports/v1/t15-scale-verification.md)、[T16](https://github.com/Staid-hhq/city-memories/blob/0d4ab111c64f83a087f2fc1695b7e4fc4d892029/docs/reports/v1/t16-local-delivery-verification.md)，各有合成样本及未测范围。
 - 第二版地图、相册与界面迭代：见[第二版报告](../reports/README.md#第二版)。各子项已交付不代表 V2-04 和第二版整体验收完成。
