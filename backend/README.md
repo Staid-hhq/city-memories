@@ -33,7 +33,7 @@ FastAPI、SQLAlchemy 与 Alembic 工程，采用 Python `src` 布局。以下命
 
 ## 数据库升级
 
-当前迁移头为 `c7e9a162b4d8`。新建库或升级旧库时，先停服，按[目录核对与迁移步骤](../docs/03-开发环境配置.md#2-核对数据目录并迁移)显式升级。旧版备份先[恢复到全新目录](../docs/current/guides/backup-restore.md#3-恢复到全新目录并检查)，只升级恢复结果。
+当前迁移头为 `c7e9a162b4d8`。新建库或升级旧库时，先停服，按[目录核对与迁移步骤](../docs/03-开发环境配置.md#2-核对数据目录并迁移)显式升级。旧版备份先[恢复到全新目录](../docs/09-部署与运维指南.md#5-恢复到新目录)，只升级恢复结果。
 
 ## 接口与实现约束
 
@@ -67,7 +67,7 @@ FastAPI、SQLAlchemy 与 Alembic 工程，采用 Python `src` 布局。以下命
 
 ## 离线备份与恢复
 
-`python -m city_memories.backup` 提供 `create`、`verify`、`restore`，没有网页入口。使用项目 Python，先正常停止后端，再按[备份指南](../docs/current/guides/backup-restore.md)选择实际数据目录、工作区外全新目标并校验。
+`python -m city_memories.backup` 提供 `create`、`verify`、`restore`，没有网页入口。使用项目 Python，先正常停止后端，再按[备份指南](../docs/09-部署与运维指南.md#4-创建与校验备份)选择实际数据目录、工作区外全新目标并校验。
 
 备份保留有效照片和未到期回收站，不携带 `.env`、认证密钥或旧会话；恢复保留账号密码哈希、原图、关系、文字和顺序，期限不重置。工具接受第一版和当前迁移版本并保留源 schema，不自动升级恢复结果。不覆盖或合并旧资料，不内置加密、定时任务或自动轮换。
 

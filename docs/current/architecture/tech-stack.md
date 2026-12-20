@@ -2,7 +2,7 @@
 
 > 现行架构见 [02 系统架构设计](../../02-系统架构设计.md)。下文保留迁移前的技术说明、地图方案和历史验证入口。
 
-更新于 2026-12-10。当前实现的字段和错误处理见[接口设计与联调](../../06-接口设计与联调.md)，安装命令见[本地手册](../guides/local-first-release.md)。第一版在线地图的选型与实测见 [T12](https://github.com/Staid-hhq/city-memories/blob/0d4ab111c64f83a087f2fc1695b7e4fc4d892029/docs/reports/v1/t12-map-data-loading.md)、[T13](https://github.com/Staid-hhq/city-memories/blob/0d4ab111c64f83a087f2fc1695b7e4fc4d892029/docs/reports/v1/t13-map-verification.md)。
+更新于 2026-12-10。当前实现的字段和错误处理见[接口设计与联调](../../06-接口设计与联调.md)，安装命令见[开发环境配置](../../03-开发环境配置.md#1-首次准备)。第一版在线地图的选型与实测见 [T12](https://github.com/Staid-hhq/city-memories/blob/0d4ab111c64f83a087f2fc1695b7e4fc4d892029/docs/reports/v1/t12-map-data-loading.md)、[T13](https://github.com/Staid-hhq/city-memories/blob/0d4ab111c64f83a087f2fc1695b7e4fc4d892029/docs/reports/v1/t13-map-verification.md)。
 
 T01–T16 和第二版已交付子项可用；V2-04、第二版整体验收与 T17 部署仍待安排，以[开发计划](../planning/development-plan.md)为准。初期面向本人和朋友、10 人以内，这是产品定位，不是容量或并发保证。
 
@@ -73,7 +73,7 @@ SQLite 启用外键、WAL 与锁等待；每次请求使用独立会话，文件
 
 启动补做一轮清理，运行期间每轮完成后默认等待 60 秒；先落库 purging，再删该份文件，最后删照片行，失败保留进度重试。清理数量有界，但目录名仍完整枚举，不代表任意积压性能已测。只操作经过校验的系统副本，不扫描或删除源盘文件。
 
-离线备份须停后端，工具持有同一实例锁，以 SQLite Backup API 快照配合有效及未到期回收站原图生成校验清单。恢复只写工作区外全新目录，不覆盖或合并；旧会话失效，原期限不重置。当前兼容迁移 `b61e24f803a7` 与 `c7e9a162b4d8`，按备份原版本恢复，不自动升级。命令、故障处理与实际介质安排见[备份说明](../guides/backup-restore.md)。
+离线备份须停后端，工具持有同一实例锁，以 SQLite Backup API 快照配合有效及未到期回收站原图生成校验清单。恢复只写工作区外全新目录，不覆盖或合并；旧会话失效，原期限不重置。当前兼容迁移 `b61e24f803a7` 与 `c7e9a162b4d8`，按备份原版本恢复，不自动升级。命令、故障处理与实际介质安排见[备份说明](../../09-部署与运维指南.md#4-创建与校验备份)。
 
 ## 6. 当前地图与加载
 

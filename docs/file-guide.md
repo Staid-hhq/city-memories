@@ -207,12 +207,11 @@
 | [06-接口设计与联调.md](06-接口设计与联调.md) | HTTP 接口契约、请求示例、联调流程、错误码和重试规则 |
 | [07-测试与验收方案.md](07-测试与验收方案.md) | 按改动选择测试、业务通过条件、首页 AC-01 至 AC-08、交付验证与结果记录 |
 | [08-用户使用手册.md](08-用户使用手册.md) | 注册登录、保存与查找照片、整理影集、回收站恢复和导入中断处理 |
+| [09-部署与运维指南.md](09-部署与运维指南.md) | 本机部署与自检、配置与停机升级、离线备份校验、恢复切换和故障排查 |
 | [file-guide.md](file-guide.md) | 当前逐文件职责表及私人/生成文件边界 |
 | [current/README.md](current/README.md) | 现行版本的使用、架构、维护与历史交付入口 |
 | [refactor/README.md](refactor/README.md) | 本轮需求、原型、已接入的页面与待完成的产品验收 |
-| [current/guides/local-first-release.md](current/guides/local-first-release.md) | 本机数据位置、首次使用、配置项、故障处理和维护范围 |
 | [current/guides/ide-startup.md](current/guides/ide-startup.md) | PyCharm 后端运行按钮与仓库共享运行配置 |
-| [current/guides/backup-restore.md](current/guides/backup-restore.md) | 离线备份、校验、恢复的具体命令及安全条件 |
 | [current/product/project-brief.md](current/product/project-brief.md) | 迁移前的项目定位，保留供历史查阅 |
 | [refactor/requirements.md](refactor/requirements.md) | 三入口首页的设计依据、归档选择和第一版需求入口 |
 | [refactor/user-flows-and-prototype.md](refactor/user-flows-and-prototype.md) | 离线原型的演示流程、桌面与窄屏截图及评审任务 |
