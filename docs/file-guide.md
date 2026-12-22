@@ -1,6 +1,6 @@
 # 仓库文件导航
 
-更新于 2026-12-21。本页逐项说明 Git 管理的源码、文档、测试与配置。目录路径均相对于仓库根目录。点击文件名可打开对应文件。
+更新于 2026-12-22。本页逐项说明 Git 管理的源码、文档、测试与配置。目录路径均相对于仓库根目录。点击文件名可打开对应文件。
 
 日常开发从 `frontend/src/` 和 `backend/src/city_memories/` 入手。启动前后端看 [03 开发环境配置](03-开发环境配置.md)，查验收工具看[验证索引](../validation/README.md)。
 
@@ -201,7 +201,7 @@
 | [README.md](README.md) | 按阅读目的分类的文档与交付索引 |
 | [01-产品需求说明.md](01-产品需求说明.md) | 现行产品定位、首页场景、照片归档与保护规则、使用范围 |
 | [02-系统架构设计.md](02-系统架构设计.md) | 本机运行架构、模块与源码入口、地图与相册查询、原图导入、账号隔离和数据一致性 |
-| [03-开发环境配置.md](03-开发环境配置.md) | 开发工具、依赖安装、数据目录与迁移、开发和预览启动、健康检查 |
+| [03-开发环境配置.md](03-开发环境配置.md) | 依赖安装、数据目录与迁移、开发和预览启动、PyCharm 运行配置、健康检查 |
 | [04-数据库设计.md](04-数据库设计.md) | SQLite 表关系、关键约束、导入与清理、版本变化和迁移兼容性 |
 | [05-界面与交互设计.md](05-界面与交互设计.md) | 页面层级、视觉与控件规范、响应式布局、返回路径和操作反馈 |
 | [06-接口设计与联调.md](06-接口设计与联调.md) | HTTP 接口契约、请求示例、联调流程、错误码和重试规则 |
@@ -210,33 +210,27 @@
 | [09-部署与运维指南.md](09-部署与运维指南.md) | 本机部署与自检、配置与停机升级、离线备份校验、恢复切换和故障排查 |
 | [10-开发计划与进度.md](10-开发计划与进度.md) | 近期任务与完成条件、版本交付进度、待确认事项和 T17 部署计划 |
 | [file-guide.md](file-guide.md) | 当前逐文件职责表及私人/生成文件边界 |
-| [current/README.md](current/README.md) | 现行版本的使用、架构、维护与历史交付入口 |
-| [refactor/README.md](refactor/README.md) | 本轮需求、原型、已接入的页面与待完成的产品验收 |
-| [current/guides/ide-startup.md](current/guides/ide-startup.md) | PyCharm 后端运行按钮与仓库共享运行配置 |
-| [current/product/project-brief.md](current/product/project-brief.md) | 迁移前的项目定位，保留供历史查阅 |
-| [refactor/requirements.md](refactor/requirements.md) | 三入口首页的设计依据、归档选择和第一版需求入口 |
-| [refactor/user-flows-and-prototype.md](refactor/user-flows-and-prototype.md) | 离线原型的演示流程、桌面与窄屏截图及评审任务 |
-| [refactor/prototype/index.html](refactor/prototype/index.html) | 可双击打开的离线页面原型与首页入口 |
-| [refactor/prototype/styles.css](refactor/prototype/styles.css) | 原型的桌面、窄屏布局及卡片和图形样式 |
-| [refactor/prototype/prototype.js](refactor/prototype/prototype.js) | 模拟浏览、切换账号和明确保存照片的前端交互 |
-| [refactor/prototype/lake-sample.webp](refactor/prototype/lake-sample.webp) | 原型使用的 AI 合成杭州湖景样片 |
-| [refactor/prototype/street-sample.webp](refactor/prototype/street-sample.webp) | 原型使用的合成横向街景样片 |
-| [refactor/prototype/street-cover.webp](refactor/prototype/street-cover.webp) | 杭州城市和年份相册使用的轻量街景封面 |
-| [refactor/prototype/arcade-sample.webp](refactor/prototype/arcade-sample.webp) | 广州示例相册的合成骑楼街景照片 |
-| [refactor/prototype/arcade-cover.webp](refactor/prototype/arcade-cover.webp) | 广州骑楼样片的轻量封面及首页相册入口配图 |
-| [refactor/prototype/footprint-cover.webp](refactor/prototype/footprint-cover.webp) | 首页地图入口的静态全国缩略图 |
-| [refactor/prototype/map-overview.svg](refactor/prototype/map-overview.svg) | 进入独立城市地图页后加载的全国底图 |
-| [refactor/prototype/city-outlines.js](refactor/prototype/city-outlines.js) | 与全国底图投影一致的五个示例城市轮廓 |
-| [refactor/prototype/lane-sample.webp](refactor/prototype/lane-sample.webp) | 原型使用的合成竖向街巷样片 |
-| [refactor/prototype/album-preview.webp](refactor/prototype/album-preview.webp) | 摄影版原型的相册浏览预览 |
-| [refactor/prototype/viewer-preview.webp](refactor/prototype/viewer-preview.webp) | 摄影版原型的单张查看预览 |
-| [refactor/prototype/map-preview.webp](refactor/prototype/map-preview.webp) | 独立中国地图页、按城市点亮和选城的桌面预览 |
-| [refactor/prototype/home-desktop.png](refactor/prototype/home-desktop.png) | 桌面尺寸的原型首页预览 |
-| [refactor/prototype/home-mobile.png](refactor/prototype/home-mobile.png) | 窄屏尺寸的原型首页预览 |
-| [current/architecture/tech-stack.md](current/architecture/tech-stack.md) | 迁移前的技术架构、地图方案与历史验证入口 |
-| [current/reference/t13-city-catalog.md](current/reference/t13-city-catalog.md) | T13 第一版目录审核、稳定 ID 和特殊地区口径，附现行地图来源入口 |
-| [current/reports/README.md](current/reports/README.md) | 各阶段交付报告的 Git 归档入口、最近整理和完整维护日志 |
-| [current/reports/maintenance/maintenance-log.md](current/reports/maintenance/maintenance-log.md) | 维护记录、改名兼容约定与验证摘要 |
+| [prototype/README.md](prototype/README.md) | 离线原型的演示流程、桌面与窄屏截图及评审任务 |
+| [prototype/index.html](prototype/index.html) | 可双击打开的离线页面原型与首页入口 |
+| [prototype/styles.css](prototype/styles.css) | 原型的桌面、窄屏布局及卡片和图形样式 |
+| [prototype/prototype.js](prototype/prototype.js) | 模拟浏览、切换账号和明确保存照片的前端交互 |
+| [prototype/lake-sample.webp](prototype/lake-sample.webp) | 原型使用的 AI 合成杭州湖景样片 |
+| [prototype/street-sample.webp](prototype/street-sample.webp) | 原型使用的合成横向街景样片 |
+| [prototype/street-cover.webp](prototype/street-cover.webp) | 杭州城市和年份相册使用的轻量街景封面 |
+| [prototype/arcade-sample.webp](prototype/arcade-sample.webp) | 广州示例相册的合成骑楼街景照片 |
+| [prototype/arcade-cover.webp](prototype/arcade-cover.webp) | 广州骑楼样片的轻量封面及首页相册入口配图 |
+| [prototype/footprint-cover.webp](prototype/footprint-cover.webp) | 首页地图入口的静态全国缩略图 |
+| [prototype/map-overview.svg](prototype/map-overview.svg) | 进入独立城市地图页后加载的全国底图 |
+| [prototype/city-outlines.js](prototype/city-outlines.js) | 与全国底图投影一致的五个示例城市轮廓 |
+| [prototype/lane-sample.webp](prototype/lane-sample.webp) | 原型使用的合成竖向街巷样片 |
+| [prototype/album-preview.webp](prototype/album-preview.webp) | 摄影版原型的相册浏览预览 |
+| [prototype/viewer-preview.webp](prototype/viewer-preview.webp) | 摄影版原型的单张查看预览 |
+| [prototype/map-preview.webp](prototype/map-preview.webp) | 独立中国地图页、按城市点亮和选城的桌面预览 |
+| [prototype/home-desktop.png](prototype/home-desktop.png) | 桌面尺寸的原型首页预览 |
+| [prototype/home-mobile.png](prototype/home-mobile.png) | 窄屏尺寸的原型首页预览 |
+| [reference/t13-city-catalog.md](reference/t13-city-catalog.md) | T13 第一版目录审核、稳定 ID 和特殊地区口径，附现行地图来源入口 |
+| [reports/README.md](reports/README.md) | 阶段交付与验收记录、历史文档归档和维护日志索引 |
+| [reports/maintenance-log.md](reports/maintenance-log.md) | 维护记录、改名兼容约定与验证摘要 |
 
 ## 独立验证工具
 
@@ -256,7 +250,7 @@
 
 ## 历史原型
 
-早期旅行手帐和三组验证工具已存入 [Git 归档](../validation/README.md#历史原型与探针)，该页附离线复现命令。本轮用于产品验收的[页面原型](refactor/prototype/index.html)保存在 `docs/refactor/prototype/`。
+早期旅行手帐和三组验证工具已存入 [Git 归档](../validation/README.md#历史原型与探针)，该页附离线复现命令。首页评审使用[交互原型](prototype/README.md)，产品验收使用[正式构建版](07-测试与验收方案.md#3-首页改版验收)。
 
 ## 本机可能看到、但不提交的目录和文件
 

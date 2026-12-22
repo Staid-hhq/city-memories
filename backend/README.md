@@ -4,7 +4,7 @@ FastAPI、SQLAlchemy 与 Alembic 工程，采用 Python `src` 布局。以下命
 
 ## 环境与启动
 
-首次安装、PowerShell 启动命令及健康检查见 [03 开发环境配置](../docs/03-开发环境配置.md)。单独打开 `backend/` 时，可设置 [PyCharm 运行按钮](../docs/current/guides/ide-startup.md)。
+首次安装、PowerShell 启动命令及健康检查见 [03 开发环境配置](../docs/03-开发环境配置.md)。单独打开 `backend/` 时，可设置 [PyCharm 运行按钮](../docs/03-开发环境配置.md#pycharm-运行配置)。
 
 只运行一个应用实例，不加多 `workers`。日常不需要 `--reload`；后端代码变更后正常停止并重启。`--no-proxy-headers` 保留真实连接来源的限流口径，未来部署的代理信任范围另在 T17 配置。
 
@@ -46,7 +46,7 @@ FastAPI、SQLAlchemy 与 Alembic 工程，采用 Python `src` 布局。以下命
 - 文字、排序、移动、封面及回收/恢复使用既有版本核对；冲突不覆盖新内容，不以新建操作掩盖结果不明。
 - 后端保存城市业务身份和本人统计；当前前端使用公共静态矢量，不请求旧 `/map/config` 或在线瓦片，无需新增地图 Key。
 
-验证导入与重试见[联调步骤](../docs/06-接口设计与联调.md#1-联调一张照片)和[导入协议](../docs/06-接口设计与联调.md#5-导入与重试)，历史记录见[报告索引](../docs/current/reports/README.md)。
+验证导入与重试见[联调步骤](../docs/06-接口设计与联调.md#1-联调一张照片)和[导入协议](../docs/06-接口设计与联调.md#5-导入与重试)，历史记录见[报告索引](../docs/reports/README.md)。
 
 ## T10 到期清理及故障恢复
 

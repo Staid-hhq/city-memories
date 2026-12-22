@@ -29,7 +29,7 @@ React + TypeScript + Vite 工程，依赖版本以 [package.json](package.json) 
 | 注册与登录 | [passwords.ts](src/shared/passwords.ts) 与后端的新密码规则一致，登录兼容旧密码。[authFields.ts](src/shared/authFields.ts) 维护字段校验和注册错误白名单，通用登录错误在表单级显示 |
 | 认证与改密 | [auth.ts](src/shared/auth.ts) 的 15 秒总期限覆盖 CSRF 准备和响应正文，照片请求与上传另行处理。[改密](src/features/account/PasswordChange.tsx)带上 `expected_user_id` 防止跨标签换号误改，结果未知时不自动重放 |
 
-页面通过 [api.ts](src/shared/api.ts) 访问同源 `/api/v1`。字段、请求顺序和失败重试见 [06 接口设计与联调](../docs/06-接口设计与联调.md)，历史测试结果见[报告索引](../docs/current/reports/README.md)。
+页面通过 [api.ts](src/shared/api.ts) 访问同源 `/api/v1`。字段、请求顺序和失败重试见 [06 接口设计与联调](../docs/06-接口设计与联调.md)，历史测试结果见[报告索引](../docs/reports/README.md)。
 
 ## 常用命令
 

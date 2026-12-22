@@ -12,14 +12,19 @@
 | 保存和查找照片、整理影集、恢复误删或中断的导入 | [08 用户使用手册](08-用户使用手册.md) |
 | 部署和升级本机版本、排查故障、备份与恢复资料 | [09 部署与运维指南](09-部署与运维指南.md) |
 | 查当前进度、任务优先顺序、验收安排和后续计划 | [10 开发计划与进度](10-开发计划与进度.md) |
-| 查本机专项指南、城市资料与交付记录 | [现行版本](current/README.md) |
-| 查看首页改版的离线原型、评审步骤和待办验收 | [本轮重构](refactor/README.md) |
-| 查阅阶段交付、历史验收和近期维护 | [验证与交付记录](current/reports/README.md) |
 
-按文件查找源码、测试、配置和文档时，使用[仓库文件导航](file-guide.md)。
+## 专项资料
+
+| 目录 | 从哪里开始 |
+| --- | --- |
+| `prototype/` | [原型截图与评审步骤](prototype/README.md) · [打开离线原型](prototype/index.html) · [首页验收条件](07-测试与验收方案.md#3-首页改版验收) |
+| `reference/` | [城市目录审核与稳定 ID](reference/t13-city-catalog.md) · [现行地图来源与覆盖](../frontend/public/map-data/NOTICE.md) |
+| `reports/` | [交付与验收记录](reports/README.md) · [维护日志](reports/maintenance-log.md) · [历史文档归档](reports/README.md#文档归档) |
+
+开发入口 · [PyCharm 运行配置](03-开发环境配置.md#pycharm-运行配置) · [前端](../frontend/README.md) · [后端](../backend/README.md) · [仓库文件导航](file-guide.md)
 
 ## 维护约定
 
-- 重构中的设计和阶段产出统一从[重构索引](refactor/README.md)进入。根目录、前端和后端的开发 README 随代码维护，索引链接对应原文。
-- 功能交付时同步更新对应的现行指南和接口说明。准备阶段、第一版和第二版历史报告的归档入口见[验证与交付记录](current/reports/README.md)，原报告保留当时的结论。
+- 功能变化同步更新对应的编号文档和模块 README，进度统一在 10 维护。
+- 独立交付与验收记录加入报告索引，日常整理追加维护日志。历史报告保留当时结论。
 - 移动或新增文件时同步文件导航与相关链接，在仓库根目录运行 `node scripts/check-repository.mjs`。

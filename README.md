@@ -4,7 +4,7 @@
 
 目前提供照片导入与重试、文字与排序、跨影集移动、重复查看、回收站与恢复、到期清理及离线备份。Windows 本机版可用，尚未公开上线。首页、V2-04 和第二版的验收进度见[开发计划与进度](docs/10-开发计划与进度.md)。
 
-产品原名「城影记」，英文展示现为 `CIJIANJI`；目录、代码包、配置和备份仍沿用原技术标识，无需迁移资料，见[改名记录](docs/current/reports/maintenance/maintenance-log.md#2026-11-06-产品改名)。
+产品原名「城影记」，英文展示现为 `CIJIANJI`；目录、代码包、配置和备份仍沿用原技术标识，无需迁移资料，见[改名记录](docs/reports/maintenance-log.md#2026-11-06-产品改名)。
 
 ## 从这里开始
 
@@ -21,14 +21,14 @@
 | 部署本机版本、升级排障、备份与恢复 | [09 部署与运维指南](docs/09-部署与运维指南.md) |
 | 查已交付功能、近期任务和后续计划 | [10 开发计划与进度](docs/10-开发计划与进度.md) |
 | 找代码、了解每个文件的作用 | [文件导航](docs/file-guide.md) |
-| 查本机专项指南与历史交付 | [现行版本文档](docs/current/README.md) |
-| 参与新版重构 | [重构文档与进度](docs/refactor/README.md) |
+| 查看城市审核依据和首页原型 | [城市目录审核](docs/reference/t13-city-catalog.md) · [交互原型](docs/prototype/README.md) |
+| 查历史交付、验收与维护记录 | [报告索引](docs/reports/README.md) · [维护日志](docs/reports/maintenance-log.md) |
 
 ## 本机快速启动
 
 首次运行先按 [03 开发环境配置](docs/03-开发环境配置.md)安装依赖、核对数据目录并迁移数据库。已有环境按以下步骤启动。
 
-1. 在 PyCharm 打开 `backend/`，运行[此间集－后端](docs/current/guides/ide-startup.md)，等待 `Application startup complete`。
+1. 在 PyCharm 打开 `backend/`，运行[此间集－后端](docs/03-开发环境配置.md#pycharm-运行配置)，等待 `Application startup complete`。
 2. 在 VS Code 的 `frontend/` 终端运行 `npm run dev -- --strictPort`。
 3. 在 Edge 打开 <http://127.0.0.1:5173>。首次使用自行注册。
 
@@ -40,7 +40,7 @@
 | --- | --- |
 | `frontend/` | 正式页面、公共地图资产和前端测试 |
 | `backend/` | 接口、数据模型、数据库迁移和后端测试 |
-| `docs/` | [文档总索引](docs/README.md)，含现行版本手册、任务进度及[本轮离线原型](docs/refactor/prototype/index.html) |
+| `docs/` | [文档总索引](docs/README.md)，含 01–10 核心文档、[离线原型](docs/prototype/index.html)、参考资料与交付记录 |
 | `scripts/` | 仓库检查、公共地图数据生成 |
 | `validation/` | 构建版交付验收、原图规模测试及[早期工具的 Git 归档](validation/README.md#历史原型与探针) |
 | `.run/` | 在 PyCharm 打开整个仓库时可选用的共享运行配置 |
@@ -51,7 +51,7 @@
 
 前端命令见[前端说明](frontend/README.md)，后端环境与命令见[后端说明](backend/README.md)。根目录运行 `node scripts/check-repository.mjs` 检查文档目标、文件导航和本地模块导入。
 
-测试使用隔离数据和合成图片；重量级规模验证须单独执行，见[验证工具索引](validation/README.md)。历次测试条件、通过项与未测范围见[历史报告索引](docs/current/reports/README.md)。
+测试使用隔离数据和合成图片；重量级规模验证须单独执行，见[验证工具索引](validation/README.md)。历次测试条件、通过项与未测范围见[历史报告索引](docs/reports/README.md)。
 
 ## 使用边界
 
