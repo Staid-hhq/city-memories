@@ -1,60 +1,49 @@
 # 此间集（Cijianji）
 
-按“城市相册 → 年份影集 → 照片”收藏原图、文字和旅行回忆的本地网页应用。登录后的首页可进入城市地图、我的相册和添加照片。每个账号管理自己的资料，地图只点亮本人有有效照片的城市。
+此间集是一个在 Windows 本机运行的私人旅行相册。原图和文字按 **城市相册 → 年份影集 → 照片** 归档，每个账号只看到自己的相册和足迹。
 
-目前提供照片导入与重试、文字与排序、跨影集移动、重复查看、回收站与恢复、到期清理及离线备份。Windows 本机版可用，尚未公开上线。首页、V2-04 和第二版的验收进度见[开发计划与进度](docs/10-开发计划与进度.md)。
+- **添加照片**　选好城市和年份就能批量保存原图，无需预建影集。
+- **我的相册**　按城市和年份找照片，写下回忆、调整顺序或移动照片。误删后可在 30 天内从回收站恢复。
+- **城市地图**　有照片的城市会自动点亮，点击城市即可翻看历年影集。地图随应用提供，无需申请地图 Key。
 
-产品原名「城影记」，英文展示现为 `CIJIANJI`；目录、代码包、配置和备份仍沿用原技术标识，无需迁移资料，见[改名记录](docs/reports/maintenance-log.md#2026-11-06-产品改名)。
-
-## 从这里开始
-
-| 想做什么 | 入口 |
-| --- | --- |
-| 了解产品定位、功能和使用边界 | [01 产品需求说明](docs/01-产品需求说明.md) |
-| 看运行架构、查模块入口和照片存储流程 | [02 系统架构设计](docs/02-系统架构设计.md) |
-| 配置开发环境、启动项目和检查连接 | [03 开发环境配置](docs/03-开发环境配置.md) |
-| 查表关系、数据约束和照片状态 | [04 数据库设计](docs/04-数据库设计.md) |
-| 查页面层级、视觉规范和交互规则 | [05 界面与交互设计](docs/05-界面与交互设计.md) |
-| 查接口字段，联调照片导入与编辑 | [06 接口设计与联调](docs/06-接口设计与联调.md) |
-| 按改动选择测试，核对产品验收条件 | [07 测试与验收方案](docs/07-测试与验收方案.md) |
-| 保存、查找、整理和恢复照片 | [08 用户使用手册](docs/08-用户使用手册.md) |
-| 部署本机版本、升级排障、备份与恢复 | [09 部署与运维指南](docs/09-部署与运维指南.md) |
-| 查已交付功能、近期任务和后续计划 | [10 开发计划与进度](docs/10-开发计划与进度.md) |
-| 找代码、了解每个文件的作用 | [文件导航](docs/file-guide.md) |
-| 查看城市审核依据和首页原型 | [城市目录审核](docs/reference/t13-city-catalog.md) · [交互原型](docs/prototype/README.md) |
-| 查历史交付、验收与维护记录 | [报告索引](docs/reports/README.md) · [维护日志](docs/reports/maintenance-log.md) |
+[用户使用手册](docs/08-用户使用手册.md) · [本机部署与备份](docs/09-部署与运维指南.md) · [开发进度](docs/10-开发计划与进度.md) · [全部文档](docs/README.md)
 
 ## 本机快速启动
 
-首次运行先按 [03 开发环境配置](docs/03-开发环境配置.md)安装依赖、核对数据目录并迁移数据库。已有环境按以下步骤启动。
+**首次运行**　准备 Windows 版 Python 3.13、uv 和 Node.js（推荐 24，含 npm）。按[开发环境配置](docs/03-开发环境配置.md#1-首次准备)安装依赖、核对数据目录并迁移数据库。服务启动时不会自动迁移。已有资料请在迁移前[备份并校验](docs/09-部署与运维指南.md#4-创建与校验备份)。
 
-1. 在 PyCharm 打开 `backend/`，运行[此间集－后端](docs/03-开发环境配置.md#pycharm-运行配置)，等待 `Application startup complete`。
-2. 在 VS Code 的 `frontend/` 终端运行 `npm run dev -- --strictPort`。
-3. 在 Edge 打开 <http://127.0.0.1:5173>。首次使用自行注册。
+**日常启动**　在仓库根目录打开两个 PowerShell 终端。
 
-[命令行启动与构建预览](docs/03-开发环境配置.md#3-日常启动) · [验证连接与排障](docs/03-开发环境配置.md#4-验证与排障)
+在第一个终端启动后端，也可使用 [PyCharm 运行配置](docs/03-开发环境配置.md#pycharm-运行配置)。
 
-## 目录结构
+```powershell
+Set-Location .\backend
+& .\.venv\Scripts\python.exe -m uvicorn city_memories.main:app --host 127.0.0.1 --port 8000 --no-proxy-headers --no-access-log
+```
 
-| 目录 | 放什么 |
+看到 `Application startup complete` 后，在第二个终端启动前端。
+
+```powershell
+Set-Location .\frontend
+npm run dev -- --strictPort
+```
+
+用 Edge 打开 <http://127.0.0.1:5173>。新库没有默认账号，首次使用请注册。连接失败时先[检查前后端服务](docs/03-开发环境配置.md#4-验证与排障)。
+
+## 数据与备份
+
+- **使用范围**　当前仅供本机使用，尚未开放公网或跨电脑访问。
+- **存放位置**　默认使用仓库根目录的 `.local-data/`，可在根目录 `.env` 中设置 `CITY_MEMORIES_DATA_DIR`。配置和私人数据留在本机，勿当作缓存清理或提交到 Git。
+- **离线备份**　应用保存独立的原图副本。请同时备份数据库和原图，仅备份源码无法恢复相册。
+
+## 开发导航
+
+| 位置 | 主要内容 |
 | --- | --- |
-| `frontend/` | 正式页面、公共地图资产和前端测试 |
-| `backend/` | 接口、数据模型、数据库迁移和后端测试 |
-| `docs/` | [文档总索引](docs/README.md)，含 01–10 核心文档、[离线原型](docs/prototype/index.html)、参考资料与交付记录 |
-| `scripts/` | 仓库检查、公共地图数据生成 |
-| `validation/` | 构建版交付验收、原图规模测试及[早期工具的 Git 归档](validation/README.md#历史原型与探针) |
-| `.run/` | 在 PyCharm 打开整个仓库时可选用的共享运行配置 |
+| [frontend/](frontend/README.md) | React、TypeScript 与 Vite，包含页面交互、[地图数据](frontend/public/map-data/NOTICE.md)和浏览器测试 |
+| [backend/](backend/README.md) | FastAPI、SQLAlchemy 与 SQLite，负责账号、相册、原图存储和数据库迁移 |
+| [docs/](docs/README.md) | [系统架构](docs/02-系统架构设计.md)、[交互原型](docs/prototype/README.md)、[测试与验收](docs/07-测试与验收方案.md)和[交付记录](docs/reports/README.md) |
+| [validation/](validation/README.md) | 构建版交付验收和原图规模测试 |
+| `scripts/` | [仓库检查](scripts/check-repository.mjs)和[公共地图数据生成](scripts/build-china-map-data.py) |
 
-日常开发主要看 `frontend/src/` 和 `backend/src/city_memories/`。完整职责与本机生成目录说明见[文件导航](docs/file-guide.md)。
-
-## 开发与验证
-
-前端命令见[前端说明](frontend/README.md)，后端环境与命令见[后端说明](backend/README.md)。根目录运行 `node scripts/check-repository.mjs` 检查文档目标、文件导航和本地模块导入。
-
-测试使用隔离数据和合成图片；重量级规模验证须单独执行，见[验证工具索引](validation/README.md)。历次测试条件、通过项与未测范围见[历史报告索引](docs/reports/README.md)。
-
-## 使用边界
-
-根目录 `.env`、`.local-data/` 或自定义数据目录属于本机私人资料；不上传 GitHub，不作为缓存删除。依赖、构建和测试产物也不入库。源码版本管理不能代替照片与数据库的独立备份。
-
-当前仅监听本机，Vite 预览不是公网生产服务器。公开访问、HTTPS、容量及备份保留策略属于 T17。地图使用固定公共数据快照，覆盖 391 个已审核城市及同级目的地，草湖市仍待映射；来源与使用边界见[地图数据说明](frontend/public/map-data/NOTICE.md)。
+[仓库文件导航](docs/file-guide.md) · [协作约定](AGENTS.md) · [从「城影记」更名后的兼容说明](docs/reports/maintenance-log.md#2026-11-06-产品改名)
