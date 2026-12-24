@@ -37,11 +37,11 @@ FastAPI、SQLAlchemy 与 Alembic 工程，采用 Python `src` 布局。以下命
 
 ## 接口与实现约束
 
-所有业务路径位于 `/api/v1`，OpenAPI 由运行服务的 `/docs` 提供。除健康、注册/登录等必要入口外，私人资源必须检查当前账号归属；修改请求沿用 Cookie、可信 Origin/Referer 和 `X-CSRF-Token`。
+业务路径以 `/api/v1` 开头。`/docs` 提供交互文档，`/openapi.json` 提供接口描述。私人资源按当前账号检查归属，写请求校验会话 Cookie、可信来源和 `X-CSRF-Token`。
 
-- 分页接口共用响应模型、查询参数约束、`encode_cursor` 和 `decode_cursor`。各业务模块负责查询、游标作用域、排序和排序键。[共享 API 契约](src/city_memories/api_contracts.py)
+- 普通列表使用[签名游标](src/city_memories/api_contracts.py)。城市目录游标绑定 `q` 和 `view`，个人相册游标绑定账号和筛选、排序条件。导入队列单独使用 `after` 和 `next_index`。
 - `/me/city-albums` 读取本人按城市聚合的相册；`/cities/{id}/albums` 读取年份影集；`/me/albums` 仍服务最近整理等年份列表。城市聚合不新增表或改变既有照片归属。
-- 搜索、年份、排序及游标绑定账号和条件；年份筛选选出城市后，城市卡统计和封面仍覆盖该城市所有年份。
+- 按年份筛选城市时，城市卡的统计和封面仍覆盖该城市的所有年份。
 - 导入分为登记、传输/校验与明确提交，重试保持原批次和幂等参数；只有提交成功才进入影集。文件就绪与数据库关系提交须保持一致，原字节不重编码。
 - 文字、排序、移动、封面及回收/恢复使用既有版本核对；冲突不覆盖新内容，不以新建操作掩盖结果不明。
 - 后端保存城市业务身份和本人统计；当前前端使用公共静态矢量，不请求旧 `/map/config` 或在线瓦片，无需新增地图 Key。
@@ -67,7 +67,7 @@ FastAPI、SQLAlchemy 与 Alembic 工程，采用 Python `src` 布局。以下命
 
 ## 离线备份与恢复
 
-`python -m city_memories.backup` 提供 `create`、`verify`、`restore`，没有网页入口。使用项目 Python，先正常停止后端，再按[备份指南](../docs/09-部署与运维指南.md#4-创建与校验备份)选择实际数据目录、工作区外全新目标并校验。
+在 `backend/` 执行 `& .\.venv\Scripts\python.exe -m city_memories.backup --help` 查看 `create`、`verify` 和 `restore`。操作前正常停止后端，按[备份指南](../docs/09-部署与运维指南.md#4-创建与校验备份)核对数据目录，选择工作区外的新目标并校验。
 
 备份保留有效照片和未到期回收站，不携带 `.env`、认证密钥或旧会话；恢复保留账号密码哈希、原图、关系、文字和顺序，期限不重置。工具接受第一版和当前迁移版本并保留源 schema，不自动升级恢复结果。不覆盖或合并旧资料，不内置加密、定时任务或自动轮换。
 

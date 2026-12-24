@@ -5,7 +5,7 @@
 在项目根目录生成不同内容的合成原图：
 
 ```powershell
-backend\.venv\Scripts\python.exe validation/scale/generate.py
+& .\backend\.venv\Scripts\python.exe validation/scale/generate.py
 ```
 
 生成 3400 张带有明确合成标记的 JPEG/PNG/静态 WebP：340 张 4000×3000、2720 张 2560×1920、340 张 2048×1536。随机种子固定，每张纹理不同；清单包含大小、尺寸及 SHA-256，禁止用少量重复文件冒充规模。已存在的完整清单逐份复核后复用；不覆盖未知的半成品目录。可用 `--count 10` 单独生成试样，但试样不用于正式规模验收。
@@ -16,7 +16,7 @@ backend\.venv\Scripts\python.exe validation/scale/generate.py
 npm run test:scale
 ```
 
-这是显式启用的重量级测试，不包含在日常 `test:e2e` 中，超时上限 30 分钟。每次新建隔离数据库与独立 Edge 配置；服务端不复用现有端口。独立 HTTP 驱动还会核对测试目录标记及当前服务身份，防止直接运行脚本时误用其他本地服务。
+`test:scale` 需单独执行，不包含在 `test:e2e` 中。默认新建隔离库和独立 Edge 配置，HTTP 驱动会核对测试标记与服务身份。30 分钟超时仅针对 Playwright 用例，通过后还会停服并依次执行离线维护和审计。
 
 ## 测试内容
 
@@ -41,13 +41,13 @@ npm run test:scale
 
 2 秒一次内存采样可能漏掉瞬时峰值；Windows 工作集总和会重复计算共享页，因此使用私有字节作为主要指标。每轮对比点等图片加载完成，并主动执行 JS GC 以观察残留；全程周期采样不强制 GC，同时记录峰值与资源释放。没有缩略图，也没有改写原图。
 
-`CITY_MEMORIES_SCALE_RESUME=1` 仅用于排查后半段：复用最近一次 `server.json` 指向、通过目录边界和专用标记检查的合成库，要求主账号已有 3000 张，再运行双账号基准、浏览、回收站与审计。它会跳过已完成的生成/导入/400 张页面全分页，输出明确标记 `diagnosticResume: true`，**不能代替默认从零执行的完整交付验收**。排查后清除该进程环境变量，再执行默认命令。缺少标记、数量不符或服务占用端口时直接失败，不回退到私人库。
+`CITY_MEMORIES_SCALE_RESUME=1` 仅用于排查。需保留 3400 张合成原图、清单及最近一次 `server.json` 指向的专用测试库，两账号分别已有 3000 和 400 张照片。复用时跳过导入与 400 张全分页检查，继续双账号基准、浏览、回收和审计。标有 `diagnosticResume: true` 的结果不能代替完整验收。排查后清除该环境变量。
 
-可复核小型安全测试与静态检查：
+在仓库根目录可单独运行隔离检查和静态检查，无需生成整套原图。
 
 ```powershell
-backend\.venv\Scripts\python.exe -m pytest validation/scale/test_harness.py -q
-backend\.venv\Scripts\ruff.exe check --config backend/pyproject.toml validation/scale
+& .\backend\.venv\Scripts\python.exe -m pytest validation/scale/test_harness.py -q
+& .\backend\.venv\Scripts\ruff.exe check --config backend/pyproject.toml validation/scale
 ```
 
 清理测试产物前先停止测试服务，逐个核对 `server.json` 中绝对路径、`t15-runtime-` 前缀与 `t15-isolated.txt` 的 `synthetic-only` 标记；路径必须直接位于本项目 `validation/scale/results/` 下。只删除明确核对过的测试目录，不使用模糊通配删除，不触碰 `.local-data/` 或源照片。需要保留失败证据时先另存对应的结果文件。

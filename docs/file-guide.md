@@ -1,6 +1,6 @@
 # 仓库文件导航
 
-更新于 2026-12-22。本页逐项说明 Git 管理的源码、文档、测试与配置。目录路径均相对于仓库根目录。点击文件名可打开对应文件。
+更新于 2026-12-24。各节标明路径起点，点击文件名可打开对应文件。
 
 日常开发从 `frontend/src/` 和 `backend/src/city_memories/` 入手。启动前后端看 [03 开发环境配置](03-开发环境配置.md)，查验收工具看[验证索引](../validation/README.md)。
 
@@ -42,7 +42,7 @@
 | [scripts/test-e2e.mjs](../frontend/scripts/test-e2e.mjs) | 默认既有业务/认证专项/导入/地图/连续流程/首页与相册六组运行，各自重建隔离服务，避免测试登录累计限流 |
 | [scripts/test-scale.mjs](../frontend/scripts/test-scale.mjs) | 先规模浏览器测试，再执行离线维护与哈希审计 |
 
-### 公共地图资产
+### 公共地图、配图与字体
 
 | 文件 | 用途 |
 | --- | --- |
@@ -124,7 +124,7 @@
 
 ## 后端
 
-以下表格的路径相对于 `backend/`。现有 Python 包已经按业务模块分工，本轮保留标准 `src`、`tests`、`migrations` 布局。
+以下表格的路径相对于 `backend/`。
 
 ### 环境与运行模块
 
@@ -155,7 +155,7 @@
 | [src/city_memories/trash.py](../backend/src/city_memories/trash.py) | 软删除、30 天回收站、恢复和期限检查 |
 | [src/city_memories/cleanup.py](../backend/src/city_memories/cleanup.py) | 单实例锁、到期清理、后台循环及失败重试 |
 | [src/city_memories/backup.py](../backend/src/city_memories/backup.py) | 离线一致备份、完整性校验与新目录恢复 CLI |
-| [src/city_memories/maps.py](../backend/src/city_memories/maps.py) | 正式城市目录校验/补齐与已认证地图配置接口 |
+| [src/city_memories/maps.py](../backend/src/city_memories/maps.py) | 启动时补齐城市目录，提供地图城市列表和旧版地图配置接口 |
 | [src/city_memories/city-catalog.json](../backend/src/city_memories/city-catalog.json) | 公共业务城市目录和映射审核状态，不是用户照片/地点数据 |
 
 ### 数据库迁移
@@ -259,11 +259,11 @@
 | 根目录 `.env`、`validation/map-probe/.env.local` | 应用的本机配置与旧探针使用过的地图 Key，均只在本机保存 |
 | `.local-data/` 或自定义数据目录 | 私人账号、数据库、原图、暂存和认证密钥；不要当缓存清空 |
 | `backend/.venv/` | 项目 Python 虚拟环境，按锁文件可重建，不当源码编辑 |
-| `backend/.uv-cache/` | uv 下载/构建缓存，不是业务代码 |
+| `.uv-cache/`、`backend/.uv-cache/` | uv 下载与构建缓存 |
 | `frontend/node_modules/` | npm 安装依赖，按锁文件可重建，不手改依赖源码 |
 | `frontend/dist/` | 前端构建页面，`npm run build` 生成；日常预览需要它 |
-| `frontend/test-results/`、`playwright-report/` | 本机回归结果与截图，不上传 |
+| `frontend/test-results/`、`frontend/playwright-report/` | 本机回归结果与截图，不上传 |
 | `validation/**/results/` 等工具输出 | 合成样本、隔离数据库、运行日志/证据及固定公共地图源下载缓存；可能很大，只按工具说明核对清理 |
 | `__pycache__/`、`.pytest_cache/`、`.ruff_cache/` | Python/测试/静态检查自动缓存 |
 | `.git/` | 版本历史和远程信息，不手动移动内部文件 |
-| IDE 配置、系统临时文件 | 不属于产品；按 `.gitignore` 排除 |
+| `.idea/`、`.vscode/` 和系统临时文件 | 按 `.gitignore` 排除。共享运行配置保存在 `.run/` |
