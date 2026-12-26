@@ -1,6 +1,6 @@
 # 仓库文件导航
 
-更新于 2026-12-26。各节标明路径起点，点击文件名可打开对应文件。
+更新于 2026-12-27。各节标明路径起点，点击文件名可打开对应文件。
 
 日常开发从 `frontend/src/` 和 `backend/src/city_memories/` 入手。启动前后端看 [03 开发环境配置](03-开发环境配置.md)，查验收工具看[验证索引](../validation/README.md)。
 
@@ -231,6 +231,7 @@
 | [reference/t13-city-catalog.md](reference/t13-city-catalog.md) | T13 第一版目录审核、稳定 ID 和特殊地区口径，附现行地图来源入口 |
 | [reports/README.md](reports/README.md) | 阶段交付与验收记录、历史文档归档和维护日志索引 |
 | [reports/2026-12-26-v2-automation.md](reports/2026-12-26-v2-automation.md) | V2 验收样本、自动化结果与待验范围 |
+| [reports/2026-12-27-v2-home.md](reports/2026-12-27-v2-home.md) | 首页交互验收、首屏布局问题和入口耗时对照 |
 | [reports/maintenance-log.md](reports/maintenance-log.md) | 维护记录、改名兼容约定与验证摘要 |
 
 ## 独立验证工具
