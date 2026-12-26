@@ -14,7 +14,9 @@
 
 ## 第二版
 
-包括独立相册、静态中国市级地图、浏览和界面改进，以及账号专项。[第二版报告](https://github.com/Staid-hhq/city-memories/tree/0d4ab111c64f83a087f2fc1695b7e4fc4d892029/docs/reports/v2)
+[2026-12-26 · V2 验收准备与自动化回归](2026-12-26-v2-automation.md)　记录旧版合成样本、后端与 Edge 回归结果、依赖警告和待验范围。
+
+[第二版历史报告](https://github.com/Staid-hhq/city-memories/tree/0d4ab111c64f83a087f2fc1695b7e4fc4d892029/docs/reports/v2)包括独立相册、静态中国市级地图、浏览和界面改进，以及账号专项。
 
 数据库升级与旧备份兼容验证见 [V2-01 相册库交付记录](https://github.com/Staid-hhq/city-memories/blob/0d4ab111c64f83a087f2fc1695b7e4fc4d892029/docs/reports/v2/2026-10-21-v2-album-library.md)。
 
