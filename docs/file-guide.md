@@ -232,6 +232,7 @@
 | [reports/README.md](reports/README.md) | 阶段交付与验收记录、历史文档归档和维护日志索引 |
 | [reports/2026-12-26-v2-automation.md](reports/2026-12-26-v2-automation.md) | V2 验收样本、自动化结果与待验范围 |
 | [reports/2026-12-27-v2-home.md](reports/2026-12-27-v2-home.md) | 首页交互验收、首屏布局问题和入口耗时对照 |
+| [reports/2026-12-27-v2-browsing.md](reports/2026-12-27-v2-browsing.md) | V2-04 浏览细节验收、分页与返回问题复现 |
 | [reports/maintenance-log.md](reports/maintenance-log.md) | 维护记录、改名兼容约定与验证摘要 |
 
 ## 独立验证工具
