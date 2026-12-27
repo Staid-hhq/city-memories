@@ -5,6 +5,7 @@ import { api, errorMessage, isAbort } from '../../shared/api'
 import type { User } from '../../shared/api'
 import { UploadPanel } from '../imports/UploadPanel'
 import { BatchImport } from '../imports/BatchImport'
+import type { ImportLogout } from '../imports/BatchImport'
 import { PhotoGallery } from '../photos/PhotoGallery'
 import { MovePhoto } from '../photos/MovePhoto'
 import { Duplicates } from '../photos/Duplicates'
@@ -168,7 +169,7 @@ function MoveRoute() { const { albumId = '', photoId = '' } = useParams(); retur
 function DuplicatesRoute() { const { albumId = '' } = useParams(); return <Duplicates key={albumId} albumId={albumId} /> }
 function TrashPhotoRoute({ action }: { action: 'trash' | 'restore' }) { const { albumId, photoId = '' } = useParams(); return <PhotoLifecycle key={`${action}:${albumId}:${photoId}`} photoId={photoId} albumId={albumId} action={action} /> }
 
-function ImportPage({ cityId, albumId }: { cityId?: string; albumId?: string }) {
+function ImportPage({ cityId, albumId, logout }: { cityId?: string; albumId?: string; logout: ImportLogout }) {
   const location = useLocation()
   const fromAdd = location.state?.importOrigin === '/add'
   const backPath = albumId ? `/albums/${albumId}` : fromAdd ? '/add' : `/cities/${cityId}`
@@ -179,14 +180,23 @@ function ImportPage({ cityId, albumId }: { cityId?: string; albumId?: string }) 
   const data = result.data
   return <main className="journal-main"><Link className="back-link" to={backPath} state={location.state}>← {backLabel}</Link>
     {albumId || data.city.can_create ?
-      <BatchImport cityId={data.city.id} cityName={data.city.name} albumId={albumId} year={'year' in data ? data.year : undefined} /> :
+      <BatchImport cityId={data.city.id} cityName={data.city.name} albumId={albumId} year={'year' in data ? data.year : undefined} logout={logout} /> :
       <div className="empty-note" role="status">这个城市暂时停止新建影集。<Link to="/add">选择其他城市</Link></div>}
   </main>
 }
-function ImportRoute() { const { cityId, albumId } = useParams(); return <ImportPage key={cityId ?? albumId} cityId={cityId} albumId={albumId} /> }
+function ImportRoute({ logout }: { logout: ImportLogout }) {
+  const { cityId, albumId } = useParams()
+  return <ImportPage key={cityId ?? albumId} cityId={cityId} albumId={albumId} logout={logout} />
+}
 
 export function Journal({ user, onLogout }: { user: User; onLogout: () => void }) {
   const location = useLocation()
+  const logoutPrompt = useRef<HTMLDialogElement>(null)
+  const importLogout = { prompt: logoutPrompt, confirm: onLogout }
+  function requestLogout() {
+    if (logoutPrompt.current) logoutPrompt.current.showModal()
+    else onLogout()
+  }
   const [libraryMemory] = useState<AlbumLibraryMemory>(() => {
     let saved: ReturnType<AlbumLibraryMemory['read']> = { count: 0, scrollY: 0 }
     return { read: () => saved, write: next => { saved = next } }
@@ -213,7 +223,7 @@ export function Journal({ user, onLogout }: { user: User; onLogout: () => void }
   const albumActive = !mapActive && (location.pathname.startsWith('/albums') || location.pathname.startsWith('/cities/'))
   return <div className="home-page"><header className={`home-header${landing ? ' landing-header' : ''}`}><Link to="/" className="brand-link"><span className="wordmark">此间集</span><small>CIJIANJI</small></Link>
     {!landing && <nav className="journal-nav" aria-label="主导航"><Link to="/map" aria-current={mapActive ? 'page' : undefined}>城市地图</Link><Link to="/albums" aria-current={albumActive ? 'page' : undefined}>我的相册</Link></nav>}
-    <div className="account-menu"><Link className="quiet-button" to="/trash">回收站</Link><span>{user.username}</span><Link className="quiet-button" to="/account/password">修改密码</Link><button className="quiet-button" onClick={onLogout}>退出登录</button></div>
+    <div className="account-menu"><Link className="quiet-button" to="/trash">回收站</Link><span>{user.username}</span><Link className="quiet-button" to="/account/password">修改密码</Link><button className="quiet-button" onClick={requestLogout}>退出登录</button></div>
   </header><Routes>
     <Route path="/" element={location.hash === '#choose-city-title' ?
       <Navigate to="/cities#choose-city-title" replace /> : <HomeLanding username={user.username} />} />
@@ -223,8 +233,8 @@ export function Journal({ user, onLogout }: { user: User; onLogout: () => void }
     <Route path="/albums" element={<AlbumLibrary memory={libraryMemory} />} />
     <Route path="/cities/:cityId" element={<CityRoute memory={cityMemories} />} />
     <Route path="/albums/:albumId" element={<AlbumRoute />} />
-    <Route path="/cities/:cityId/import" element={<ImportRoute />} />
-    <Route path="/albums/:albumId/import" element={<ImportRoute />} />
+    <Route path="/cities/:cityId/import" element={<ImportRoute logout={importLogout} />} />
+    <Route path="/albums/:albumId/import" element={<ImportRoute logout={importLogout} />} />
     <Route path="/albums/:albumId/move/:photoId" element={<MoveRoute />} />
     <Route path="/albums/:albumId/duplicates" element={<DuplicatesRoute />} />
     <Route path="/albums/:albumId/trash/:photoId" element={<TrashPhotoRoute action="trash" />} />

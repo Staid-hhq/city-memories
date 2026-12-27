@@ -306,3 +306,78 @@ test('换城清空原目标，快速切回也不会接受旧详情，且只移�
   expect((await photo(page, id)).album_id).toBe(finalTarget.id)
   expect(postedTargets).toEqual([finalTarget.id])
 })
+
+async function openDuplicateGroup(page: Page, year: number, copies: number) {
+  // Reuse two synthetic originals. Insert the unrelated photo just before the last copy.
+  const { photos } = await enter(page, 2076)
+  const [a, b] = await Promise.all(photos.map(async ({ id }: { id: string }) =>
+    (await page.request.get(`/api/v1/photos/${id}/original`)).body()))
+  const files = Array.from({ length: copies + 1 }, (_, i) => ({
+    name: `${year}-${i + 1}.png`, mimeType: 'image/png', buffer: i === copies - 1 ? b : a,
+  }))
+  await page.goto(`/cities/${shenzhen}/import`)
+  await page.getByLabel('选择照片', { exact: true }).setInputFiles(files)
+  await page.getByRole('button', { name: `保存 ${files.length} 张到深圳 · ${year}`, exact: true }).click()
+  await expect(page.getByText(`已加入影集 ${files.length} 项。`, { exact: true })).toBeVisible()
+  await page.getByRole('link', { name: /查看这个影集/ }).click()
+  const albumPath = new URL(page.url()).pathname
+  await page.getByRole('link', { name: '查看重复照片', exact: true }).click()
+  await expect(page.locator('.duplicate-group .photo-card')).toHaveCount(Math.min(copies, 24))
+  return albumPath
+}
+
+test('重复原图的按钮和方向键只在组内翻页，回收确认指向所选副本', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  const albumPath = await openDuplicateGroup(page, 2202, 2)
+  const list = (await (await page.request.get(`/api/v1${albumPath}/photos`)).json()).data
+  const viewer = page.getByRole('dialog')
+  await page.goto(`${albumPath}/duplicates?photo=${list.items[1].id}`)
+  await expect(viewer.getByRole('alert')).toContainText('不在当前影集的重复组中')
+  await expect(viewer.getByRole('link')).toHaveCount(0)
+  await viewer.getByRole('button', { name: '重新核对重复列表' }).click()
+  await expect(viewer).toHaveCount(0)
+  const secondId = await page.locator('.duplicate-group .photo-card').last().getAttribute('data-photo-id')
+  await page.getByRole('button', { name: '查看重复原图：2202-1.png' }).click()
+  await expect(viewer.getByText('第 1 / 2 张')).toBeVisible()
+  await expect(viewer.getByRole('button', { name: /上一张/ })).toBeDisabled()
+  await viewer.getByRole('button', { name: /下一张/ }).click()
+  await expect(viewer.getByRole('heading', { name: '2202-3.png' })).toBeVisible()
+  await expect(viewer.getByRole('button', { name: /下一张/ })).toBeDisabled()
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.keyboard.press('ArrowLeft')
+  await expect(viewer.getByRole('heading', { name: '2202-1.png' })).toBeVisible()
+  await page.keyboard.press('ArrowRight')
+  await expect(viewer.getByText('第 2 / 2 张')).toBeVisible()
+  await viewer.getByRole('link', { name: '移入回收站' }).click()
+  await expect(page).toHaveURL(new RegExp(`/trash/${secondId}$`))
+  await expect(page.getByRole('heading', { name: '2202-3.png' })).toBeVisible()
+  await expect(page.getByRole('button', { name: '确认移入回收站' })).toBeEnabled()
+})
+
+test('重复原图跨页续读第 25 份时跳过夹在中间的非重复照片', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  const albumPath = await openDuplicateGroup(page, 2203, 25)
+  await page.getByRole('button', { name: '查看重复原图：2203-24.png' }).click()
+  const viewer = page.getByRole('dialog')
+  await expect(viewer.getByText('第 24 / 25 张')).toBeVisible()
+  await viewer.getByRole('button', { name: /下一张/ }).click()
+  await expect(viewer.getByRole('heading', { name: '2203-26.png' })).toBeVisible()
+  await page.reload()
+  await expect(viewer.getByText('第 25 / 25 张')).toBeVisible()
+  await expect(viewer.getByRole('button', { name: /下一张/ })).toBeDisabled()
+  await page.keyboard.press('ArrowLeft')
+  await expect(viewer.getByRole('heading', { name: '2203-24.png' })).toBeVisible()
+
+  const list = (await (await page.request.get(`/api/v1${albumPath}/photos`)).json()).data
+  const reorder = await page.request.post(`/api/v1${albumPath}/reorder`, {
+    headers: await headers(page),
+    data: { photo_id: list.items[0].id, before_photo_id: null, expected_album_revision: list.album_revision },
+  })
+  expect(reorder.status()).toBe(200)
+  await viewer.getByRole('button', { name: /下一张/ }).click()
+  await expect(viewer.getByRole('alert')).toContainText('影集已有更新')
+  await expect(viewer.getByRole('link')).toHaveCount(0)
+  await viewer.getByRole('button', { name: '重新核对重复列表' }).click()
+  await expect(viewer).toHaveCount(0)
+  await expect(page.locator('.duplicate-group .photo-card').first()).toContainText('2203-2.png')
+})

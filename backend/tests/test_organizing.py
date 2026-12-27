@@ -196,6 +196,28 @@ def test_duplicate_groups_bound_pages_no_hash_same_names_not_equivalent(organize
     assert duplicate_page(client, target).json()["data"]["items"] == []
 
 
+def test_duplicate_detail_limits_neighbors_to_active_copies_in_this_album(organized):
+    app, client, _, _, owner, source, target, ids, contents, existing = organized
+    copy, = seed_copies(app, owner, source, [contents[0]], ["copy.png"])
+    path = f"/api/v1/photos/{ids[0]}"
+    scope = {"scope": "duplicates", "album_id": source, "expected_album_revision": 3}
+    first = client.get(path, params=scope).json()["data"]
+    last = client.get(f"/api/v1/photos/{copy}", params=scope).json()["data"]
+    assert (first["ordinal"], first["photo_count"]) == (1, 2)
+    assert first["previous_photo_id"] is None and first["next_photo_id"] == copy
+    assert (last["ordinal"], last["photo_count"]) == (2, 2)
+    assert last["previous_photo_id"] == ids[0] and last["next_photo_id"] is None
+    assert detail(client, ids[0])["next_photo_id"] == ids[1]
+    assert client.get(f"/api/v1/photos/{ids[1]}", params=scope).status_code == 404
+    # The same bytes in a different album do not make its only photo a duplicate.
+    other_path = f"/api/v1/photos/{existing[0]}"
+    assert client.get(other_path, params={"scope": "duplicates"}).status_code == 404
+    assert client.get(path, params={"scope": "unknown"}).status_code == 422
+    assert move(client, copy, target, expected_source_revision=3).status_code == 200
+    assert client.get(path, params=scope).status_code == 409
+    assert client.get(path, params={"scope": "duplicates"}).status_code == 404
+
+
 def test_duplicate_cursor_scope_tampering_and_movement_invalidation(organized):
     app, client, _, _, owner, source, target, ids, contents, _ = organized
     seed_copies(app, owner, source, [contents[0]] * 2, ["a.png", "b.png"])

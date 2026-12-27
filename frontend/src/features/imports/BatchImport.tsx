@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import type { Ref } from 'react'
 import { Link, useBlocker, useLocation, useSearchParams } from 'react-router'
 import { api, ApiError, errorMessage, isAbort, uploadFile } from '../../shared/api'
 import { OperationFeedback } from '../../shared/OperationFeedback'
@@ -6,7 +7,8 @@ import { ImportReview } from './ImportReview'
 import { applyBatch, canCommit, photoTypes, planJobs, yearLabel } from './importQueue'
 import type { Draft, ImportBatch, ImportItem, ImportReceipt, Job, QueueBatch } from './importQueue'
 
-type Props = { cityId: string; cityName: string; albumId?: string; year?: number | null }
+export type ImportLogout = { prompt: Ref<HTMLDialogElement>; confirm: () => void }
+type Props = { cityId: string; cityName: string; albumId?: string; year?: number | null; logout: ImportLogout }
 const stateLabels: Record<string, string> = { pending: '等待上传', receiving: '服务端接收中，请查询状态', staged: '已传输，待保存', committed: '已加入影集', failed: '失败，可重试', discarded: '已废弃' }
 
 function needsUpload(job: Job) {
@@ -14,7 +16,7 @@ function needsUpload(job: Job) {
     job.entries.some((entry) => !['staged', 'committed', 'discarded'].includes(entry.item?.state ?? 'pending'))
 }
 
-export function BatchImport({ cityId, cityName, albumId, year }: Props) {
+export function BatchImport({ cityId, cityName, albumId, year, logout }: Props) {
   const location = useLocation()
   const [search, setSearch] = useSearchParams()
   const [initialQueue] = useState(search.get('queue'))
@@ -34,6 +36,9 @@ export function BatchImport({ cityId, cityName, albumId, year }: Props) {
   const previousFocus = useRef<HTMLElement | null>(null)
   const hasLocalFiles = draft.length > 0 || jobs.some((job) =>
     !job.canceled && (!job.batch || job.batch.state === 'open') && job.entries.some((entry) => entry.file))
+  const draftWarning = locked
+    ? '离开后，未登记的文件需重新整理，未传完的原图需重新选择。已登记的批次可以从当前队列地址恢复。'
+    : '离开后，这次选择的照片、年份和顺序都需要重新整理。'
   const blocker = useBlocker(({ currentLocation, nextLocation }) =>
     hasLocalFiles && currentLocation.pathname !== nextLocation.pathname)
   const publish = () => { if (alive.current) setJobs([...jobsRef.current]) }
@@ -309,9 +314,19 @@ export function BatchImport({ cityId, cityName, albumId, year }: Props) {
   return <section className="batch-import" aria-labelledby="batch-title">
     <div className="page-heading import-heading"><div><h1 id="batch-title">添加照片</h1>
       <p className="muted">保存到：{cityName}{albumId ? ` / ${yearLabel(year ?? null)}` : ' · 按核对后的年份分组'}</p></div><span className="chapter-mark">选照片 → 核对城市和年份 → 保存到影集</span></div>
+    {/* During a transfer, logout must still cancel requests immediately. */}
+    {hasLocalFiles && !busy && <dialog className="note-leave draft-logout" ref={logout.prompt}
+      aria-labelledby="draft-logout-title" aria-describedby="draft-logout-warning">
+      <strong id="draft-logout-title">还有未保存的导入草稿，要退出登录吗？</strong>
+      <p id="draft-logout-warning">{draftWarning}</p>
+      <form method="dialog" className="upload-actions">
+        <button className="primary-button" type="submit">继续整理</button>
+        <button className="quiet-button" type="button" onClick={logout.confirm}>放弃草稿并退出</button>
+      </form>
+    </dialog>}
     {blocker.state === 'blocked' && <div className="note-leave" role="alert">
       <strong>要离开添加照片吗？</strong>
-      <p>{locked ? '离开后，未登记的文件需重新整理，未传完的原图需重新选择。已登记的批次可以从当前队列地址恢复。' : '离开后，这次选择的照片、年份和顺序都需要重新整理。'}</p>
+      <p>{draftWarning}</p>
       <div className="upload-actions"><button ref={keepEditing} className="primary-button" onClick={() => { blocker.reset(); previousFocus.current?.focus() }}>继续整理</button>
         <button className="quiet-button" onClick={() => blocker.proceed()}>放弃草稿</button></div>
     </div>}

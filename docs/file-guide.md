@@ -81,14 +81,14 @@
 | [src/features/albums/types.ts](../frontend/src/features/albums/types.ts) | 城市、城市相册聚合、年份影集、个人地图统计、游标分页和页面位置记忆类型 |
 | [src/features/account/PasswordChange.tsx](../frontend/src/features/account/PasswordChange.tsx) | 当前/新/确认密码表单、字段错误、账号预检、15 秒等待及未知结果转登录核对 |
 | [src/features/imports/UploadPanel.tsx](../frontend/src/features/imports/UploadPanel.tsx) | 旧 ?import= 单张任务恢复、原图校验/保存、重试/取消，更新查询参数保留返回来源 |
-| [src/features/imports/BatchImport.tsx](../frontend/src/features/imports/BatchImport.tsx) | 统一添加照片页面，管理草稿离开提醒、快捷保存、分步上传、队列恢复和按批重试 |
+| [src/features/imports/BatchImport.tsx](../frontend/src/features/imports/BatchImport.tsx) | 添加照片、切页与退出时的草稿提醒、快捷保存、分步上传、队列恢复和按批重试 |
 | [src/features/imports/ImportReview.tsx](../frontend/src/features/imports/ImportReview.tsx) | 选择与拖入原图、年份和顺序核对、宽屏表格与窄屏逐张卡片 |
 | [src/features/imports/importQueue.ts](../frontend/src/features/imports/importQueue.ts) | 文件编号/年份解析、批次拆分、队列数据和提交规则 |
 | [src/features/photos/PhotoGallery.tsx](../frontend/src/features/photos/PhotoGallery.tsx) | 图库分页与空态引导、卡片更多操作、完整文件名/像素原图层、前后浏览、排序和封面选择 |
 | [src/features/photos/OriginalImage.tsx](../frontend/src/features/photos/OriginalImage.tsx) | 视野附近按需取原图，取消请求和释放 Blob URL/图片资源 |
 | [src/features/photos/NoteEditor.tsx](../frontend/src/features/photos/NoteEditor.tsx) | 照片文字编辑、草稿离开提醒和版本冲突处理 |
 | [src/features/photos/MovePhoto.tsx](../frontend/src/features/photos/MovePhoto.tsx) | 目标城市/年份选择、创建目标影集、确认跨影集移动 |
-| [src/features/photos/Duplicates.tsx](../frontend/src/features/photos/Duplicates.tsx) | 本影集同内容照片的分组分页与逐份查看，不自动删除 |
+| [src/features/photos/Duplicates.tsx](../frontend/src/features/photos/Duplicates.tsx) | 同内容照片分组、组内原图浏览和失效后的列表核对 |
 | [src/features/photos/photos.ts](../frontend/src/features/photos/photos.ts) | 照片、文字、分页和详情的 TypeScript 数据类型 |
 | [src/features/map/CityMap.tsx](../frontend/src/features/map/CityMap.tsx) | 中国全市级 SVG、省界及状态市界、南海附图、顶部搜索/缩放与更多工具、小城快捷定位/选中卡、拖缩与返回视角；触摸滚页和移动切换 |
 | [src/features/map/mapGeometry.ts](../frontend/src/features/map/mapGeometry.ts) | 经纬度投影、屏幕坐标换算、WKT 边界解析和 SVG 路径生成 |
@@ -149,7 +149,7 @@
 | [src/city_memories/province_centers.py](../backend/src/city_memories/province_centers.py) | 各省级地区默认城市的稳定业务 ID 与明确拼音排序键，不改城市目录或状态 |
 | [src/city_memories/imports.py](../backend/src/city_memories/imports.py) | 导入批次、上传租约、内容接收、幂等提交、取消及队列查询 |
 | [src/city_memories/storage.py](../backend/src/city_memories/storage.py) | 私有原图/暂存文件的校验、路径边界与文件操作 |
-| [src/city_memories/photos.py](../backend/src/city_memories/photos.py) | 照片详情、分页、前后位置与原图访问授权 |
+| [src/city_memories/photos.py](../backend/src/city_memories/photos.py) | 照片列表分页、详情及影集或重复组内的前后位置 |
 | [src/city_memories/editing.py](../backend/src/city_memories/editing.py) | 纯文本更新、版本检查和事务内排序 |
 | [src/city_memories/organizing.py](../backend/src/city_memories/organizing.py) | 跨影集移动和重复内容分组 |
 | [src/city_memories/trash.py](../backend/src/city_memories/trash.py) | 软删除、30 天回收站、恢复和期限检查 |
@@ -234,6 +234,7 @@
 | [reports/2026-12-27-v2-home.md](reports/2026-12-27-v2-home.md) | 首页交互验收、首屏布局问题和入口耗时对照 |
 | [reports/2026-12-27-v2-browsing.md](reports/2026-12-27-v2-browsing.md) | V2-04 浏览细节验收、分页与返回问题复现 |
 | [reports/2026-12-27-v2-overall.md](reports/2026-12-27-v2-overall.md) | V2 整体功能验收、相册与地图联动、备份恢复和遗留问题 |
+| [reports/2026-12-27-v2-safety.md](reports/2026-12-27-v2-safety.md) | V2 第一阶段修复与复测，覆盖重复组浏览和导入草稿保护 |
 | [reports/maintenance-log.md](reports/maintenance-log.md) | 维护记录、改名兼容约定与验证摘要 |
 
 ## 独立验证工具

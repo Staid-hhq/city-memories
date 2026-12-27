@@ -300,6 +300,8 @@ form input::placeholder { color: #b1a494; font-size: 13px; }
 .note-editor textarea { display: block; width: 100%; min-height: 110px; resize: vertical; padding: 14px; border: 1px solid #d1bfa6; border-radius: 7px; font-family: inherit; font-size: 14px; line-height: 1.8; color: #594b3a; background: #fffdf9; }
 .photo-viewer .note-editor .scope-note { text-align: left; }
 .note-conflict, .note-leave { padding: 18px; margin-top: 18px; border: 1px solid #cbaa7a; background: #f4ebd9; border-radius: 8px; font-size: 13px; line-height: 1.8; }
+.draft-logout { margin: auto; width: min(420px, 92vw); color: var(--ink); }
+.draft-logout::backdrop { background: rgb(19 33 45 / 45%); }
 .note-conflict h4 { margin: 0; font-size: 14px; }
 .move-link { display: inline-block; margin: 12px 6px; color: #8b603e; font-size: 13px; text-underline-offset: 4px; }
 .move-summary { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 24px; margin: 24px 0; padding: 22px; background: #fffcf5; border: 1px solid #e2d4bd; border-radius: 10px; }

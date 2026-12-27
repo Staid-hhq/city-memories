@@ -1,6 +1,6 @@
 """Read-only photo browsing with account- and album-version-bound pagination."""
 
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Query, Request
 from pydantic import BaseModel
@@ -123,6 +123,7 @@ def photo_detail(
     user: CurrentUser,
     album_id: Annotated[str | None, Query(max_length=36)] = None,
     expected_album_revision: Annotated[int | None, Query(ge=1)] = None,
+    scope: Literal["album", "duplicates"] = "album",
 ):
     with request.app.state.auth.sessions() as db:
         photo = db.scalar(
@@ -142,6 +143,9 @@ def photo_detail(
             Photo.owner_id == user.id,
             Photo.state == "active",
         )
+        if scope == "duplicates":
+            # Match the duplicate list across page boundaries, without exposing the hash.
+            condition = (*condition, Photo.sha256 == photo.sha256)
         previous = db.scalar(
             select(Photo.id)
             .where(*condition, Photo.position < photo.position)
@@ -154,6 +158,8 @@ def photo_detail(
             .order_by(Photo.position)
             .limit(1)
         )
+        if scope == "duplicates" and previous is None and following is None:
+            raise not_found()
         return {
             "data": {
                 **photo_view(photo),

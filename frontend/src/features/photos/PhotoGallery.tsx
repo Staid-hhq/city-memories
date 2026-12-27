@@ -43,7 +43,8 @@ function PhotoActions({ albumId, photo, disabled }: { albumId: string; photo: Ph
   </div>
 }
 
-export function PhotoViewer({ photoId, albumId, initialRevision, close, navigate, onNoteSaved }: {
+export function PhotoViewer({ photoId, albumId, duplicateGroup, initialRevision, close, navigate, onNoteSaved }: {
+  duplicateGroup?: { recheck: () => void }
   photoId: string; albumId: string; initialRevision?: number; close: () => void; navigate: (id: string) => void; onNoteSaved: (note: Note) => void
 }) {
   const location = useLocation()
@@ -53,6 +54,8 @@ export function PhotoViewer({ photoId, albumId, initialRevision, close, navigate
   const [attempt, setAttempt] = useState(0)
   const data = read.id === photoId ? read.data : undefined
   const error = read.id === photoId ? read.error : undefined
+  const inGroup = !!duplicateGroup
+  const missingCopy = inGroup && error instanceof ApiError && error.status === 404
   useEffect(() => {
     const element = dialog.current!
     const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null
@@ -70,13 +73,14 @@ export function PhotoViewer({ photoId, albumId, initialRevision, close, navigate
   useEffect(() => {
     const controller = new AbortController()
     const query = new URLSearchParams({ album_id: albumId })
+    if (inGroup) query.set('scope', 'duplicates')
     if (revision.current !== undefined) query.set('expected_album_revision', String(revision.current))
     void api<Detail>(`/photos/${encodeURIComponent(photoId)}?${query}`, { signal: controller.signal }).then((value) => {
       revision.current = value.album_revision
       setRead({ id: photoId, data: value })
     }).catch((reason) => { if (!isAbort(reason)) setRead({ id: photoId, error: reason }) })
     return () => controller.abort()
-  }, [photoId, albumId, attempt])
+  }, [photoId, albumId, inGroup, attempt])
   function retry() {
     if (changed(error)) revision.current = undefined
     setRead({ id: photoId }); setAttempt((value) => value + 1)
@@ -92,12 +96,16 @@ export function PhotoViewer({ photoId, albumId, initialRevision, close, navigate
     if (event.key === 'ArrowLeft' && data.previous_photo_id) { event.preventDefault(); turn(data.previous_photo_id) }
     if (event.key === 'ArrowRight' && data.next_photo_id) { event.preventDefault(); turn(data.next_photo_id) }
   }}>
-    <header className="viewer-header"><div><p className="eyebrow">ORIGINAL · 原图</p><h2 id="viewer-title">{data?.original_filename ?? '查看原图'}</h2></div>
+    <header className="viewer-header"><div><p className="eyebrow">{inGroup ? '重复照片 · 仅在本组内浏览' : 'ORIGINAL · 原图'}</p><h2 id="viewer-title">{data?.original_filename ?? '查看原图'}</h2></div>
       <button className="quiet-button" autoFocus onClick={close}>关闭原图</button></header>
     {!data && !error && <p className="viewer-message" role="status">正在读取照片资料…</p>}
-    {error !== undefined && <div className="viewer-message" role="alert"><p>{errorMessage(error)}</p>
-      <button className="quiet-button" onClick={retry}>{changed(error) ? '重新核对照片' : '重试读取照片资料'}</button>
-      {changed(error) && <Link className="move-link" to={`/albums/${albumId}/move/${photoId}`} state={location.state}>核对照片当前位置</Link>}</div>}
+    {error !== undefined && <div className="viewer-message" role="alert">
+      <p>{missingCopy ? '这张照片已不在当前影集的重复组中。' : errorMessage(error)}</p>
+      {duplicateGroup && (missingCopy || changed(error))
+        ? <button className="quiet-button" onClick={duplicateGroup.recheck}>重新核对重复列表</button>
+        : <button className="quiet-button" onClick={retry}>{changed(error) ? '重新核对照片' : '重试读取照片资料'}</button>}
+      {!inGroup && changed(error) && <Link className="move-link" to={`/albums/${albumId}/move/${photoId}`} state={location.state}>核对照片当前位置</Link>}
+    </div>}
     {data && <>
       <div className="viewer-image"><OriginalImage key={data.id} photoId={data.id} alt={`原图：${data.original_filename}`} immediate retryable /></div>
       <nav className="viewer-navigation" aria-label="照片前后浏览">
