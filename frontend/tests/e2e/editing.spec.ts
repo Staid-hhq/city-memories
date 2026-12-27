@@ -234,3 +234,66 @@ test('文字保存中另一窗口退出，草稿和晚到响应不残留到登�
   await expect(page.getByLabel('照片文字', { exact: true })).toHaveCount(0)
   await other.close()
 })
+
+test('排序后封面标记无需刷新即与影集一致，自动跟随首图，手选保持不变', async ({ page, context }) => {
+  // The city card uses the most recent year with photos.
+  const album = await enter(page, 2062)
+  const [first, second, third, chosen] = (await rows(page, album)).items
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  async function moveFirstToEnd(id: string, next: string, cover: string) {
+    await button('整理顺序').click()
+    await card(page, id).getByRole('button', { name: '置底', exact: true }).click()
+    await expect(page.locator('.photo-card').first()).toHaveAttribute('data-photo-id', next)
+    await button('完成排序').click()
+    await button('更换封面').click()
+    await expect(card(page, cover).getByText('当前封面', { exact: true })).toBeVisible()
+    await expect(page.getByText('当前封面', { exact: true })).toHaveCount(1)
+    const detail = (await (await page.request.get(`/api/v1/albums/${album}`)).json()).data
+    expect(detail.cover_photo_id).toBe(cover)
+  }
+
+  const library = await context.newPage()
+  await library.goto('/albums')
+  const coverImage = library.locator(`.city-album-card[href="/cities/${city}"] img`)
+  await expect(coverImage).toBeVisible()
+  const newCover = library.waitForResponse(`**/api/v1/photos/${second.id}/original`)
+  await moveFirstToEnd(first.id, second.id, second.id)
+  expect((await newCover).ok()).toBe(true)
+  await expect(coverImage).toBeVisible()
+  await library.close()
+  await button(`设为影集封面：${chosen.original_filename}`).click()
+  await expect(card(page, chosen.id).getByText('当前封面', { exact: true })).toBeVisible()
+  await button('完成封面选择').click()
+  await page.setViewportSize({ width: 375, height: 812 })
+  await moveFirstToEnd(second.id, third.id, chosen.id)
+  await button('恢复自动封面').click()
+  await expect(card(page, third.id).getByText('当前封面', { exact: true })).toBeVisible()
+  await button('完成封面选择').click()
+
+  // A successful reorder followed by a failed cover read must not replay the write.
+  await button('整理顺序').click()
+  let writes = 0
+  page.on('request', request => {
+    if (request.method() === 'POST' && request.url().endsWith(`/albums/${album}/reorder`)) writes++
+  })
+  const path = `**/api/v1/albums/${album}`
+  const beforeSort = await (await page.request.get(`/api/v1/albums/${album}`)).json()
+  await page.route(path, route => route.abort('failed'))
+  await card(page, third.id).getByRole('button', { name: '置底', exact: true }).click()
+  await expect(page.getByText(/排序已保存，但列表刷新失败/)).toBeVisible()
+  await expect(card(page, third.id).getByRole('button', { name: '置底', exact: true })).toBeDisabled()
+  const saved = await rows(page, album)
+  expect(saved.items.at(-1)?.id).toBe(third.id)
+  await page.unroute(path)
+  // An old album response must not be paired with the new photo order.
+  await page.route(path, route => route.fulfill({ json: beforeSort }), { times: 1 })
+  await button('重新加载照片列表').click()
+  await expect(page.getByRole('alert')).toContainText('影集已有更新')
+  await expect(page.getByText('当前封面', { exact: true })).toHaveCount(0)
+  await button('重新加载照片列表').click()
+  await expect(page.locator('.photo-card').first()).toHaveAttribute('data-photo-id', chosen.id)
+  await button('更换封面').click()
+  await expect(card(page, chosen.id).getByText('当前封面', { exact: true })).toBeVisible()
+  expect((await rows(page, album)).album_revision).toBe(saved.album_revision)
+  expect(writes).toBe(1)
+})

@@ -1,14 +1,33 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
-import { Link, useLocation, useSearchParams } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { api, ApiError, errorMessage, isAbort } from '../../shared/api'
 import { OperationFeedback } from '../../shared/OperationFeedback'
+import { PageRetry } from '../albums/PageResults'
 import { OriginalImage } from './OriginalImage'
 import { NoteEditor } from './NoteEditor'
+import { usePhotoNavigation } from './usePhotoNavigation'
 import type { Detail, Note, Photo, PhotoPage } from './photos'
 import type { Album } from '../albums/types'
 
 const changed = (error: unknown) => error instanceof ApiError && error.code === 'ALBUM_CHANGED'
 type CoverFeedback = { tone: 'progress' | 'success' | 'warning'; title: string; message: string; detail?: string; needsReview?: boolean }
+
+// Sorting and changing the cover both invalidate the previous page cursors.
+async function readPhotoWindow(albumId: string, count: number, signal: AbortSignal) {
+  const path = `/albums/${albumId}/photos`
+  let page = await api<PhotoPage>(path, { signal })
+  while (page.next_cursor && page.items.length < count) {
+    const next = await api<PhotoPage>(`${path}?cursor=${encodeURIComponent(page.next_cursor)}`, { signal })
+    page = { ...next, items: [...page.items, ...next.items] }
+  }
+  return page
+}
+
+function checkRevision(album: Album, page: PhotoPage) {
+  if (album.revision !== page.album_revision) {
+    throw new ApiError(409, 'ALBUM_CHANGED', '影集已有更新，请重新核对封面和照片列表。')
+  }
+}
 
 function PhotoActions({ albumId, photo, disabled }: { albumId: string; photo: Photo; disabled: boolean }) {
   const location = useLocation()
@@ -47,7 +66,9 @@ export function PhotoViewer({ photoId, albumId, duplicateGroup, initialRevision,
   duplicateGroup?: { recheck: () => void }
   photoId: string; albumId: string; initialRevision?: number; close: () => void; navigate: (id: string) => void; onNoteSaved: (note: Note) => void
 }) {
-  const location = useLocation()
+  // Move and trash pages may open a photo directly later, even in the same album.
+  const linkState = { ...useLocation().state }
+  delete linkState.photoList
   const dialog = useRef<HTMLDialogElement | null>(null)
   const revision = useRef(initialRevision)
   const [read, setRead] = useState<{ id: string; data?: Detail; error?: unknown }>({ id: photoId })
@@ -104,7 +125,7 @@ export function PhotoViewer({ photoId, albumId, duplicateGroup, initialRevision,
       {duplicateGroup && (missingCopy || changed(error))
         ? <button className="quiet-button" onClick={duplicateGroup.recheck}>重新核对重复列表</button>
         : <button className="quiet-button" onClick={retry}>{changed(error) ? '重新核对照片' : '重试读取照片资料'}</button>}
-      {!inGroup && changed(error) && <Link className="move-link" to={`/albums/${albumId}/move/${photoId}`} state={location.state}>核对照片当前位置</Link>}
+      {!inGroup && changed(error) && <Link className="move-link" to={`/albums/${albumId}/move/${photoId}`} state={linkState}>核对照片当前位置</Link>}
     </div>}
     {data && <>
       <div className="viewer-image"><OriginalImage key={data.id} photoId={data.id} alt={`原图：${data.original_filename}`} immediate retryable /></div>
@@ -116,8 +137,8 @@ export function PhotoViewer({ photoId, albumId, duplicateGroup, initialRevision,
       <p className="viewer-filename">原文件：{data.original_filename}</p>
       <p className="viewer-metadata">{data.width} × {data.height} 像素 · {(data.byte_size / 1024 / 1024).toFixed(2)} MiB · 原始文件，未压缩</p>
       <NoteEditor key={data.id} initial={data} onSaved={(note) => { setRead({ id: data.id, data: { ...data, ...note } }); onNoteSaved(note) }} />
-      <Link className="move-link" to={`/albums/${albumId}/move/${data.id}`} state={location.state}>移动到其他影集</Link>
-      <Link className="trash-link" to={`/albums/${albumId}/trash/${data.id}`} state={location.state}>移入回收站</Link>
+      <Link className="move-link" to={`/albums/${albumId}/move/${data.id}`} state={linkState}>移动到其他影集</Link>
+      <Link className="trash-link" to={`/albums/${albumId}/trash/${data.id}`} state={linkState}>移入回收站</Link>
     </>}
     <p className="scope-note">编辑框外可用左右方向键切换，Esc 关闭；未保存文字离开前需要确认。</p>
   </dialog>
@@ -125,11 +146,10 @@ export function PhotoViewer({ photoId, albumId, duplicateGroup, initialRevision,
 
 export function PhotoGallery({ albumId, savedPhotoId, onRead, coverPhotoId, onAlbumChanged }: {
   albumId: string; savedPhotoId: string | null; onRead: (count: number, revision: number) => void
-  coverPhotoId?: string | null; onAlbumChanged?: (album: Album) => void
+  coverPhotoId: string | null; onAlbumChanged: (album: Album) => void
 }) {
   const location = useLocation()
-  const [search, setSearch] = useSearchParams()
-  const photoId = search.get('photo')
+  const { photoId, open, close } = usePhotoNavigation()
   const [data, setData] = useState<PhotoPage | null>(null)
   const [busy, setBusy] = useState(true)
   const [error, setError] = useState<unknown>()
@@ -152,12 +172,14 @@ export function PhotoGallery({ albumId, savedPhotoId, onRead, coverPhotoId, onAl
     request.current?.abort(); request.current = controller
     void Promise.all([
       api<PhotoPage>(`/albums/${albumId}/photos`, { signal: controller.signal }),
-      reload > 0 && onAlbumChanged ? api<Album>(`/albums/${albumId}`, { signal: controller.signal }) : Promise.resolve(null),
+      reload > 0 ? api<Album>(`/albums/${albumId}`, { signal: controller.signal }) : Promise.resolve(null),
     ]).then(([value, album]) => {
+      if (controller.signal.aborted) return
+      if (album) checkRevision(album, value)
       setData(value); setError(undefined)
       setOrderBlocked(false)
-      onRead(value.photo_count, value.album_revision)
-      if (album) onAlbumChanged?.(album)
+      if (album) onAlbumChanged(album)
+      else onRead(value.photo_count, value.album_revision)
       if (coverRechecking.current) {
         coverRechecking.current = false
         setCoverFeedback({ tone: 'success', title: '封面状态已核对', message: '已重新核对封面和照片列表，可以继续选择封面。' })
@@ -175,12 +197,6 @@ export function PhotoGallery({ albumId, savedPhotoId, onRead, coverPhotoId, onAl
     return () => controller.abort()
   }, [albumId, reload, onRead, onAlbumChanged])
   useEffect(() => () => { request.current?.abort(); coverRequest.current?.abort() }, [])
-  // Never mutate the current search object: navigation can be blocked by a draft.
-  const close = useCallback(() => setSearch((value) => { const next = new URLSearchParams(value); next.delete('photo'); return next }, { replace: true, state: location.state }), [setSearch, location.state])
-  function open(id: string, replace = false) {
-    if (busy || coverBusy) return
-    setSearch((value) => { const next = new URLSearchParams(value); next.set('photo', id); return next }, { replace, state: location.state })
-  }
   const noteSaved = useCallback((note: Note) => {
     setData((current) => current ? { ...current, items: current.items.map((photo) => photo.id === note.id ? { ...photo, revision: note.revision, has_note: note.has_note } : photo) } : null)
   }, [])
@@ -197,6 +213,7 @@ export function PhotoGallery({ albumId, savedPhotoId, onRead, coverPhotoId, onAl
     finally { if (!controller.signal.aborted) setBusy(false) }
   }
   function refresh() {
+    setOrderStatus(''); setMovedId(null)
     coverRechecking.current = !!coverFeedback?.needsReview
     setCoverFeedback(coverRechecking.current ? { tone: 'progress', title: '正在核对封面', message: '正在重新读取封面和照片列表…' } : null)
     setBusy(true); setError(undefined); setData(null); setReload((value) => value + 1)
@@ -216,16 +233,10 @@ export function PhotoGallery({ albumId, savedPhotoId, onRead, coverPhotoId, onAl
         body: JSON.stringify({ photo_id: id, expected_revision: data.album_revision }),
       })
       committed = true
-      onAlbumChanged?.(album)
       setCoverFeedback({ tone: 'progress', title: '封面已保存', message: '正在更新照片列表，请稍候…' })
-      // Cover changes share the album revision with ordering. Replace the old
-      // signed cursor too, while retaining the window the user already opened.
-      let fresh = await api<PhotoPage>(`/albums/${albumId}/photos`, { signal: controller.signal })
-      while (fresh.next_cursor && fresh.items.length < data.items.length) {
-        const next = await api<PhotoPage>(`/albums/${albumId}/photos?cursor=${encodeURIComponent(fresh.next_cursor)}`, { signal: controller.signal })
-        fresh = { ...next, items: [...fresh.items, ...next.items] }
-      }
-      setData(fresh); onRead(fresh.photo_count, fresh.album_revision)
+      const fresh = await readPhotoWindow(albumId, data.items.length, controller.signal)
+      checkRevision(album, fresh)
+      setData(fresh); onAlbumChanged(album)
       setCoverFeedback({ tone: 'success', title: id ? '封面设置成功' : '自动封面已启用', message: id ? '封面已更新，照片顺序和原图保持不变。' : '已恢复自动封面，按影集顺序选择第一张有效照片。', detail: filename ? `所选照片：${filename}` : undefined })
     } catch (reason) {
       if (!isAbort(reason)) {
@@ -262,16 +273,17 @@ export function PhotoGallery({ albumId, savedPhotoId, onRead, coverPhotoId, onAl
         body: JSON.stringify({ photo_id: photo.id, before_photo_id: anchor, expected_album_revision: data.album_revision }),
       })
       committed = true
+      // The first photo is only the cover in automatic mode. Read the actual
+      // preference together with the sorted photos before enabling edits again.
+      const [album, fresh] = await Promise.all([
+        api<Album>(`/albums/${albumId}`, { signal: controller.signal }),
+        readPhotoWindow(albumId, data.items.length, controller.signal),
+      ])
+      if (controller.signal.aborted) return
+      checkRevision(album, fresh)
+      setData(fresh); onAlbumChanged(album)
       setOrderStatus(result.changed ? `顺序已保存：${context}。原图和文字保持不变。` : '顺序未变化，无需重复移动。')
       setMovedId(photo.id)
-      // Re-read only the previously loaded window. The server, not this partial
-      // list, owns the complete ordering and neighbors across page boundaries.
-      let fresh = await api<PhotoPage>(`/albums/${albumId}/photos`, { signal: controller.signal })
-      while (fresh.next_cursor && fresh.items.length < data.items.length) {
-        const next = await api<PhotoPage>(`/albums/${albumId}/photos?cursor=${encodeURIComponent(fresh.next_cursor)}`, { signal: controller.signal })
-        fresh = { ...next, items: [...fresh.items, ...next.items] }
-      }
-      setData(fresh); onRead(fresh.photo_count, fresh.album_revision)
       requestAnimationFrame(() => { if (focus?.isConnected) focus.focus({ preventScroll: true }); else section.current?.focus({ preventScroll: true }) })
     } catch (reason) {
       if (!isAbort(reason)) {
@@ -294,8 +306,8 @@ export function PhotoGallery({ albumId, savedPhotoId, onRead, coverPhotoId, onAl
     </OperationFeedback>}
     {sorting && <p className="scope-note">拖动手柄到目标照片上方，或使用前移/后移、置顶/置底。操作针对完整影集，跨分页有效；每次成功后立即保存。需要更多目标时先加载下一批照片。</p>}
     {orderStatus && <div className="order-status" role="status"><p>{orderStatus}</p>{movedId && <button className="quiet-button" disabled={busy || coverBusy} onClick={() => open(movedId)}>查看刚调整的照片</button>}</div>}
-    {error !== undefined && <div className="load-error" role="alert"><p>{errorMessage(error)}</p>
-      {(!data || changed(error) || orderBlocked) && <button className="quiet-button" disabled={busy} onClick={refresh}>重新加载照片列表</button>}</div>}
+    {error !== undefined && (!data || orderBlocked) &&
+      <PageRetry error={error} label="重新加载照片列表" disabled={busy} retry={refresh} />}
     {!data && busy && <p role="status">正在读取照片列表…</p>}
     {data && data.items.length === 0 && <div className="album-empty photo-empty"><h3>把这座城市的第一段回忆放进来。</h3><p>一次选择一张或多张照片，核对后保存到这个年份影集。</p><Link className="primary-button add-photos" to={`/albums/${albumId}/import`} state={location.state}>选择第一张照片</Link></div>}
     {data && <div className="photo-grid">{data.items.map((photo, index) => <article className={`photo-card${dropTarget === photo.id ? ' drop-target' : ''}`} key={photo.id} data-photo-id={photo.id}
@@ -318,10 +330,13 @@ export function PhotoGallery({ albumId, savedPhotoId, onRead, coverPhotoId, onAl
         <button className="quiet-button" disabled={busy || orderBlocked || index === 0} onClick={() => void reorder(photo, 'first')}>置顶</button>
         <button className="quiet-button" disabled={busy || orderBlocked || index === data.photo_count - 1} onClick={() => void reorder(photo, 'last')}>置底</button>
       </div>}
-      {choosingCover && <div className="cover-choice">{coverPhotoId === photo.id && <span>当前封面</span>}<button className="quiet-button" aria-label={`设为影集封面：${photo.original_filename}`} disabled={busy || coverBusy || orderBlocked} onClick={() => void selectCover(photo.id)}>{coverBusy ? '正在保存…' : '设为封面'}</button></div>}
+      {choosingCover && <div className="cover-choice">{!orderBlocked && coverPhotoId === photo.id && <span>当前封面</span>}<button className="quiet-button" aria-label={`设为影集封面：${photo.original_filename}`} disabled={busy || coverBusy || orderBlocked} onClick={() => void selectCover(photo.id)}>{coverBusy ? '正在保存…' : '设为封面'}</button></div>}
     </article>)}</div>}
-    {data?.next_cursor && <button className="quiet-button more-button" disabled={busy || coverBusy || changed(error) || orderBlocked} onClick={() => void more()}>{busy ? '正在读取…' : error ? '重试加载更多照片' : '加载更多照片'}</button>}
+    {data?.next_cursor && (error !== undefined && !orderBlocked
+      ? <PageRetry error={error} label={changed(error) ? '重新加载照片列表' : '重试加载更多照片'}
+          disabled={busy || coverBusy} retry={changed(error) ? refresh : more} />
+      : <button className="quiet-button more-button" disabled={busy || coverBusy || orderBlocked} onClick={() => void more()}>{busy ? '正在读取…' : '加载更多照片'}</button>)}
     {data && !data.next_cursor && data.items.length > 0 && <p className="gallery-end">这一年的回忆，都收在这里了。</p>}
-    {photoId && <PhotoViewer photoId={photoId} albumId={albumId} initialRevision={data?.album_revision} close={close} navigate={(id) => open(id, true)} onNoteSaved={noteSaved} />}
+    {photoId && <PhotoViewer photoId={photoId} albumId={albumId} initialRevision={data?.album_revision} close={close} navigate={open} onNoteSaved={noteSaved} />}
   </section>
 }

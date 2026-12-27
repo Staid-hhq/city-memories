@@ -151,6 +151,8 @@ form input::placeholder { color: #b1a494; font-size: 13px; }
 .album-empty button:disabled { cursor: not-allowed; }
 .more-button { display: block; margin: 24px auto 0; }
 .load-error { padding: 24px; background: #faeee5; border-radius: 10px; font-size: 14px; line-height: 1.8; }
+.page-retry { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: center; margin-block: 16px; padding: 16px; scroll-margin-block: 12px; }
+.page-retry p { margin: 0; }
 .operation-feedback { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; align-items: start; margin: 16px 0; padding: 16px 18px; border: 1px solid #d6e1d8; border-radius: 9px; color: var(--ink); background: #f5f8f5; }
 .operation-feedback-mark { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; color: #466550; background: #e5ede7; font: 600 17px/1 system-ui, sans-serif; }
 .operation-feedback-content { min-width: 0; }

@@ -136,6 +136,49 @@ test('分页、视野原图卸载、跨页前后浏览、Esc 和浏览器返回�
   expect(errors).toEqual([])
 })
 
+test('原图历史只保留一次打开，连续关闭后一步返回年份列表，直达关闭留在影集', async ({ page }) => {
+  await enterAlbum(page)
+  const albumUrl = page.url()
+  const first = page.getByRole('button', { name: '查看原图：journey-01.png', exact: true })
+  const close = page.getByRole('button', { name: '关闭原图', exact: true })
+  let directUrl = ''
+  for (const action of ['关闭原图', 'Escape', '关闭原图']) {
+    await first.click()
+    await loadedViewer(page, 'journey-01.png')
+    await page.keyboard.press('ArrowRight')
+    await loadedViewer(page, 'journey-02.png')
+    directUrl = page.url()
+    if (action === 'Escape') await page.keyboard.press('Escape')
+    else await close.click()
+    await expect(page).toHaveURL(albumUrl)
+    await expect(first).toBeFocused()
+  }
+  await page.goForward()
+  await loadedViewer(page, 'journey-02.png')
+  await page.reload()
+  await loadedViewer(page, 'journey-02.png')
+  await close.click()
+  await expect(page).toHaveURL(albumUrl)
+  await page.goBack()
+  const albumLink = page.getByRole('link', { name: '深圳市，2035 年，27 张照片，打开相册', exact: true })
+  await expect(albumLink).toBeVisible()
+
+  await page.setViewportSize({ width: 375, height: 812 })
+  await albumLink.click()
+  await first.click()
+  await loadedViewer(page, 'journey-01.png')
+  await close.click()
+  await expect(page).toHaveURL(albumUrl)
+  await page.goBack()
+  await expect(albumLink).toBeVisible()
+
+  await page.goto(directUrl)
+  await loadedViewer(page, 'journey-02.png')
+  await close.click()
+  await expect(page).toHaveURL(albumUrl)
+  await expect(first).toBeVisible()
+})
+
 test('列表、续页、详情和原图失败均能重试且不冒充空影集', async ({ page }) => {
   await login(page)
   const years = await page.request.get('/api/v1/cities/a03b8f10-06dd-4b56-aef1-33cfc3696301/albums')
@@ -150,6 +193,8 @@ test('列表、续页、详情和原图失败均能重试且不冒充空影集',
   await page.route('**/api/v1/albums/*/photos?cursor=*', (route) => route.abort('failed'))
   await page.getByRole('button', { name: '加载更多照片', exact: true }).click()
   await expect(page.getByRole('alert')).toContainText('暂时连接不上服务')
+  await expect(page.getByRole('alert')).toBeInViewport({ ratio: 1 })
+  await expect(page.getByRole('button', { name: '重试加载更多照片', exact: true })).toBeInViewport({ ratio: 1 })
   await expect(page.locator('.photo-card')).toHaveCount(24)
   await page.unroute('**/api/v1/albums/*/photos?cursor=*')
   await page.getByRole('button', { name: '重试加载更多照片', exact: true }).click()

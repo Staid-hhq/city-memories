@@ -64,7 +64,7 @@ test('360px 首屏显示城市封面和城市名，筛选默认收起时仍可�
   await expect(filterToggle).toHaveAttribute('aria-expanded', 'false')
 })
 
-test('城市相册与年份影集分别分页、失败重试及两级返回已读位置', async ({ page }, info) => {
+test('城市相册与年份影集分别分页、分页反馈、失败重试及两级返回已读位置', async ({ page }, info) => {
   await login(page, 'Albums_One')
   const headers = await token(page)
   const catalog = (await read(page, '/cities?limit=100')).items as { id: string; name: string }[]
@@ -105,14 +105,23 @@ test('城市相册与年份影集分别分页、失败重试及两级返回已�
   await expect.poll(async () => Math.abs(await page.evaluate(() => window.scrollY) - cityScroll)).toBeLessThan(3)
   await page.getByRole('link', { name: '← 返回我的相册', exact: true }).click()
   await expect(page.locator('.city-album-card')).toHaveCount(24)
-  await page.route('**/api/v1/me/city-albums?cursor=*', route => route.abort('failed'))
-  await page.getByRole('button', { name: '加载更多相册', exact: true }).click()
-  await expect(page.getByRole('alert')).toContainText('暂时连接不上服务')
-  await expect(page.locator('.album-card')).toHaveCount(24)
-  await page.unroute('**/api/v1/me/city-albums?cursor=*')
-  await page.getByRole('button', { name: '重试加载更多相册', exact: true }).click()
-  await expect(page.locator('.album-card')).toHaveCount(27)
-  expect(new Set(await page.locator('.city-album-card').evaluateAll(cards => cards.map(card => card.getAttribute('href')))).size).toBe(27)
+  const more = page.getByRole('button', { name: '加载更多相册', exact: true })
+  const retry = page.getByRole('button', { name: '重试加载更多相册', exact: true })
+  for (const [width, height] of [[375, 812], [1280, 800]]) {
+    await page.setViewportSize({ width, height })
+    if (width === 1280) await page.reload()
+    await page.route('**/api/v1/me/city-albums?cursor=*', route => route.abort('failed'))
+    await more.click()
+    await expect(page.getByRole('alert')).toContainText('暂时连接不上服务')
+    await expect(page.getByRole('alert')).toBeInViewport({ ratio: 1 })
+    await expect(retry).toBeInViewport({ ratio: 1 })
+    await expect(more).toHaveCount(0)
+    await expect(page.locator('.album-card')).toHaveCount(24)
+    await page.unroute('**/api/v1/me/city-albums?cursor=*')
+    await retry.click()
+    await expect(page.locator('.album-card')).toHaveCount(27)
+    expect(new Set(await page.locator('.city-album-card').evaluateAll(cards => cards.map(card => card.getAttribute('href')))).size).toBe(27)
+  }
   const last = page.locator('.album-card').last()
   await last.scrollIntoViewIfNeeded()
   const scroll = await page.evaluate(() => window.scrollY)
@@ -127,6 +136,40 @@ test('城市相册与年份影集分别分页、失败重试及两级返回已�
   await expect.poll(async () => Math.abs(await page.evaluate(() => window.scrollY) - scroll)).toBeLessThan(3)
   await page.evaluate(() => window.scrollTo(0, 0))
   await page.screenshot({ path: info.outputPath('library-desktop.png') })
+})
+
+test('年份影集返回时的分页反馈在首屏可见，重试恢复原位置', async ({ page }) => {
+  await login(page, 'Photos_Two')
+  const headers = await token(page)
+  const path = `/cities/${guangzhou}/albums`
+  for (let year = 2026; year <= 2052; year++) {
+    const response = await page.request.post(`/api/v1${path}`, { headers, data: { year } })
+    expect(response.status()).toBe(201)
+  }
+  const nextPage = `**/api/v1${path}?cursor=*`
+  const cards = page.locator('.year-album-card')
+  for (const [width, height] of [[375, 812], [1280, 800]]) {
+    await page.setViewportSize({ width, height })
+    await page.goto(`/cities/${guangzhou}`)
+    await page.getByRole('button', { name: '加载更多', exact: true }).click()
+    await expect(cards).toHaveCount(27)
+    await cards.last().scrollIntoViewIfNeeded()
+    const scroll = await page.evaluate(() => window.scrollY)
+    expect(scroll).toBeGreaterThan(0)
+    await cards.last().click()
+    await expect(page.getByRole('heading', { name: '2026 年', exact: true })).toBeVisible()
+    await page.route(nextPage, route => route.abort('failed'))
+    await page.locator('.back-link').click()
+    await expect(cards).toHaveCount(24)
+    await expect(page.getByRole('alert')).toBeInViewport({ ratio: 1 })
+    const retry = page.getByRole('button', { name: '重新加载年份影集', exact: true })
+    await expect(retry).toBeInViewport({ ratio: 1 })
+    await page.unroute(nextPage)
+    await retry.click()
+    await expect(cards).toHaveCount(27)
+    await expect(cards.last()).toBeInViewport()
+    await expect.poll(async () => Math.abs(await page.evaluate(() => window.scrollY) - scroll)).toBeLessThan(3)
+  }
 })
 
 test('相册空状态、首次加载失败和退出后的迟到响应不会串号', async ({ page }) => {

@@ -184,6 +184,56 @@ test('相册筛选查遍未加载页，组合城市与年份、最近排序、�
   }
 })
 
+test('相册第二页重试恢复筛选、已读城市和原滚动位置', async ({ page }) => {
+  await login(page, 'Batch_Two')
+  const { items } = await read<{ items: City[] }>(page, '/cities?q=省&limit=27')
+  await createAlbums(page, items.map(city => ({ city: city.id, year: 2026 })))
+  const expected = await allAlbums(page, 'q=省&year=2026&sort=recent')
+  expect(expected).toHaveLength(27)
+  const nextPage = (url: URL) => isList(url) && url.searchParams.has('cursor')
+  const target = page.locator('.city-album-card').nth(25)
+  const year = page.getByLabel('筛选相册年份', { exact: true })
+  const sort = page.getByLabel('相册排序', { exact: true })
+  for (const [width, height] of [[375, 812], [1280, 800]]) {
+    await page.setViewportSize({ width, height })
+    await page.goto('/albums')
+    await search(page, '省')
+    if (width === 375) await page.getByRole('button', { name: '筛选', exact: true }).click()
+    await year.selectOption('2026')
+    await sort.selectOption('recent')
+    await page.getByRole('button', { name: '加载更多相册', exact: true }).click()
+    await expect(target).toHaveAttribute('href', `/cities/${expected[25].city.id}`)
+    await target.scrollIntoViewIfNeeded()
+    const scroll = await page.evaluate(() => window.scrollY)
+    expect(scroll).toBeGreaterThan(0)
+    await target.click()
+    await page.route(nextPage, route => width === 375 ? route.abort('failed') :
+      route.fulfill({ status: 503, json: { error: { code: 'UNAVAILABLE', message: '相册暂不可用' } } }))
+    await page.getByRole('link', { name: '← 返回我的相册', exact: true }).click()
+    const retry = page.getByRole('button', { name: '重新加载相册', exact: true })
+    await expect(retry).toBeInViewport({ ratio: 1 })
+    await page.unroute(nextPage)
+    await retry.click()
+    await assertCards(page, expected)
+    await expect(page.getByLabel('搜索相册城市', { exact: true })).toHaveValue('省')
+    await expect(year).toHaveValue('2026')
+    await expect(sort).toHaveValue('recent')
+    await expect(target).toBeInViewport()
+    await expect.poll(async () => Math.abs(await page.evaluate(() => window.scrollY) - scroll)).toBeLessThan(3)
+
+    // A failed background refresh leaves the cards mounted. Retrying must
+    // still use the original position, not the position of the error notice.
+    await page.route(nextPage, route => route.abort('failed'))
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+    await expect(retry).toBeInViewport({ ratio: 1 })
+    await expect(page.locator('.city-album-card')).toHaveCount(27)
+    await page.unroute(nextPage)
+    await retry.click()
+    await expect(target).toBeInViewport()
+    await expect.poll(async () => Math.abs(await page.evaluate(() => window.scrollY) - scroll)).toBeLessThan(3)
+  }
+})
+
 test('筛选无结果有独立空态，组合条件请求失败后原条件重试', async ({ page }) => {
   await register(page, 'Filters_Recovery')
   await createAlbums(page, [{ city: shenzhen, year: 2301 }, { city: guangzhou, year: 2302 }])

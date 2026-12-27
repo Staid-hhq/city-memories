@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link } from 'react-router'
-import { api, errorMessage, isAbort } from '../../shared/api'
+import { api, isAbort } from '../../shared/api'
 import { OriginalImage } from '../photos/OriginalImage'
+import { PageRetry } from './PageResults'
+import { useDataRefresh } from './pageHooks'
 import type { Album, CityAlbum } from './types'
 
 type AlbumPage = { items: CityAlbum[]; next_cursor: string | null }
@@ -71,18 +73,7 @@ export function AlbumLibrary({ memory }: { memory: AlbumLibraryMemory }) {
     }).catch(error => { if (!isAbort(error)) setYears(current => ({ ...current, error, loading: false })) })
     return () => controller.abort()
   }, [yearsAttempt])
-  useEffect(() => {
-    const visible = () => { if (document.visibilityState === 'visible') refreshYears() }
-    const channel = new BroadcastChannel('city-memories-data')
-    channel.onmessage = refreshYears
-    window.addEventListener('city-memories:data-changed', refreshYears)
-    window.addEventListener('focus', visible)
-    document.addEventListener('visibilitychange', visible)
-    return () => {
-      channel.close(); window.removeEventListener('city-memories:data-changed', refreshYears)
-      window.removeEventListener('focus', visible); document.removeEventListener('visibilitychange', visible)
-    }
-  }, [refreshYears])
+  useDataRefresh(refreshYears)
 
   function apply(next: AlbumFilters) {
     setInput(next.q)
@@ -138,24 +129,22 @@ function AlbumResults({ filters, memory, onReset }: { filters: AlbumFilters; mem
   const [failedMore, setFailedMore] = useState(false)
   const [attempt, setAttempt] = useState(0)
   const active = useRef<AbortController | null>(null)
-  const desiredCount = useRef(memory.read().count)
-  const restoreScroll = useRef(memory.read().scrollY)
-  const pendingScroll = useRef<number | null>(null)
+  const restoreScroll = useRef<number | null>(memory.read().scrollY)
 
   useEffect(() => {
     const controller = new AbortController()
     active.current?.abort(); active.current = controller
+    const desiredCount = memory.read().count
     async function load() {
       try {
         let fresh = await api<AlbumPage>(albumPath(filters), { signal: controller.signal })
         // Rebuild the previously opened window from fresh account-scoped data.
         // Remember positions only in this account's mounted Journal, never storage.
-        while (fresh.next_cursor && fresh.items.length < desiredCount.current) {
+        while (fresh.next_cursor && fresh.items.length < desiredCount) {
           const next = await api<AlbumPage>(albumPath(filters, fresh.next_cursor), { signal: controller.signal })
           fresh = { ...next, items: [...fresh.items, ...next.items] }
         }
         if (controller.signal.aborted || !sameFilters(filters, memory.read().filters ?? defaultFilters)) return
-        pendingScroll.current = restoreScroll.current
         setData(fresh); setError(undefined); memory.write({ ...memory.read(), count: fresh.items.length })
       } catch (reason) { if (!isAbort(reason)) setError(reason) }
       finally { if (!controller.signal.aborted) setLoading(false) }
@@ -165,30 +154,21 @@ function AlbumResults({ filters, memory, onReset }: { filters: AlbumFilters; mem
   }, [attempt, memory, filters])
 
   useLayoutEffect(() => {
-    if (!data || pendingScroll.current === null) return
+    if (!data || restoreScroll.current === null) return
     // Restore only after React commits the cards and their final layout height.
-    window.scrollTo({ top: pendingScroll.current, behavior: 'instant' })
-    pendingScroll.current = null
+    window.scrollTo({ top: restoreScroll.current, behavior: 'instant' })
+    restoreScroll.current = null
   }, [data])
 
   useEffect(() => () => active.current?.abort(), [])
 
-  useEffect(() => {
-    const refresh = () => {
-      desiredCount.current = memory.read().count; restoreScroll.current = window.scrollY
-      setLoading(true); setError(undefined); setFailedMore(false); setAttempt(value => value + 1)
-    }
-    const visible = () => { if (document.visibilityState === 'visible') refresh() }
-    const channel = new BroadcastChannel('city-memories-data')
-    channel.onmessage = refresh
-    window.addEventListener('city-memories:data-changed', refresh)
-    window.addEventListener('focus', visible)
-    document.addEventListener('visibilitychange', visible)
-    return () => {
-      channel.close(); window.removeEventListener('city-memories:data-changed', refresh)
-      window.removeEventListener('focus', visible); document.removeEventListener('visibilitychange', visible)
-    }
-  }, [memory])
+  const refresh = useCallback(() => {
+    // Capture once, before loading or error feedback changes the viewport.
+    // Retries and focus events keep that target until the list is restored.
+    restoreScroll.current ??= window.scrollY
+    setLoading(true); setError(undefined); setFailedMore(false); setAttempt(value => value + 1)
+  }, [])
+  useDataRefresh(refresh)
 
   async function more() {
     if (!data?.next_cursor || loading) return
@@ -199,24 +179,21 @@ function AlbumResults({ filters, memory, onReset }: { filters: AlbumFilters; mem
       const next = await api<AlbumPage>(albumPath(filters, data.next_cursor), { signal: controller.signal })
       if (controller.signal.aborted || !sameFilters(filters, memory.read().filters ?? defaultFilters)) return
       const fresh = { ...next, items: [...data.items, ...next.items] }
-      setData(fresh); memory.write({ ...memory.read(), count: fresh.items.length }); desiredCount.current = fresh.items.length
+      setData(fresh); memory.write({ ...memory.read(), count: fresh.items.length })
     } catch (reason) { if (!isAbort(reason)) setError(reason) }
     finally { if (!controller.signal.aborted) setLoading(false) }
   }
 
-  function retry() {
-    setLoading(true); setError(undefined); setFailedMore(false); restoreScroll.current = window.scrollY
-    setAttempt(value => value + 1)
-  }
-
+  const loadFailed = error !== undefined && !failedMore
   return <>
-    {error !== undefined && <div className="load-error" role="alert"><p>{errorMessage(error)}</p>
-      <button className="quiet-button" disabled={loading} onClick={failedMore ? () => void more() : retry}>{failedMore ? '重试加载更多相册' : '重新加载相册'}</button></div>}
+    {loadFailed && <PageRetry error={error} label="重新加载相册" retry={refresh} />}
     {!data && loading && <p role="status">正在翻开你的相册…</p>}
     {data && !data.items.length && (filters.q || filters.year ? <div className="album-empty"><h2>没有找到符合条件的相册</h2><p>试试其他城市或年份，也可以清除筛选查看全部相册。</p>
       <button className="quiet-button" onClick={onReset}>查看全部相册</button></div> : <div className="album-empty"><h2>第一本相册，从一座城市开始。</h2><p>选择城市，添加第一张照片。</p>
       <Link className="quiet-button" to="/cities#choose-city-title">选择一座城市</Link></div>)}
     {data && <div className="album-grid library-grid">{data.items.map(collection => <CityAlbumCard key={collection.city.id} collection={collection} onOpen={() => memory.write({ ...memory.read(), scrollY: window.scrollY })} />)}</div>}
-    {data?.next_cursor && <button className="quiet-button more-button" disabled={loading} onClick={() => void more()}>{loading ? '正在读取…' : '加载更多相册'}</button>}
+    {data?.next_cursor && !loadFailed && (error !== undefined
+      ? <PageRetry error={error} label="重试加载更多相册" retry={more} />
+      : <button className="quiet-button more-button" disabled={loading} onClick={() => void more()}>{loading ? '正在读取…' : '加载更多相册'}</button>)}
   </>
 }

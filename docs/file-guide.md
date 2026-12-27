@@ -76,7 +76,7 @@
 | [src/features/albums/CityChooser.tsx](../frontend/src/features/albums/CityChooser.tsx) | 文字选城和添加照片的页面入口、省级地区代表城市、本人已有城市相册 |
 | [src/features/albums/PhotoCityPicker.tsx](../frontend/src/features/albums/PhotoCityPicker.tsx) | 添加与移动照片共用的选城交互，按当前账号展示已有相册的城市，支持全国目录搜索 |
 | [src/features/albums/HomeSidebar.tsx](../frontend/src/features/albums/HomeSidebar.tsx) | 城市地图旁的足迹统计、最近三本影集和选城入口 |
-| [src/features/albums/PageResults.tsx](../frontend/src/features/albums/PageResults.tsx) | 读取失败反馈、游标分页、按需恢复年份列表页数与滚动位置 |
+| [src/features/albums/PageResults.tsx](../frontend/src/features/albums/PageResults.tsx) | 列表分页与重试提示、年份列表已读页和滚动位置恢复 |
 | [src/features/albums/pageHooks.ts](../frontend/src/features/albums/pageHooks.ts) | 页面请求取消与重试、资料变化刷新及入口标题聚焦 |
 | [src/features/albums/types.ts](../frontend/src/features/albums/types.ts) | 城市、城市相册聚合、年份影集、个人地图统计、游标分页和页面位置记忆类型 |
 | [src/features/account/PasswordChange.tsx](../frontend/src/features/account/PasswordChange.tsx) | 当前/新/确认密码表单、字段错误、账号预检、15 秒等待及未知结果转登录核对 |
@@ -85,6 +85,7 @@
 | [src/features/imports/ImportReview.tsx](../frontend/src/features/imports/ImportReview.tsx) | 选择与拖入原图、年份和顺序核对、宽屏表格与窄屏逐张卡片 |
 | [src/features/imports/importQueue.ts](../frontend/src/features/imports/importQueue.ts) | 文件编号/年份解析、批次拆分、队列数据和提交规则 |
 | [src/features/photos/PhotoGallery.tsx](../frontend/src/features/photos/PhotoGallery.tsx) | 图库分页与空态引导、卡片更多操作、完整文件名/像素原图层、前后浏览、排序和封面选择 |
+| [src/features/photos/usePhotoNavigation.ts](../frontend/src/features/photos/usePhotoNavigation.ts) | 影集和重复照片共用的原图打开、翻页、关闭与直达链接处理 |
 | [src/features/photos/OriginalImage.tsx](../frontend/src/features/photos/OriginalImage.tsx) | 视野附近按需取原图，取消请求和释放 Blob URL/图片资源 |
 | [src/features/photos/NoteEditor.tsx](../frontend/src/features/photos/NoteEditor.tsx) | 照片文字编辑、草稿离开提醒和版本冲突处理 |
 | [src/features/photos/MovePhoto.tsx](../frontend/src/features/photos/MovePhoto.tsx) | 目标城市/年份选择、创建目标影集、确认跨影集移动 |
@@ -235,6 +236,7 @@
 | [reports/2026-12-27-v2-browsing.md](reports/2026-12-27-v2-browsing.md) | V2-04 浏览细节验收、分页与返回问题复现 |
 | [reports/2026-12-27-v2-overall.md](reports/2026-12-27-v2-overall.md) | V2 整体功能验收、相册与地图联动、备份恢复和遗留问题 |
 | [reports/2026-12-27-v2-safety.md](reports/2026-12-27-v2-safety.md) | V2 第一阶段修复与复测，覆盖重复组浏览和导入草稿保护 |
+| [reports/2026-12-27-v2-browsing-fixes.md](reports/2026-12-27-v2-browsing-fixes.md) | V2 第二阶段修复与复测，覆盖原图返回、排序封面与分页恢复 |
 | [reports/maintenance-log.md](reports/maintenance-log.md) | 维护记录、改名兼容约定与验证摘要 |
 
 ## 独立验证工具

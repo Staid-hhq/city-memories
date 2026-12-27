@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useLocation, useSearchParams } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { api, ApiError, errorMessage, isAbort } from '../../shared/api'
 import { OriginalImage } from './OriginalImage'
 import { PhotoViewer } from './PhotoGallery'
+import { usePhotoNavigation } from './usePhotoNavigation'
 import type { Album } from '../albums/types'
 import type { Note, Photo } from './photos'
 
@@ -11,8 +12,7 @@ type DuplicatePage = { items: Group[]; next_cursor: string | null; album_revisio
 
 export function Duplicates({ albumId }: { albumId: string }) {
   const location = useLocation()
-  const [search, setSearch] = useSearchParams()
-  const photoId = search.get('photo')
+  const { photoId, open, close } = usePhotoNavigation()
   const [album, setAlbum] = useState<Album | null>(null)
   const [data, setData] = useState<DuplicatePage | null>(null)
   const [error, setError] = useState<unknown>()
@@ -44,11 +44,8 @@ export function Duplicates({ albumId }: { albumId: string }) {
     } catch (reason) { if (!isAbort(reason)) setError(reason) }
     finally { if (!controller.signal.aborted) setBusy(false) }
   }
-  function open(id: string | null, replace = false) {
-    setSearch((value) => { const next = new URLSearchParams(value); if (id) next.set('photo', id); else next.delete('photo'); return next }, { replace, state: location.state })
-  }
   function recheck() {
-    if (photoId) open(null, true)
+    if (photoId) close()
     setBusy(true); setData(null); setError(undefined); setAttempt((n) => n + 1)
   }
   function noteSaved(note: Note) {
@@ -71,6 +68,6 @@ export function Duplicates({ albumId }: { albumId: string }) {
         <Link className="trash-link" to={`/albums/${albumId}/trash/${photo.id}`} state={location.state} aria-label={`删除照片：${photo.original_filename}`}>移入回收站</Link></article>)}</div>
     </section>)}
     {data?.next_cursor && <button className="quiet-button more-button" disabled={busy || stale} onClick={() => void more()}>{error ? '重试加载更多重复照片' : '加载更多重复照片'}</button>}
-    {photoId && <PhotoViewer duplicateGroup={{ recheck }} photoId={photoId} albumId={albumId} initialRevision={data?.album_revision} close={() => open(null, true)} navigate={(id) => open(id, true)} onNoteSaved={noteSaved} />}
+    {photoId && <PhotoViewer duplicateGroup={{ recheck }} photoId={photoId} albumId={albumId} initialRevision={data?.album_revision} close={close} navigate={open} onNoteSaved={noteSaved} />}
   </main>
 }

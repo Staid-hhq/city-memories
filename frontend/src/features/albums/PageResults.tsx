@@ -3,6 +3,20 @@ import { Link } from 'react-router'
 import { api, ApiError, errorMessage, isAbort } from '../../shared/api'
 import type { PageData, PageMemory } from './types'
 
+export function PageRetry({ error, retry, label, disabled }: {
+  error: unknown; retry: () => void; label: string; disabled?: boolean
+}) {
+  const alert = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    // A retry message can be taller than the button at the bottom of the viewport.
+    alert.current?.scrollIntoView({ block: 'nearest', behavior: 'instant' })
+  }, [error])
+  return <div ref={alert} className="load-error page-retry" role="alert">
+    <p>{errorMessage(error)}</p>
+    <button type="button" className="quiet-button" disabled={disabled} onClick={retry}>{label}</button>
+  </div>
+}
+
 export function LoadError({ error, retry }: { error: unknown; retry: () => void }) {
   const missing = error instanceof ApiError && error.status === 404
   return <div className="load-error" role="alert">
@@ -53,7 +67,7 @@ export function Paged<T>({ initial, path, memory, moreLabel = '加载更多', ch
   }, [data])
   useEffect(() => () => active.current?.abort(), [])
   async function more() {
-    if (!data.next_cursor) return
+    if (!data.next_cursor || busy) return
     setBusy(true)
     setError(undefined)
     const controller = new AbortController()
@@ -67,9 +81,12 @@ export function Paged<T>({ initial, path, memory, moreLabel = '加载更多', ch
     } catch (reason) { if (!isAbort(reason)) setError(reason) }
     finally { if (!controller.signal.aborted) setBusy(false) }
   }
-  return <>{restoring ? <p role="status">正在翻开年份影集…</p> : children(data.items)}
-    {error !== undefined && <div className="form-error" role="alert"><p>{errorMessage(error)}</p>
-      {restoreFailed && <button className="quiet-button" disabled={busy} onClick={() => setAttempt(value => value + 1)}>重新加载年份影集</button>}</div>}
-    {!restoring && !restoreFailed && data.next_cursor && <button className="quiet-button more-button" type="button" disabled={busy} onClick={() => void more()}>{busy ? '正在加载…' : moreLabel}</button>}
+  if (restoring) return <p role="status">正在翻开年份影集…</p>
+  return <>
+    {restoreFailed && <PageRetry error={error} label="重新加载年份影集" retry={() => setAttempt(value => value + 1)} />}
+    {children(data.items)}
+    {!restoreFailed && data.next_cursor && (error !== undefined
+      ? <PageRetry error={error} label={memory ? '重试加载更多年份影集' : `重试${moreLabel}`} retry={more} />
+      : <button className="quiet-button more-button" type="button" disabled={busy} onClick={() => void more()}>{busy ? '正在加载…' : moreLabel}</button>)}
   </>
 }
