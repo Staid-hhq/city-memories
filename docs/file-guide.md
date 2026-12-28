@@ -240,6 +240,7 @@
 | [reports/2026-12-28-v2-home-layout.md](reports/2026-12-28-v2-home-layout.md) | V2 第三阶段修复与复测，覆盖长用户名下的首页布局和键盘操作 |
 | [reports/2026-12-28-v2-final-regression.md](reports/2026-12-28-v2-final-regression.md) | V2 收尾阶段的手册核对、最终自动化回归及警告记录 |
 | [reports/2026-12-28-v2-final-core.md](reports/2026-12-28-v2-final-core.md) | V2 最终核心流程、首页真人首次选择及所选路径补测 |
+| [reports/2026-12-28-v2-acceptance.md](reports/2026-12-28-v2-acceptance.md) | V2 最终验收汇总、7 项问题复测结果与遗留事项 |
 | [reports/maintenance-log.md](reports/maintenance-log.md) | 维护记录、改名兼容约定与验证摘要 |
 
 ## 独立验证工具

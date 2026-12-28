@@ -19,7 +19,7 @@
 | --- | --- |
 | `prototype/` | [原型截图与评审步骤](prototype/README.md) · [打开离线原型](prototype/index.html) · [首页验收条件](07-测试与验收方案.md#3-首页改版验收) |
 | `reference/` | [城市目录审核与稳定 ID](reference/t13-city-catalog.md) · [现行地图来源与覆盖](../frontend/public/map-data/NOTICE.md) |
-| `reports/` | [交付与验收记录](reports/README.md) · [维护日志](reports/maintenance-log.md) · [历史文档归档](reports/README.md#文档归档) |
+| `reports/` | [V2 最终验收汇总](reports/2026-12-28-v2-acceptance.md) · [交付与验收记录](reports/README.md) · [维护日志](reports/maintenance-log.md) · [历史文档归档](reports/README.md#文档归档) |
 
 开发入口 · [PyCharm 运行配置](03-开发环境配置.md#pycharm-运行配置) · [前端](../frontend/README.md) · [后端](../backend/README.md) · [仓库文件导航](file-guide.md)
 

@@ -14,6 +14,8 @@
 
 ## 第二版
 
+[2026-12-28 · V2 最终验收汇总](2026-12-28-v2-acceptance.md)　7 项功能问题已修复并通过复测，本机核心流程与浏览细节通过。首页 AC-01 新用户首次选择待验。
+
 [2026-12-28 · V2 最终核心流程与首页真人体验验收](2026-12-28-v2-final-core.md)　核心流程通过。首页复测 6 次选择均符合预期，新用户首次选择待验证。
 
 [2026-12-28 · V2 手册核对与最终自动化回归](2026-12-28-v2-final-regression.md)　复核重新选图、损坏图片和队列恢复，记录修复后的前后端、Edge 与本机构建版检查结果。
@@ -37,6 +39,8 @@
 账号专项 · [密码规则](https://github.com/Staid-hhq/city-memories/blob/0d4ab111c64f83a087f2fc1695b7e4fc4d892029/docs/reports/v2/2026-11-07-account-password.md) · [认证等待与恢复](https://github.com/Staid-hhq/city-memories/blob/0d4ab111c64f83a087f2fc1695b7e4fc4d892029/docs/reports/v2/2026-11-07-auth-recovery.md) · [表单错误提示](https://github.com/Staid-hhq/city-memories/blob/0d4ab111c64f83a087f2fc1695b7e4fc4d892029/docs/reports/v2/2026-11-07-auth-fields.md) · [改密与会话撤销](https://github.com/Staid-hhq/city-memories/blob/0d4ab111c64f83a087f2fc1695b7e4fc4d892029/docs/reports/v2/2026-11-07-password-change.md)
 
 ## 首页改版
+
+[2026-12-28 · 首页首次选择复测](2026-12-28-v2-final-core.md#1-首页首次选择)　记录首轮更正、同一参与者复测结果与待验范围。
 
 [2026-12-27 · V2 首页功能与交互验收](2026-12-27-v2-home.md)　含首屏布局复现、地图与相册联动、换号隔离及新旧入口耗时。
 
