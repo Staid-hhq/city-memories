@@ -1,6 +1,6 @@
 # 仓库文件导航
 
-更新于 2026-12-27。各节标明路径起点，点击文件名可打开对应文件。
+更新于 2026-12-28。各节标明路径起点，点击文件名可打开对应文件。
 
 日常开发从 `frontend/src/` 和 `backend/src/city_memories/` 入手。启动前后端看 [03 开发环境配置](03-开发环境配置.md)，查验收工具看[验证索引](../validation/README.md)。
 
@@ -108,7 +108,7 @@
 | [tests/e2e/albums.spec.ts](../frontend/tests/e2e/albums.spec.ts) | 城市搜索、空影集、年份和账号隔离 |
 | [tests/e2e/library.spec.ts](../frontend/tests/e2e/library.spec.ts) | 城市相册/多个年份影集层级、分页/逐级返回、空态/失败/换号隔离、跨页封面选择和冲突核对 |
 | [tests/e2e/library-filters.spec.ts](../frontend/tests/e2e/library-filters.spec.ts) | 城市聚合筛选/排序及全市统计、完整年份选项、分页返回及失败/迟到请求/账号隔离 |
-| [tests/e2e/home-sidebar.spec.ts](../frontend/tests/e2e/home-sidebar.spec.ts) | 首页首屏与双栏/窄屏、本人统计和最近相册、错误/空态/换号及刷新联动 |
+| [tests/e2e/home-sidebar.spec.ts](../frontend/tests/e2e/home-sidebar.spec.ts) | 长短用户名首屏布局与键盘操作、本人统计和最近相册、错误/空态/换号及刷新联动 |
 | [tests/e2e/uploads.spec.ts](../frontend/tests/e2e/uploads.spec.ts) | 统一入口单张流程、暂存/保存及原字节、图库布局；旧单张任务恢复、取消、失败和账号隔离 |
 | [tests/e2e/photos.spec.ts](../frontend/tests/e2e/photos.spec.ts) | 分页、按需原图、查看层、返回位置和授权 |
 | [tests/e2e/batches.spec.ts](../frontend/tests/e2e/batches.spec.ts) | 队列纯规则、统一文件选择/拖入核对、批量上传、拆批、重试和恢复流程 |
@@ -237,6 +237,7 @@
 | [reports/2026-12-27-v2-overall.md](reports/2026-12-27-v2-overall.md) | V2 整体功能验收、相册与地图联动、备份恢复和遗留问题 |
 | [reports/2026-12-27-v2-safety.md](reports/2026-12-27-v2-safety.md) | V2 第一阶段修复与复测，覆盖重复组浏览和导入草稿保护 |
 | [reports/2026-12-27-v2-browsing-fixes.md](reports/2026-12-27-v2-browsing-fixes.md) | V2 第二阶段修复与复测，覆盖原图返回、排序封面与分页恢复 |
+| [reports/2026-12-28-v2-home-layout.md](reports/2026-12-28-v2-home-layout.md) | V2 第三阶段修复与复测，覆盖长用户名下的首页布局和键盘操作 |
 | [reports/maintenance-log.md](reports/maintenance-log.md) | 维护记录、改名兼容约定与验证摘要 |
 
 ## 独立验证工具

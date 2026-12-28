@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import type { Locator, Page } from '@playwright/test'
+import type { Locator, Page, TestInfo } from '@playwright/test'
 import type { Album, Atlas } from '../../src/features/albums/types'
 
 const shenzhen = 'a03b8f10-06dd-4b56-aef1-33cfc3696301'
@@ -65,6 +65,25 @@ async function assertRecent(page: Page) {
   return albums
 }
 
+const homeEntries = ['城市地图', '我的相册', '添加照片']
+
+async function checkFirstScreen(page: Page, info: TestInfo, username: string) {
+  const main = page.getByRole('main')
+  const greeting = main.getByRole('heading', { level: 1 })
+  await expect(greeting).toHaveText(`你好，${username}`)
+  for (const [width, height] of [[1280, 800], [1366, 768], [1280, 720], [375, 812], [360, 640], [320, 700]]) {
+    await page.setViewportSize({ width, height })
+    const size = `${width}x${height}`
+    await expect(greeting).toBeInViewport({ ratio: 1 })
+    expect(await greeting.evaluate(el => getComputedStyle(el).overflow), size).toBe('visible')
+    for (const name of homeEntries) {
+      await expect.soft(main.getByRole('link', { name, exact: true }), `${size} ${name}`).toBeInViewport({ ratio: 1 })
+    }
+    expect(await page.evaluate(() => [window.scrollY, document.documentElement.scrollWidth])).toEqual([0, width])
+    await page.screenshot({ path: info.outputPath(`home-${size}.png`) })
+  }
+}
+
 test('首页三个入口都在首屏，翻相册和进入添加照片不依赖地图', async ({ page }, info) => {
   const main = page.getByRole('main')
   const requestPaths: string[] = []
@@ -72,14 +91,7 @@ test('首页三个入口都在首屏，翻相册和进入添加照片不依赖�
   page.on('request', request => requestPaths.push(new URL(request.url()).pathname))
   await login(page, 'Map_Empty')
 
-  for (const [width, height] of [[1280, 800], [375, 812], [320, 700]]) {
-    await page.setViewportSize({ width, height })
-    for (const name of ['城市地图', '我的相册', '添加照片']) {
-      await expect(main.getByRole('link', { name, exact: true })).toBeInViewport({ ratio: 1 })
-    }
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
-    if (width !== 320) await page.screenshot({ path: info.outputPath(`home-${width}.png`) })
-  }
+  await checkFirstScreen(page, info, 'Map_Empty')
   const albums = main.getByRole('link', { name: '我的相册', exact: true })
   await albums.focus()
   await page.keyboard.press('Enter')
@@ -120,8 +132,7 @@ test('首页三个入口都在首屏，翻相册和进入添加照片不依赖�
   }
 })
 
-test('首页添加首张原图后点亮城市，添加入口优先列出当前账号的相册城市', async ({ page }, info) => {
-  const name = 'Landing_FirstPhoto'
+async function registerAndLogin(page: Page, name: string) {
   const password = 'E2E_T03_2026!'
   await page.goto('/register')
   await page.getByLabel('用户名', { exact: true }).fill(name)
@@ -130,6 +141,25 @@ test('首页添加首张原图后点亮城市，添加入口优先列出当前�
   await page.getByRole('button', { name: '创建账号', exact: true }).click()
   await expect(page).toHaveURL(/\/login$/)
   await login(page, name)
+}
+
+test('最长用户名完整显示，首页三个入口都在首屏且可用键盘进入添加页', async ({ page }, info) => {
+  const username = 'W'.repeat(32)
+  await registerAndLogin(page, username)
+  await page.reload()
+  await checkFirstScreen(page, info, username)
+  await page.getByRole('button', { name: '退出登录', exact: true }).focus()
+  for (const name of homeEntries) {
+    await page.keyboard.press('Tab')
+    await expect(page.getByRole('main').getByRole('link', { name, exact: true })).toBeFocused()
+  }
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL(/\/add$/)
+  await expect(page.getByLabel('搜索城市', { exact: true })).toBeVisible()
+})
+
+test('首页添加首张原图后点亮城市，添加入口优先列出当前账号的相册城市', async ({ page }, info) => {
+  await registerAndLogin(page, 'Landing_FirstPhoto')
   await page.getByRole('main').getByRole('link', { name: '添加照片', exact: true }).click()
   await page.getByLabel('搜索城市', { exact: true }).fill('广州')
   await page.getByRole('button', { name: '搜索', exact: true }).click()

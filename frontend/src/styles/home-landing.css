@@ -46,9 +46,10 @@
 .landing-intro h1 {
   margin: 0;
   color: var(--landing-ink);
-  font: 670 clamp(32px, 4.3vw, 58px)/1.16 var(--landing-font);
-  letter-spacing: -.04em;
-  overflow-wrap: anywhere;
+  font: 670 clamp(32px, min(4.3vw, 6svh), 58px)/1.16 var(--landing-font);
+  /* Let a long account name share the greeting's first line. */
+  word-break: break-all;
+  text-wrap: balance;
 }
 
 .landing-entries {
@@ -109,7 +110,7 @@
 
 .landing-map {
   grid-row: 1 / span 2;
-  min-height: clamp(376px, 36vw, 486px);
+  min-height: clamp(376px, min(36vw, 57svh), 486px);
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -224,6 +225,7 @@
   .landing-header .account-menu .quiet-button { padding-inline: 6px; }
   .home-landing { padding-top: 26px; }
   .landing-intro { margin-bottom: 20px; }
+  .landing-intro h1 { font-size: clamp(21px, min(6.75vw, 3.5svh), 28px); }
   .landing-map { min-height: 215px; padding: 16px; }
   .landing-map-preview { width: 76%; height: 66%; }
   .landing-entry p { font-size: 13px; }
