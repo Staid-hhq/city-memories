@@ -37,6 +37,9 @@ backend/.uv-cache/
 *.cmbackup/
 *.cmrestore/
 
+# V3 design originals and unreviewed comparisons stay local.
+/docs/v3/design/本机原稿/
+
 # Editor and operating-system files
 .idea/
 .vscode/
