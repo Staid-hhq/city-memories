@@ -37,8 +37,9 @@ backend/.uv-cache/
 *.cmbackup/
 *.cmrestore/
 
-# V3 design originals and unreviewed comparisons stay local.
+# V3 review PNGs and any local archives stay off the public repository.
 /docs/v3/design/本机原稿/
+/docs/v3/design/**/*.png
 
 # Editor and operating-system files
 .idea/
